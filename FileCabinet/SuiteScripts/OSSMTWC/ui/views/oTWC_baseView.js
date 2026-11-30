@@ -372,10 +372,14 @@ define(['N/email', 'N/url', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundle
                             </tr>`;
                     }).join('');
 
+                    // @@NOTE: equipment migrated from Radix (data_migration): badge next to the equipment id (same as the SRF page, oTWC_spaceRequest_sl.js)
+                    var radixMigratedBadge = !res.radixMigrated ? '' : `<span class="twc-record-status" style="padding: 0px 11px; background-color: magenta; color: white; white-space: nowrap;" title="This equipment was migrated from Radix${res.radixId ? ` (Radix Id: ${esc(res.radixId).replaceAll('"', '&quot;')})` : ''}">Migrated from Radix</span>`;
+
                     // @@NOTE: the header (eq. id + search box) sticks to the top while the properties scroll
                     content.html(`
                         <div style="position: sticky; top: -7px; z-index: 10; background-color: var(--main-bkgd-color); display: flex; align-items: center; gap: 11px; padding: 3px 7px 9px 7px; border-bottom: 1px solid var(--grid-color);">
                             <div style="font-size: 18px; font-weight: bold; white-space: nowrap;">${esc(res.name)}</div>
+                            ${radixMigratedBadge}
                             <div style="flex: 1; text-align: right;">
                                 <input type="text" class="twc twc-eq-info-search" placeholder="search property or value" style="width: 100%; max-width: 300px;" />
                             </div>

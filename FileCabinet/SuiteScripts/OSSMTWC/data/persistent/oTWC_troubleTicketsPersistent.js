@@ -23,9 +23,12 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             WORKS_REQUIRED: 'custrecord_twc_trbl_tkt_works_req',
             RESOLUTION_COMPLETION_DATE: 'custrecord_twc_trbl_tkt_corrective_act',
             PLANNED_RESOLUTION_DATE: 'custrecord_twc_trbl_tkt_sch_compltn_date',
-            CORRECTIVE_ACTION_TAKEN_INCL_ROOT_CAUSE: 'custrecord_twc_trbl_tkt_cor_act_tkn_root',
+            RESOLUTION_DESCRIPTION: 'custrecord_twc_trbl_tkt_cor_act_tkn_root',
             CASE_REFERENCE: 'custrecord_twc_trbl_tkt_case',
             ON_BEHALF: 'custrecord_twc_trbl_tkt_on_behalf_cust',
+            RADIX_ID: 'custrecord_twc_trbl_tkt_radix_id',
+            RADIX_MIGRATED: 'custrecord_twc_trbl_tkt_radix_migrated',
+            RADIX_IMPORT_RUN: 'custrecord_twc_trbl_tkt_radix_import_run',
             CREATED: 'created',
             MODIFIED: 'lastmodified',
             OWNER: 'owner',
@@ -49,9 +52,12 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             WORKS_REQUIRED: { name: 'custrecord_twc_trbl_tkt_works_req', type: 'clobtext', alias: 'worksRequired', display: 'normal', mandatory: false },
             RESOLUTION_COMPLETION_DATE: { name: 'custrecord_twc_trbl_tkt_corrective_act', type: 'date', alias: 'resolutionCompletionDate', display: 'normal', mandatory: false },
             PLANNED_RESOLUTION_DATE: { name: 'custrecord_twc_trbl_tkt_sch_compltn_date', type: 'date', alias: 'plannedResolutionDate', display: 'normal', mandatory: false },
-            CORRECTIVE_ACTION_TAKEN_INCL_ROOT_CAUSE: { name: 'custrecord_twc_trbl_tkt_cor_act_tkn_root', type: 'clobtext', alias: 'correctiveActionTakeninclRootCause', display: 'normal', mandatory: false },
+            RESOLUTION_DESCRIPTION: { name: 'custrecord_twc_trbl_tkt_cor_act_tkn_root', type: 'clobtext', alias: 'resolutiondescription', display: 'normal', mandatory: false },
             CASE_REFERENCE: { name: 'custrecord_twc_trbl_tkt_case', type: 'select', alias: 'caseReference', display: 'normal', mandatory: false, recordType: '-23' },
             ON_BEHALF: { name: 'custrecord_twc_trbl_tkt_on_behalf_cust', type: 'select', alias: 'onBehalf', display: 'normal', mandatory: false, recordType: 'customrecord_twc_company' },
+            RADIX_ID: { name: 'custrecord_twc_trbl_tkt_radix_id', type: 'text', alias: 'radixID', display: 'normal', mandatory: false },
+            RADIX_MIGRATED: { name: 'custrecord_twc_trbl_tkt_radix_migrated', type: 'checkbox', alias: 'radixMigrated', display: 'normal', mandatory: false },
+            RADIX_IMPORT_RUN: { name: 'custrecord_twc_trbl_tkt_radix_import_run', type: 'text', alias: 'radixImportRun', display: 'normal', mandatory: false },
             CREATED: { name: 'created', type: 'datetimetz', alias: 'created', display: 'inline', }, 
             MODIFIED: { name: 'lastmodified', type: 'datetimetz', alias: 'last_modified', display: 'inline', }, 
             OWNER: { name: 'owner', type: 'select', alias: 'created_by', display: 'inline', recordType: 'employee'}, 
@@ -173,10 +179,10 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 this.set(_recordFields.PLANNED_RESOLUTION_DATE, value)
             }
             
-            get correctiveActionTakeninclRootCause() {
-                return this.get(_recordFields.CORRECTIVE_ACTION_TAKEN_INCL_ROOT_CAUSE);
-            } set correctiveActionTakeninclRootCause(value) {
-                this.set(_recordFields.CORRECTIVE_ACTION_TAKEN_INCL_ROOT_CAUSE, value)
+            get resolutiondescription() {
+                return this.get(_recordFields.RESOLUTION_DESCRIPTION);
+            } set resolutiondescription(value) {
+                this.set(_recordFields.RESOLUTION_DESCRIPTION, value)
             }
             
             get caseReference() {
@@ -192,6 +198,24 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 this.set(_recordFields.ON_BEHALF, value)
             }
             get onBehalfName() { return this.getText(_recordFields.ON_BEHALF); }
+            
+            get radixID() {
+                return this.get(_recordFields.RADIX_ID);
+            } set radixID(value) {
+                this.set(_recordFields.RADIX_ID, value)
+            }
+            
+            get radixMigrated() {
+                return this.get(_recordFields.RADIX_MIGRATED);
+            } set radixMigrated(value) {
+                this.set(_recordFields.RADIX_MIGRATED, value)
+            }
+            
+            get radixImportRun() {
+                return this.get(_recordFields.RADIX_IMPORT_RUN);
+            } set radixImportRun(value) {
+                this.set(_recordFields.RADIX_IMPORT_RUN, value)
+            }
             
             get created() {
                 return this.get(_recordFields.CREATED);
@@ -225,8 +249,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             FieldsInfo: _recordFieldInfo,
             PersistentRecord: OSSMTWC_TroubleTickets,
 
-            get: function (id) {
-                var rec = new OSSMTWC_TroubleTickets(id);
+            get: function (id, staticLoad) {
+                var rec = new OSSMTWC_TroubleTickets(id, staticLoad);
                 rec.load();
                 return rec;
             }, 

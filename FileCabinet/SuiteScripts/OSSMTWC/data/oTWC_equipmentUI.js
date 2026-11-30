@@ -420,7 +420,9 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 fields.push({ id: f.name, label: STD_LABELS[f.name] || labels[f.name] || f.alias || f.name, value: (value === null || value === undefined) ? '' : value });
             }
 
-            return { id: eqId, name: eq[twcInventory.Fields.NAME], fields: fields };
+            // @@NOTE: equipment migrated from Radix (data_migration): the dialog shows a badge next to the equipment id
+            var radixMigrated = eq[twcInventory.Fields.RADIX_MIGRATED] == 'T' || eq[twcInventory.Fields.RADIX_MIGRATED] === true;
+            return { id: eqId, name: eq[twcInventory.Fields.NAME], radixMigrated: radixMigrated, radixId: radixMigrated ? (eq[twcInventory.Fields.RADIX_EQUIPMENT_TABLE_ROW] || '') : '', fields: fields };
         }
 
         return {

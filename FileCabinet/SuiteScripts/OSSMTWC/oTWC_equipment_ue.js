@@ -24,6 +24,14 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBun
                     }
                 }
 
+                // @@NOTE: equipment migrated from Radix (data_migration): warning banner (same as the SRF form, oTWC_srf_ue.js)
+                if (context.type == 'view' || context.type == 'edit') {
+                    var radixMigrated = context.newRecord.getValue({ fieldId: F.RADIX_MIGRATED });
+                    if (radixMigrated === true || radixMigrated == 'T') {
+                        form.bannerWarn('Radix Migrated', 'This record was migrated from Radix');
+                    }
+                }
+
 
             } catch (error) {
                 core.logDebug('BEFORE-LOAD', error.message);

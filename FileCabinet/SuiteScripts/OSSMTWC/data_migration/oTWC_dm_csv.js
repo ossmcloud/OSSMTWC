@@ -57,6 +57,18 @@ define([],
             return records;
         }
 
+        // @@NOTE: header names: trimmed, CRLF inside a quoted header = \n; a repeated header gets a ' (n)' suffix
+        //         e.g. the trouble ticket extract has 'Assessment / Resolution Works Required' twice => the 2nd is '... Required (2)'
+        function headerNames(record) {
+            var seen = {};
+            return record.map(h => {
+                h = h.trim().replace(/\r\n?/g, '\n');
+                if (!h) { return h; }
+                seen[h] = (seen[h] || 0) + 1;
+                return seen[h] > 1 ? `${h} (${seen[h]})` : h;
+            });
+        }
+
         function parse(text) {
             var records = tokenize(text);
 
@@ -64,7 +76,7 @@ define([],
             records = records.filter(r => { return r.some(v => { return v.trim() !== ''; }); });
             if (records.length == 0) { return { headers: [], rows: [] }; }
 
-            var headers = records[0].map(h => { return h.trim(); });
+            var headers = headerNames(records[0]);
             var rows = [];
             for (var r = 1; r < records.length; r++) {
                 var row = {};
@@ -80,7 +92,7 @@ define([],
         // @@NOTE: header only parse (suitelet validation), avoids parsing the whole file twice
         function parseHeaders(text) {
             var records = tokenize(text, 1);
-            return records.length > 0 ? records[0].map(h => { return h.trim(); }) : [];
+            return records.length > 0 ? headerNames(records[0]) : [];
         }
 
         function missingColumns(headers, required) {

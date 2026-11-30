@@ -22,6 +22,14 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 if (context.request.parameters.recId) {
                     var tktCode = pageData.trblTktInfo.name;
                     s.form.f.title += ` - ${tktCode}`;
+                    // @@NOTE: ticket migrated from Radix (data_migration/oTWC_dm_troubleTicket.js): badge right by the status (same as the SRF page, oTWC_spaceRequest_sl.js)
+                    var radixMigrated = pageData.trblTktInfo[twcTkt.Fields.RADIX_MIGRATED] === true || pageData.trblTktInfo[twcTkt.Fields.RADIX_MIGRATED] == 'T';
+                    var radixMigratedBadge = '';
+                    if (radixMigrated) {
+                        // @@NOTE: the radix id goes in a title attribute: html special characters are stripped
+                        var radixId = String(pageData.trblTktInfo[twcTkt.Fields.RADIX_ID] || '').replace(/[&<>"']/g, '');
+                        radixMigratedBadge = `<span style="width: 5px;"></span><span class="twc-record-status" style="padding: 0px 11px; vertical-align: middle; background-color: magenta; color: white; white-space: nowrap;" title="This Trouble Ticket was migrated from Radix${radixId ? ` (Radix Id: ${radixId})` : ''}">Migrated from Radix</span>`;
+                    }
                     pageData.recordStatus = `
                         <div class="twc-div-span-table">
                             <span class="twc-record-status" style="border: 1px solid var(--grid-color); padding: 0px 34px; font-size: 20px; vertical-align: middle; background-color: var(--accent-bkgd-color); color: var(--accent-fore-color)">
@@ -29,6 +37,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                             </span>
                             <span style="width: 5px;"></span>
                            ${pageData.recordStatus}
+                           ${radixMigratedBadge}
                         </div>
                     `
                 }

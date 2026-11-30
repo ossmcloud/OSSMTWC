@@ -8,11 +8,26 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBun
     (runtime, core, oui, recu, format, twcConfig, twcTroubleTicket, twcSite, twcCompany, coreSql, record) => {
 
         function beforeLoad(context) {
+            try {
+                if (runtime.executionContext != runtime.ContextType.USER_INTERFACE) { return; }
+
+                // @@NOTE: ticket migrated from Radix (data_migration/oTWC_dm_troubleTicket.js): warning banner (same as the SRF form, oTWC_srf_ue.js)
+                if (context.type == 'view' || context.type == 'edit') {
+                    var radixMigrated = context.newRecord.getValue({ fieldId: twcTroubleTicket.Fields.RADIX_MIGRATED });
+                    if (radixMigrated === true || radixMigrated == 'T') {
+                        oui.get(context.form).bannerWarn('Radix Migrated', 'This record was migrated from Radix');
+                    }
+                }
+            } catch (error) {
+                core.logDebug('BEFORE-LOAD', error.message);
+            }
         }
 
         function afterSubmit(context) {
             try {
                 var newRec = context.newRecord
+                // @@NOTE: tickets migrated from Radix (data_migration/oTWC_dm_troubleTicket.js) get no support case
+                if (context.type == context.UserEventType.CREATE && newRec.getValue(twcTroubleTicket.Fields.RADIX_MIGRATED)) { return; }
                 if (context.type == context.UserEventType.CREATE) {
                     let troubleTktType = 4
                     let dateTimeStr = newRec.getValue(twcTroubleTicket.Fields.SUBMITTED);
@@ -133,6 +148,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBun
         }
 
         return {
+            beforeLoad: beforeLoad,
             afterSubmit: afterSubmit
 
 
