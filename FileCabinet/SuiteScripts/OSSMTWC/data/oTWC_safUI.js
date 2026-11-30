@@ -772,8 +772,12 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
         function getSAFInfoPanels_Info_Actions(dataSource, userInfo) {
             var eqActionsLists = { id: 'site-access-eq-actions', collapsed: false, renderAsTable: { width: '100%' }, fields: [] };
 
-            var eaActionLink = (userInfo.isEmployee) ? { url: core.url.record(twcEqAct.Type) + '&id=${ea_id}', valueField: 'ea_id' } : null;
-            var equipLink = (userInfo.isEmployee) ? { url: core.url.record(twcEq.Type) + '&id=${' + twcEqAct.Fields.EA_EQUIPMENT + '}', valueField: twcEqAct.Fields.EA_EQUIPMENT } : null;
+            // @@NOTE: showSelect = completion photos review / approval dialogs (ui/js/oTWC_siteAccess.js: photosReviewed / approveReview, the only ones passing it)
+            //         Issue 320 (client request): there, no link to the NetSuite EA / equipment records (the reviewer / approver may not edit them, the (i) equipment details icon stays)
+            //         and no detach (TL detach from the SAF page, customers when attaching the action to a new SAF)
+            var isReviewDialog = !!dataSource.showSelect;
+            var eaActionLink = (userInfo.isEmployee && !isReviewDialog) ? { url: core.url.record(twcEqAct.Type) + '&id=${ea_id}', valueField: 'ea_id' } : null;
+            var equipLink = (userInfo.isEmployee && !isReviewDialog) ? { url: core.url.record(twcEq.Type) + '&id=${' + twcEqAct.Fields.EA_EQUIPMENT + '}', valueField: twcEqAct.Fields.EA_EQUIPMENT } : null;
 
             var fields = {};
             if (dataSource.showSelect) {
@@ -802,7 +806,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             fields[twcSafAction.Fields.SAF_ACTION_STATUS + '_name'] = { title: 'Status', styles: { width: '120px', 'text-align': 'center' } };
             // @@NOTE: TL can detach a pending action from the SAF in view mode, whatever the SAF status (no edit / re-submit, the SAF status does not change)
             //         the cell is built by twcUtils.getSafActions (pending actions only), handled by oTWC_siteAccess.js: TWCSiteAccessPage.detachSafActionTL
-            if (userInfo.isEmployee && twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT)) {
+            if (userInfo.isEmployee && !isReviewDialog && twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT)) {
                 fields['saf-detach'] = { title: '', nullText: '', noExport: true, styles: { width: '50px', 'text-align': 'center', 'padding': '0px' } };
             }
 

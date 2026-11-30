@@ -1516,7 +1516,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     const esc = (v) => { return (v || '').toString().replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'); };
 
                     // @@NOTE: same equipment actions table as the reviewer dialog (photosReviewed): pending actions, the ones marked as completed by the reviewer are ticked
-                    //         read only: the approval applies the reviewer's selection (oTWC_siteAccessUtils.js: approveSafReview), to change it the review is sent back
+                    //         Issue 320 (client request): the approver can change the selection (e.g. confirm a cabin / GIE the reviewer had no photo of),
+                    //         the approval applies the approver's selection (oTWC_siteAccessUtils.js: approveSafReview). It used to be read only
                     var list = this.postSync({ action: 'saf-action-list' }, { id: this.data.siteAccessInfo.id, actionStatus: twcUtils.SafActionStatus.Pending, showSelect: true });
                     var reviewedIds = (review.actions || []).map(a => { return parseInt(a.id); });
 
@@ -1524,7 +1525,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         <div>
                             <div style="padding-bottom: 7px;"><label>Reviewed by</label> ${esc(review.reviewer)}</div>
                             ${twcUI.render({ type: twcUI.CTRL_TYPE.TEXTAREA, id: 'comment', label: 'Review Comment (issued to the SAF submitter on approval, you can amend it)', width: '100%', rows: 7, value: review.comment, mandatory: true, lineBreak: true })}
-                            <div style="padding: 7px 0px 3px 0px;"><label>Actions marked as completed by the reviewer (ticked)</label></div>
+                            <div style="padding: 7px 0px 3px 0px;"><label>Actions completed (ticked by the reviewer, you can change them)</label></div>
                             ${list}
                             <div style="padding-top: 7px;">${twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, id: 'send-back-review-button', value: 'Send Back to Reviewer' })}</div>
                         </div>
@@ -1535,7 +1536,6 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     tableUi.find('input[type="checkbox"]').each(function () {
                         var cb = jQuery(this);
                         cb.prop('checked', reviewedIds.indexOf(parseInt(cb.data('id'))) >= 0);
-                        cb.prop('disabled', true);
                     });
 
                     var dlg = dialog.open({
@@ -1546,7 +1546,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                             try {
                                 var comment = (form.getValues().comment || '').trim();
                                 if (!comment) { throw new Error('Please, specify a review comment'); }
-                                var res = this.postSync({ action: 'saf-approve-review' }, { saf: this.data.siteAccessInfo.id, comment: comment });
+                                var actions = safActionsTable ? safActionsTable.checked() : [];
+                                if (actions.length == 0) { throw new Error('No action selected'); }
+                                var res = this.postSync({ action: 'saf-approve-review' }, { saf: this.data.siteAccessInfo.id, comment: comment, actions: actions });
                                 if (res?.error) { throw res; }
                                 location.reload();
                                 return true;

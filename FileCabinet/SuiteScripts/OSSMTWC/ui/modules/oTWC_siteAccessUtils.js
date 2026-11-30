@@ -1001,9 +1001,23 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
             var comment = (options.comment || '').trim();
             if (!comment) { throw new Error('Please, specify a review comment'); }
 
-            var actions = [];
-            try { actions = JSON.parse(saf.proposedCompletedActions || '[]'); } catch (e) { actions = []; }
-            if (actions.length == 0) { throw new Error('The review has no completed actions, please send it back to the reviewer'); }
+            var proposedActions = [];
+            try { proposedActions = JSON.parse(saf.proposedCompletedActions || '[]').map(a => { return parseInt(a); }).filter(a => { return !isNaN(a); }); } catch (e) { proposedActions = []; }
+
+            // @@NOTE: Issue 320 (client request): the approver can change the actions ticked by the reviewer (ui/js/oTWC_siteAccess.js: approveReview sends options.actions)
+            //         no options.actions => the reviewer's selection (as before). Only the pending actions of this SAF are kept (same filter as validateAndCompleteActions)
+            var actions = Array.isArray(options.actions) ? options.actions.map(a => { return parseInt(a); }).filter(a => { return !isNaN(a); }) : proposedActions;
+            if (actions.length > 0) {
+                var pendingIds = coreSQL.run(`
+                    select  sa.id
+                    from    customrecord_twc_saf_action sa
+                    where   sa.custrecord_twc_saf_a_saf = ${parseInt(options.saf) || 0}
+                    and     sa.custrecord_twc_saf_a_status in (${twcUtils.SafActionStatus.Pending}, ${twcUtils.SafActionStatus.AwaitingPhotos})
+                `).map(r => { return parseInt(r.id); });
+                actions = actions.filter(a => { return pendingIds.indexOf(a) >= 0; });
+            }
+            if (actions.length == 0) { throw new Error('Please, select at least one completed action'); }
+            var actionsAmended = actions.length != proposedActions.length || actions.some(a => { return proposedActions.indexOf(a) < 0; });
 
             var oldStatusName = saf.statusName;
             var completed = validateAndCompleteActions(options.saf, actions);
@@ -1015,7 +1029,11 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
                 [newStatus, comment, false, userInfo.profile || null, new Date(), null, null]);
 
             var photos = twcSafLog.LogCategory.Photos;
-            twcSafLog.logInfo(options.saf, twcSafLog.LogMessage.ReviewApproved, (comment != (saf.proposedReviewComment || '').trim()) ? `Comment amended by the approver` : null, null, photos);
+            // @@NOTE: staff only log (Photos category): what the approver changed (comment / completed actions)
+            var amendedNotes = [];
+            if (comment != (saf.proposedReviewComment || '').trim()) { amendedNotes.push('Comment amended by the approver'); }
+            if (actionsAmended) { amendedNotes.push('Completed actions amended by the approver'); }
+            twcSafLog.logInfo(options.saf, twcSafLog.LogMessage.ReviewApproved, amendedNotes.length > 0 ? amendedNotes.join(' - ') : null, null, photos);
             // @@NOTE: these two are visible to the submitter
             twcSafLog.logInfo(options.saf, twcSafLog.LogMessage.StatusChanged, `status changed to: ${twcSaf.getSafStatusName(newStatus)} - old status: ${oldStatusName}`, null, photos);
             twcSafLog.logInfo(options.saf, twcSafLog.LogMessage.Comment, comment, null, photos);
