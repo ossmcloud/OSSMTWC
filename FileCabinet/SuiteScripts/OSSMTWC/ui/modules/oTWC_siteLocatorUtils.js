@@ -88,9 +88,17 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 select  ${sqlFields}, site.${twcSite.Fields.ADDRESS_COUNTY}
                 from    ${twcSaf.Type} s
                 join    ${twcSite.Type} site on site.id = s.${twcSaf.Fields.SITE}
-                ${whereClause} 
+                ${whereClause}
                 ${orderBy}
             `)
+
+            // @@NOTE: 're-use' link (ui/js/oTWC_siteAccess.js: TWCSiteTable) only on the SAFs raised by the user's company (Issue 123), always for employees
+            if (userInfo.isEmployee) {
+                core.array.each(safs, s => { s.can_reuse = true; });
+            } else if (safs.length > 0) {
+                var reUsable = coreSQL.run(`select s.id from ${twcSaf.Type} s ${whereClause} ${twcConfig.getSafRaisedByUserCompanyFilter(userInfo, 's')}`).map(s => { return parseInt(s.id); });
+                core.array.each(safs, s => { s.can_reuse = reUsable.indexOf(parseInt(s.id)) >= 0; });
+            }
 
             return {
                 safs: safs,

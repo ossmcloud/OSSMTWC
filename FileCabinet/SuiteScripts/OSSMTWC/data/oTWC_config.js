@@ -501,15 +501,22 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
         //              and do not see its MS / H&S documents. Employees: always true
         function isSafRaisedByUserCompany(userInfo, safId) {
             if (userInfo.isEmployee) { return true; }
+            return !!coreSQL.first(`select s.id from customrecord_twc_saf s where s.id = ${parseInt(safId) || 0} ${getSafRaisedByUserCompanyFilter(userInfo, 's')}`);
+        }
+
+        // @@NOTE: same rule as isSafRaisedByUserCompany as a sql fragment (SAF author profile of the user's company, home company or customrecord_twc_profilec)
+        //         returns '' for employees, ' and ...' otherwise (nothing allowed without a company), alias = the SAF table alias (optional)
+        //         used to restrict SAF Re-Use to the SAFs raised by the user's company (Issue 123: a customer cannot re-use a SAF raised by their primary contractor)
+        function getSafRaisedByUserCompanyFilter(userInfo, alias) {
+            if (userInfo.isEmployee) { return ''; }
+            var a = alias ? `${alias}.` : '';
             var companyId = parseInt(userInfo.companyProfile?.id) || 0;
-            if (!companyId) { return false; }
-            return !!coreSQL.first(`
-                select  s.id
-                from    customrecord_twc_saf s
-                join    customrecord_twc_prof p on p.id = s.custrecord_twc_saf_author
-                where   s.id = ${parseInt(safId) || 0}
-                and     (p.custrecord_twc_prof_company = ${companyId} or p.id in (select pc.${twcProfileCompany.Fields.PROFILE} from ${twcProfileCompany.Type} pc where pc.${twcProfileCompany.Fields.COMPANY} = ${companyId} and pc.isinactive = 'F'))
-            `);
+            if (!companyId) { return ' and 1 = 0 '; }
+            return ` and ${a}custrecord_twc_saf_author in (
+                select p.id from customrecord_twc_prof p
+                where p.custrecord_twc_prof_company = ${companyId}
+                or p.id in (select pc.${twcProfileCompany.Fields.PROFILE} from ${twcProfileCompany.Type} pc where pc.${twcProfileCompany.Fields.COMPANY} = ${companyId} and pc.isinactive = 'F')
+            ) `;
         }
 
         function isUserAllowedSrf(userInfo, srfId) {
@@ -599,6 +606,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             getSafAccessFilter: getSafAccessFilter,
             isUserAllowedSaf: isUserAllowedSaf,
             isSafRaisedByUserCompany: isSafRaisedByUserCompany,
+            getSafRaisedByUserCompanyFilter: getSafRaisedByUserCompanyFilter,
             getTktAccessFilter: getTktAccessFilter,
             canSeeSds: canSeeSds,
             cfg: getConfig,

@@ -286,6 +286,10 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
             if (payload.id && !payload.reUse && !twcConfig.isSafRaisedByUserCompany(userInfo, payload.id)) {
                 throw new Error('This SAF was raised by another company and cannot be changed, please contact the person who raised it');
             }
+            // @@NOTE: Issue 123: re-use is restricted the same way (only the SAFs raised by the user's company), see getSiteAccessInfo
+            if (payload.id && payload.reUse && !twcConfig.isSafRaisedByUserCompany(userInfo, payload.id)) {
+                throw new Error('This SAF was raised by another company and cannot be re-used');
+            }
 
             var earliestDate = '2099-31-12'; var latestDate = '1900-01-01'; var blockCount = 0;
             for (var d in options.accessRequirements.timeBlocks) {
@@ -536,7 +540,8 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
             var errors = false;
 
             // time blocks
-            if (payload.id) {
+            // @@NOTE: re-use: payload.id is the ORIGINAL SAF, its time blocks must not be touched (Issue 123: re-using a SAF removed the original SAF from the calendar)
+            if (payload.id && !payload.reUse) {
                 coreSQL.each(`select id from customrecord_twc_saf_tm_blk where custrecord_twc_saf_tm_blk_saf = ${payload.id}`, r => {
                     recu.del('customrecord_twc_saf_tm_blk', r.id);
                 })
@@ -609,9 +614,14 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
                     try {
                         // @@NOTE: a new SAF action can only be created for a Pending EA (completed / cancelled EAs cannot be picked, see twcUtils.getSrfActions)
                         if (payload.reUse || !a.id) {
-                            var eaStatus = coreSQL.first(`select custrecord_twc_eq_action_sts as s, name from customrecord_twc_eq_action where id = ${parseInt(a.ea_id)}`);
+                            var eaStatus = coreSQL.first(`select custrecord_twc_eq_action_sts as s, custrecord_twc_eq_action_saf as saf, BUILTIN.DF(custrecord_twc_eq_action_saf) as saf_name, name from customrecord_twc_eq_action where id = ${parseInt(a.ea_id)}`);
                             if (eaStatus?.s != twcUtils.EqActionStatus.Pending) {
                                 throw new Error(`Eq. Action [${eaStatus?.name || a.ea_id}] is not pending, it cannot be added to the SAF`);
+                            }
+                            // @@NOTE: an EA still attached to another SAF must be detached from it first (actions_detach_other, applied above)
+                            //         (Issue 123: on re-use the original SAF actions were attached to the new SAF without being detached from the original one)
+                            if (eaStatus.saf && eaStatus.saf != safId) {
+                                throw new Error(`Eq. Action [${eaStatus.name}] is attached to SAF [${eaStatus.saf_name}], it must be detached from it first`);
                             }
                         }
                         var action = twcSafAction.get(payload.reUse ? null : a.id);
@@ -1151,6 +1161,10 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
                     }
 
                     if (reUse) {
+                        // @@NOTE: Issue 123: customers / contractors can only re-use the SAFs raised by their own company (a customer cannot re-use a SAF raised by their primary contractor)
+                        if (!twcConfig.isSafRaisedByUserCompany(pageData.userInfo, pageData.recId)) {
+                            throw new Error('This SAF was raised by another company and cannot be re-used');
+                        }
                         // @@NOTE: SAF Re-Use (client spec): rejected unless the customer and the primary contractor are Accredited / ACA to be Renewed
                         var notAccredited = getNotAccreditedCompanies([saf[twcSaf.Fields.CUSTOMER], saf[twcSaf.Fields.PRIMARY_CONTRACTOR]]);
                         if (notAccredited.length > 0) {

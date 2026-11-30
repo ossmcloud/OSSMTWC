@@ -111,6 +111,10 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 //
                 var canChangeStatus = (pageData.userInfo.isEmployee && hasEditLevel) ? (safStatus != twcSaf.Status.Complete && !safClosed) : false;
                 if (core.me()) { canChangeStatus = true; }
+                // @@NOTE: re-use draft (reUse=T): the page shows the ORIGINAL SAF (recId) with the status forced to Pending (twcSiteAccessUtils.getSiteAccessInfo)
+                //         no status change / re-use from here or it would act on the original SAF (Issue 123: 'cancel' of a re-used SAF did not cancel it)
+                var isReUseDraft = !!context.request.parameters.recId && context.request.parameters.reUse == 'T';
+                if (isReUseDraft) { canChangeStatus = false; }
                 // @@NOTE: customers / contractors can only cancel their own SAF when Pending or Approved (twcSiteAccessUtils.canExternalCancelSaf, also enforced on the server)
                 var externalCanCancel = isExistingSaf && safRaisedByUser && twcSiteAccessUtils.canExternalCancelSaf(pageData.userInfo, safStatus, context.request.parameters.recId);
                 if (externalCanCancel) {
@@ -191,7 +195,8 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                         } else if (canChangeStatus) {
                             actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Change Status / Comment', id: 'change-status-button' });
                         }
-                        if (hasEditLevel) {
+                        // @@NOTE: Issue 123: customers / contractors can only re-use the SAFs raised by their own company (e.g. a customer cannot re-use a SAF raised by their primary contractor)
+                        if (hasEditLevel && !isReUseDraft && (pageData.userInfo.isEmployee || safRaisedByUser)) {
                             actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Re Use', id: 're-use-button' });
                         }
                     }

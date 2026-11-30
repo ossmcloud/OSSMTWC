@@ -1273,6 +1273,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             } else if (userInfo.companyProfile?.isCustomer) {
                 whereClause += `and custrecord_twc_saf_customer = ${userInfo.companyProfile.id || 0}`;
             }
+            // @@NOTE: this is the 'S.A.F.' re-use drop down (data/oTWC_safUI.js: Step 1), Issue 123: only the SAFs raised by the user's company can be re-used
+            whereClause += twcConfig.getSafRaisedByUserCompanyFilter(userInfo, 'saf');
 
             var siteSafs = [];
             coreSQL.each(`

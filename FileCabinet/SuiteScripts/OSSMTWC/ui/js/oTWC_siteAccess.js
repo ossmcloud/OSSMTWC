@@ -57,6 +57,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     noSort: true,
                     sortIdx: 0,
                     initValue: (d) => {
+                        // @@NOTE: only the SAFs raised by the user's company can be re-used (can_reuse, oTWC_siteLocatorUtils.js: getSiteSaf, Issue 123)
+                        if (!d.can_reuse) { return ''; }
                         return `<a href="#" class="twc-saf-reuse" data-id="${d.id}">re-use</a>`;
                     }
                 })
@@ -72,7 +74,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     e.preventDefault();
                     var safId = jQuery(e.currentTarget).data('id');
                     var saf = this.#page.data.data.safInfo.safs.find(s => { return s.id == safId });
-                    if (saf) { this.reUseSaf(saf); }
+                    if (saf && saf.can_reuse) { this.reUseSaf(saf); }
                 });
 
             }
@@ -88,6 +90,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 if (col.id == 'id') { return false; }
                 if (col.id == 'record_id') { return false; }
                 if (col.id == 'site_id') { return false; }
+                if (col.id == 'can_reuse') { return false; }
                 if (col.id == twcSite.Fields.ADDRESS_COUNTY || col.id == twcSite.Fields.SITE_TYPE || col.id == twcSite.Fields.SITE_PORTFOLIO) { return false; }
                 if (col.id == 'name') {
                     col.title = 'SAF ID';
@@ -957,7 +960,10 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             }
             selectSrf() {
                 this.waitShow();
-                this.page.post({ action: 'get-srf-actions' }, { srf: this.#form.getControl('saf-action-srf').value, thisSaf: this.data.siteAccessInfo?.id }).then(res => {
+                // @@NOTE: re-use: siteAccessInfo.id is the ORIGINAL SAF, the new SAF has no id yet: its actions must be offered as 'detach from <original SAF>'
+                //         (Issue 123: they were treated as already on this SAF, so they were never detached from the original nor properly attached to the new one)
+                var thisSaf = this.data.siteAccessInfo?.reUse ? null : this.data.siteAccessInfo?.id;
+                this.page.post({ action: 'get-srf-actions' }, { srf: this.#form.getControl('saf-action-srf').value, thisSaf: thisSaf }).then(res => {
                     core.array.each(res.data, action => { this.applyPendingDetach(action); });
                     this.#safActionsTable.render(res.data, true);
                     // this.#safActionsTable.ui.find('.twc-srf-item-expand').click(e => {
@@ -1249,6 +1255,17 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         }
                     }
                 })
+            }
+
+            // @@NOTE: 'Cancel' in edit mode (baseView 'cancel-button'): the default removes &edit=T from the url
+            //         on a re-use draft (reUse=T) that left a view page of the ORIGINAL SAF shown as 'REUSE' with the status forced to Pending,
+            //         where the status buttons acted on the original SAF (Issue 123): go back to the original SAF page instead (no reUse)
+            onCancel(e) {
+                if (this.data.siteAccessInfo?.reUse && this.data.siteAccessInfo?.id) {
+                    location.href = this.url({ recId: this.data.siteAccessInfo.id });
+                    return;
+                }
+                location.href = location.href.replace('&edit=T', '');
             }
 
             changeStatus() {
