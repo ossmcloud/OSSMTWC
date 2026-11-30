@@ -113,6 +113,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     select  eq.id, ${fieldsSql},
                             ${twcEquipment.Fields.DESCRIPTION},  
                             ${twcEquipment.Fields.PARENT_TME_ID}, BUILTIN.DF(${twcEquipment.Fields.PARENT_TME_ID}) as ${twcEquipment.Fields.PARENT_TME_ID}_name,
+                            eq.${twcEquipment.Fields.TME_GROUP},
                             eq.${twcEquipment.Fields.MODIFIED_ANTENNA_LOCATION}, BUILTIN.DF(eq.${twcEquipment.Fields.MODIFIED_ANTENNA_LOCATION}) as ${twcEquipment.Fields.MODIFIED_ANTENNA_LOCATION}_name,
                             eq.${twcEquipment.Fields.GIE_LOCATION},
                             BUILTIN.DF(eq.${twcEquipment.Fields.FEEDER_TYPE}) as ${twcEquipment.Fields.FEEDER_TYPE}_name,
@@ -576,9 +577,10 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                                 //                  submitted SRF   => the EA is Cancelled and unlinked from the SRF item (kept as history)
                                 //              the equipment ASSOCIATED_EQUIP_ACTIONS is only cleared if it points to THIS EA (it usually points to the install EA)
                                 if (action.eq_id) {
-                                    var eqFields = [twcEquipment.Fields.EQUIPMENT_LICENCE_STATUS]; var eqValues = [twcUtils.EqLicenseStatus.Licenced];
-                                    if (action.eq_assoc_ea == action.id) { eqFields.push(twcEquipment.Fields.ASSOCIATED_EQUIP_ACTIONS); eqValues.push(null); }
-                                    recu.submit(twcEquipment.Type, action.eq_id, eqFields, eqValues);
+                                    recu.submit(twcEquipment.Type, action.eq_id, twcEquipment.Fields.EQUIPMENT_LICENCE_STATUS, twcUtils.EqLicenseStatus.Licenced);
+                                    // @@NOTE: Issue 201 - the removal EA is the equipment associated action once the SRF is submitted (oTWC_srfWorkflowEngine.js: initEquipment):
+                                    //         the equipment goes back to its previous action (SRF), it used to be cleared (no SRF shown against the equipment)
+                                    if (action.eq_assoc_ea == action.id) { twcSrfWorkflowEngine.restoreEquipmentAssociatedEa(action.eq_id, action.id); }
                                     // @@NOTE: Issue 307 - never installed equipment: its released install EA is pending again (oTWC_srfWorkflowEngine.js: releasePendingInstallEa)
                                     if (action.status == twcUtils.EqActionStatus.NeverInstalled) { twcSrfWorkflowEngine.restoreReleasedInstallEa(action.eq_id); }
                                 }
@@ -767,9 +769,10 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         function deleteSrf(srfId) {
             coreSQL.each(`select id, custrecord_twc_eq_action_eq as eq from customrecord_twc_eq_action where custrecord_twc_eq_action_srf = ${srfId}`, r => {
 
-                var eq = coreSQL.first(`select id from customrecord_twc_equip where id = ${r.eq} and custrecord_twc_equip_assoc_eq_action = ${r.id}`);
+                var eq = coreSQL.first(`select id from customrecord_twc_equip where id = ${parseInt(r.eq) || 0} and custrecord_twc_equip_assoc_eq_action = ${r.id}`);
                 if (eq) {
-                    recu.submit('customrecord_twc_equip', eq.id, 'custrecord_twc_equip_assoc_eq_action', null)
+                    // @@NOTE: Issue 201 - back to the previous action of the equipment outside this SRF (e.g. a removal: the install action), null if none
+                    twcSrfWorkflowEngine.restoreEquipmentAssociatedEa(eq.id, r.id, srfId);
                 }
 
                 recu.del('customrecord_twc_eq_action', r.id);

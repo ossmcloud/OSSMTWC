@@ -767,12 +767,12 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         });
                     }
 
-                    // @@NOTE: ATME / FEEDER: show the parent TME column (right after the 'Eq. ID' column, column order = row key order)
-                    //         the server already returns the parent TME id / name (ui/modules/oTWC_siteRequestUtils.js: getEquipment)
-                    //         (i) icon => parent TME details dialog (no icon if there is no parent TME)
-                    if (eqClass == twcEqUI.EqClass.ATME || eqClass == twcEqUI.EqClass.FEEDER) {
-                        var tmeKey = `${twcEquipment.Fields.PARENT_TME_ID}_name`;
-                        fields.splice(1, 0, { field: twcEquipment.Fields.PARENT_TME_ID, title: 'Parent TME', prefix: twcEquipment.infoIconPrefix(twcEquipment.Fields.PARENT_TME_ID) });
+                    // @@NOTE: TME / ATME / FEEDER: show the TME Group column (right after the 'Eq. ID' column, column order = row key order)
+                    //         Issue 201 (client request): it was the parent TME column (ATME / FEEDER only), replaced by the TME Group everywhere
+                    //         the parent TME id / name are still returned (ui/modules/oTWC_siteRequestUtils.js: getEquipment), not shown: they are copied on the SRF item when picked
+                    if (eqClass == twcEqUI.EqClass.TME || eqClass == twcEqUI.EqClass.ATME || eqClass == twcEqUI.EqClass.FEEDER) {
+                        var tmeKey = twcEquipment.Fields.TME_GROUP;
+                        fields.splice(1, 0, { field: twcEquipment.Fields.TME_GROUP, title: 'TME Group' });
                         res.data = res.data.map(eq => {
                             var row = {};
                             for (var k in eq) {

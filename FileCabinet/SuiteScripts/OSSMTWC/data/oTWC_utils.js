@@ -1322,7 +1322,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         function getSrfActions(options) {
             //var safFilter = (options.saf) ? `and custrecord_twc_eq_action_saf = ${options.saf}` : 'and custrecord_twc_eq_action_saf is null';
             var safFilter = (options.saf) ? `and custrecord_twc_eq_action_saf = ${options.saf}` : '';
-            // @@NOTE: eq_parent_tme / eq_make / eq_model: equipment parent TME / make / model (client request, to identify the kit), also returned by getSafActions (same columns)
+            // @@NOTE: eq_tme_group / eq_make / eq_model: equipment TME Group (Issue 201, it was the parent TME) / make / model (client request, to identify the kit), also returned by getSafActions (same columns)
             var srfActions = [];
             coreSQL.each(`
                 select  a.id as ea_id, a.custrecord_twc_eq_action_sts as custrecord_twc_saf_a_status, BUILTIN.DF(a.custrecord_twc_eq_action_sts) as custrecord_twc_saf_a_status_name,
@@ -1346,7 +1346,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
                         srfi.custrecord_twc_srf_itm_tme_srf as parent_srf_item,
                         srfi.id as srf_item,
-                        BUILTIN.DF(e.custrecord_twc_equip_parent_tme_id) as eq_parent_tme, e.custrecord_twc_equip_make as eq_make, e.custrecord_twc_equip_model as eq_model
+                        e.custrecord_twc_equip_tme_group as eq_tme_group, e.custrecord_twc_equip_make as eq_make, e.custrecord_twc_equip_model as eq_model
                 from    customrecord_twc_eq_action a
                 join 	customrecord_twc_srf_itm srfi on srfi.id = a.custrecord_twc_eq_action_srf_item
                 join    customrecord_twc_equip e on e.id = a.custrecord_twc_eq_action_eq
@@ -1421,7 +1421,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         case when a.custrecord_twc_eq_action_type = ${EQ_ACTION_TYPE.Unlicence} then e.custrecord_twc_equip_b_end                    else srfi.custrecord_twc_srf_itm_b_end                      end as custrecord_twc_srf_itm_b_end,
                         case when a.custrecord_twc_eq_action_type = ${EQ_ACTION_TYPE.Unlicence} then BUILTIN.DF(e.custrecord_twc_equip_opt_type)     else BUILTIN.DF(srfi.custrecord_twc_srf_itm_type_opt)       end as custrecord_twc_srf_itm_type_opt_name,
                         srfi.custrecord_twc_srf_itm_tme_srf as parent_srf_item, srfi.id as srf_item,
-                        BUILTIN.DF(e.custrecord_twc_equip_parent_tme_id) as eq_parent_tme, e.custrecord_twc_equip_make as eq_make, e.custrecord_twc_equip_model as eq_model
+                        e.custrecord_twc_equip_tme_group as eq_tme_group, e.custrecord_twc_equip_make as eq_make, e.custrecord_twc_equip_model as eq_model
                 from    customrecord_twc_saf_action sa
                 join    customrecord_twc_eq_action a on a.id = sa.custrecord_twc_saf_a_ea
                 join 	customrecord_twc_srf_itm srfi on srfi.id = a.custrecord_twc_eq_action_srf_item

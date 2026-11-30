@@ -196,6 +196,11 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
                 } else if (action.ea_type == twcUtils.EqActionType.Unlicence || action.ea_type == twcUtils.EqActionType.SwapUnlicence) {
                     eq.equipmentLicenceStatus = twcUtils.EqLicenseStatus.ReqtoUnlicence;
+                    // @@NOTE: Issue 201 - the SRF recorded against the equipment (SRF column on the equipment lists / SDS) is the SRF of its 'associated eq. action':
+                    //         it was only set by the Licence / Swap Licence rows, so a removed (Unlicence) or swapped out (Swap Unlicence) equipment kept the SRF that installed it
+                    //         now the current SRF action, it is restored to the previous action if this one is taken off the SRF or the SRF is cancelled (restoreEquipmentAssociatedEa)
+                    //         no TME Group impact: a TME keeps its TME Group once set, a child follows its parent (oTWC_equipment_ue.js)
+                    eq.associatedEQUIP_ACTIONs = action.act_id;
                     // @@NOTE: swap-out TME without a TME Group (data not backfilled): set it in the same save (no extra units), its children are stamped after the loop
                     if (oldTmesToStamp[action.eq_id] && !eq.tMEGroup) { eq.tMEGroup = oldTmesToStamp[action.eq_id]; }
                 } else {
@@ -1149,6 +1154,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 var eqActions = coreSql.run(`
                     select  ea.id, ea.${twcEqAct.Fields.EA_EQUIPMENT} as eq_id, ea.${twcEqAct.Fields.EA_TYPE} as ea_type, ea.${twcEqAct.Fields.EA_STATUS} as ea_status,
                             eq.${twcEquipment.Fields.EQUIPMENT_LICENCE_STATUS} as eq_licence_status,
+                            eq.${twcEquipment.Fields.ASSOCIATED_EQUIP_ACTIONS} as eq_assoc_ea,
                             (select count(*) from customrecord_twc_saf_action sa where sa.custrecord_twc_saf_a_ea = ea.id and sa.custrecord_twc_saf_a_status != ${twcUtils.SafActionStatus.Detached}) as saf_actions
                     from    ${twcEqAct.Type} ea
                     left join ${twcEquipment.Type} eq on eq.id = ea.${twcEqAct.Fields.EA_EQUIPMENT}
@@ -1163,6 +1169,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         eqStatus = twcUtils.EqLicenseStatus.Cancelled;
                     } else if (ea.ea_type == twcUtils.EqActionType.Unlicence || ea.ea_type == twcUtils.EqActionType.SwapUnlicence) {
                         eqStatus = twcUtils.EqLicenseStatus.Licenced;
+                        // @@NOTE: Issue 201 - the removed / swapped out equipment points to this SRF (initEquipment): it goes back to its previous action (SRF)
+                        //         re-runnable: once restored the equipment no longer points to this EA
+                        if (ea.eq_id && ea.eq_assoc_ea == ea.id) { restoreEquipmentAssociatedEa(ea.eq_id, ea.id, srfId); }
                     }
 
                     // @@NOTE: works permitted and a SAF raised: the EA (and the SAF / SAF action) are left as they are (tidied up manually),
@@ -1222,7 +1231,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 if (unitsLow()) { return false; }
                 var ea = eqActions[x];
                 if (ea.related_ea) { recu.submit(twcEqAct.Type, ea.id, twcEqAct.Fields.RELATED_EA, null); }
-                if (ea.eq_id && ea.eq_assoc_ea == ea.id) { recu.submit(twcEquipment.Type, ea.eq_id, twcEquipment.Fields.ASSOCIATED_EQUIP_ACTIONS, null); }
+                // @@NOTE: Issue 201 - a removal EA may be the equipment associated action (initEquipment), the equipment goes back to its previous action (null if none)
+                if (ea.eq_id && ea.eq_assoc_ea == ea.id) { restoreEquipmentAssociatedEa(ea.eq_id, ea.id, srfId); }
                 if (ea.eq_id && ea.ea_status == twcUtils.EqActionStatus.NeverInstalled && (ea.ea_type == twcUtils.EqActionType.Unlicence || ea.ea_type == twcUtils.EqActionType.SwapUnlicence)) {
                     restoreReleasedInstallEa(ea.eq_id);
                 }
@@ -1354,6 +1364,25 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             });
         }
 
+        // @@NOTE: Issue 201 - the equipment 'associated eq. action' (= the SRF shown against the equipment) points to an action that is being removed / cancelled:
+        //         it goes back to the most recent other action of the equipment that is not cancelled (e.g. the install action of a removal taken off the SRF), null if none
+        //         excludeSrfId (optional): the actions of that SRF are ignored too (the whole SRF is being cancelled / deleted)
+        //         10 units (query) + 2 units (submit)
+        function restoreEquipmentAssociatedEa(eqId, removedEaId, excludeSrfId) {
+            eqId = parseInt(eqId);
+            if (!eqId) { return; }
+            var previousEa = coreSql.first(`
+                select  ea.id
+                from    ${twcEqAct.Type} ea
+                where   ea.${twcEqAct.Fields.EA_EQUIPMENT} = ${eqId}
+                and     ea.id != ${parseInt(removedEaId) || 0}
+                and     NVL(ea.${twcEqAct.Fields.EA_STATUS}, 0) != ${twcUtils.EqActionStatus.Cancelled}
+                ${parseInt(excludeSrfId) ? `and NVL(ea.${twcEqAct.Fields.EA_SRF}, 0) != ${parseInt(excludeSrfId)}` : ''}
+                order by ea.id desc
+            `)?.id || null;
+            recu.submit(twcEquipment.Type, eqId, twcEquipment.Fields.ASSOCIATED_EQUIP_ACTIONS, previousEa);
+        }
+
 
         return {
             WorkflowStatus: WORKFLOW_STATUS,
@@ -1371,7 +1400,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             rejectSds: rejectSds,
             setSRFCompleteStatus: setSRFCompleteStatus,
             releasePendingInstallEa: releasePendingInstallEa,
-            restoreReleasedInstallEa: restoreReleasedInstallEa
+            restoreReleasedInstallEa: restoreReleasedInstallEa,
+            restoreEquipmentAssociatedEa: restoreEquipmentAssociatedEa
 
         }
     });

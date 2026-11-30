@@ -193,11 +193,12 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             return srfInfo;
         }
 
-        // @@NOTE: Tower Mounted Equipment table of the SDS PDF (XML/oTwc_print_SDS.xml), grouped by TME Group (TMEG, see getSdsEquipments):
-        //              [{ tme_group, multi ('T' when the group has more than one TME, i.e. a TME swap: the template prints a 'TME Group ... (swap)' label row), tmes, orphans }]
-        //              tmes    : the TMEs of the group in SDS order (swap-out first), each with its ATMEs (items) and Feeders (feeders) as on srfInfo.srfItems
+        // @@NOTE: Tower Mounted Equipment table of the SDS PDF (XML/oTwc_print_SDS.xml), grouped by SRF + TME Group (TMEG, see getSdsEquipments):
+        //              [{ tme_group, tmes, orphans }]
+        //              tmes    : the TMEs of the group in SDS order, each with its ATMEs (items) and Feeders (feeders) as on srfInfo.srfItems
         //              orphans : ATMEs / Feeders whose parent TME is not on the SDS (not printed under any TME, they used to be dropped from the PDF)
-        //         groups are in SDS order (srfItems is already sorted as getSdsEquipments)
+        //         groups are in SDS order (srfItems is already sorted as getSdsEquipments: SRF first, then TME Group)
+        //         Issue 201 (client request): no group label row any more (it was printed for a group with more than one TME, 'multi')
         //         @@IMPORTANT: the result is a deep copy: the same objects are also in srfInfo.srfItems and oTWC_sdsRender.js (escapeForTemplate) escapes every object it visits,
         //                      a shared object would be escaped twice ('&' => '&amp;amp;')
         function getSrfInfoTmeGroups(srfItems, srfInfoItems, sdsEqGroup) {
@@ -215,14 +216,12 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 var key = String(sdsEqGroup[i.sds_eq_id]?.key || i.tme_group || `EQ-${i.id}`);
                 var group = tmeGroupsByKey[key];
                 if (!group) {
-                    group = { tme_group: key.startsWith('EQ-') ? (i.tme_group || '') : key, multi: 'F', tmes: [], orphans: [] };
+                    group = { tme_group: i.tme_group || '', tmes: [], orphans: [] };
                     tmeGroupsByKey[key] = group;
                     tmeGroups.push(group);
                 }
                 if (isTme) { group.tmes.push(i); } else { group.orphans.push(i); }
             });
-
-            core.array.each(tmeGroups, group => { group.multi = group.tmes.length > 1 ? 'T' : 'F'; });
 
             return JSON.parse(JSON.stringify(tmeGroups));
         }
@@ -415,7 +414,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         //         equipment whose parent is not in the list is shown as a parent (child_level = 0)
         //         parents are grouped by TME Group (swapped TMEs together, see below): group_idx / group_key on each row (oTWC_sdsEngineUI.js: column sort keeps a group together)
         //         also adds: infra_id (infrastructure id of the structure) and srf_id / srf_name:
-        //              the SRF that licensed the equipment (SRF of the equipment 'associated eq. action', set on licence only)
+        //              the SRF of the equipment 'associated eq. action': the SRF that licensed it, or the SRF that removes / swaps it out (Issue 201, oTWC_srfWorkflowEngine.js: initEquipment)
         //              @@IMPORTANT: same SRF as the 'SRF ID' column on the SDS PDF (getSrfInfo), which is also printed in this order
         function getSdsEquipments(sds) {
             var sdsEquipments = twcSdsEquipment.select({
@@ -475,24 +474,35 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 core.array.each(children, child => { addWithChildren(child, level + 1, groupIdx, groupKey); });
             }
 
-            // @@NOTE: TME Group (TMEG, see modules/oTWC_eqTmeGroup.js): the roots (equipment with no parent in the list) are grouped so that a swapped TME
-            //         (swap-out and swap-in TMEs share the same TMEG) and its children are listed together
-            //         group key: the equipment TMEG, else its parent TMEG (child whose parent is not on the SDS), else 'EQ-' + equipment id (GIE, data not backfilled: a group of its own)
-            //         groups are ordered by the position of their first root (i.e. the SRF order above), within a group: TMEs first (SRF order: swap-out before swap-in), then the other roots
-            //         each root is then followed by its children (addWithChildren), every row gets group_idx (1 based) and group_key
+            // @@NOTE: Issue 201 (client request): sorted by SRF first, then by TME Group (TMEG, see modules/oTWC_eqTmeGroup.js)
+            //         the roots (equipment with no parent in the list) are grouped by SRF + TMEG: the TMEs of the same TMEG on the same SRF (e.g. swap-out and swap-in TMEs,
+            //         both on the swap SRF since the swap-out TME points to its Swap Unlicence action, oTWC_srfWorkflowEngine.js: initEquipment) and their children are listed together
+            //         it used to group by TMEG only, across SRFs: a TME was pulled up to the SRF of the first TME of its group
+            //         group key: SRF + (equipment TMEG, else its parent TMEG (child whose parent is not on the SDS), else 'EQ-' + equipment id: GIE / data not backfilled, a group of its own)
+            //         groups: SRF oldest to newest (no SRF last), then TMEG (groups without a TMEG after the TMEG ones, in list order)
+            //         within a group: TMEs first (list order: sds eq. id), then the other roots, each root followed by its children (addWithChildren)
+            //         every row gets group_idx (1 based) and group_key (oTWC_sdsEngineUI.js: the column sort keeps a group together)
             var groups = [];
             var groupsByKey = {};
             core.array.each(sdsEquipments, sdsEq => {
                 var hasParent = sdsEq.parent_eq_id && sdsEquipments.find(p => { return p[twcSdsEquipment.Fields.EQUIPMENT] == sdsEq.parent_eq_id; });
                 if (hasParent) { return; }
-                var key = sdsEq.tme_group || sdsEq.parent_tme_group || `EQ-${sdsEq[twcSdsEquipment.Fields.EQUIPMENT] || sdsEq.id}`;
+                var tmeGroup = sdsEq.tme_group || sdsEq.parent_tme_group || '';
+                var key = `${sdsEq.srf_id || ''}|${tmeGroup || `EQ-${sdsEq[twcSdsEquipment.Fields.EQUIPMENT] || sdsEq.id}`}`;
                 var group = groupsByKey[key];
                 if (!group) {
-                    group = { key: key, tmes: [], others: [] };
+                    group = { key: key, srf: parseInt(sdsEq.srf_id) || Number.MAX_SAFE_INTEGER, tmeGroup: tmeGroup, pos: groups.length, tmes: [], others: [] };
                     groupsByKey[key] = group;
                     groups.push(group);
                 }
                 if (parseInt(sdsEq.eq_class) == twcUtils.SrfStepType.TME) { group.tmes.push(sdsEq); } else { group.others.push(sdsEq); }
+            });
+            groups.sort((a, b) => {
+                if (a.srf != b.srf) { return a.srf - b.srf; }
+                if (a.tmeGroup && !b.tmeGroup) { return -1; }
+                if (!a.tmeGroup && b.tmeGroup) { return 1; }
+                if (a.tmeGroup != b.tmeGroup) { return a.tmeGroup < b.tmeGroup ? -1 : 1; }
+                return a.pos - b.pos;
             });
 
             core.array.each(groups, (group, idx) => {

@@ -308,28 +308,9 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             core.array.each((eqClass ? CLASS_HIDDEN_FIELDS[eqClass] : GROUPED_HIDDEN_FIELDS[groupedTable]) || [], f => { tableFields[f].hide = true; });
             if (TABLE_TYPE_TITLE[tableKey]) { tableFields[TYPE_COLUMN].title = TABLE_TYPE_TITLE[tableKey]; }
 
-            if (eqClass) {
-                // @@NOTE: ATME / Feeders tables show the parent TME right after the 'Eq. ID' column, clicking it highlights the TME row in the TME table (ui/js/oTWC_inventory.js: highlightEquipment)
-                //         we use the column 'link' option (and not formatValue) as it is serialized and so it survives the table being re-rendered on the client (sort / filter)
-                if (eqClass == EQ_CLASS_ENUM.ATME || eqClass == EQ_CLASS_ENUM.FEEDER) {
-                    var tmeField = tableFields[twcInventory.Fields.PARENT_TME_ID];
-                    tmeField.hide = false;
-                    tmeField.title = 'TME';
-                    tmeField.link = {
-                        url: 'onclick="twc.page.highlightEquipment(${' + twcInventory.Fields.PARENT_TME_ID + '}); return false;"',
-                        valueField: twcInventory.Fields.PARENT_TME_ID,
-                        target: '_self'
-                    };
-                    // @@NOTE: re-build the object so the TME column sits right after the 'Eq. ID' column (column order = key order)
-                    var orderedFields = {};
-                    for (var k in tableFields) {
-                        if (k == twcInventory.Fields.PARENT_TME_ID) { continue; }
-                        orderedFields[k] = tableFields[k];
-                        if (k == twcInventory.Fields.NAME) { orderedFields[twcInventory.Fields.PARENT_TME_ID] = tmeField; }
-                    }
-                    tableFields = orderedFields;
-                }
-            }
+            // @@NOTE: Issue 201 (client request): the ATME / Feeders tables used to show the parent TME ('TME' column, PARENT_TME_ID) right after the 'Eq. ID' column,
+            //         replaced by the TME Group column everywhere (Class is hidden on those tables, so TME Group already sits right after 'Eq. ID')
+            //         PARENT_TME_ID is still loaded (hidden): the grouped view nests the ATME / Feeders under their TME with it
 
             if (withChildren) {
                 // @@REVIEW: we need to fix filters sorting (on table ui) with child rows before we can enable them
