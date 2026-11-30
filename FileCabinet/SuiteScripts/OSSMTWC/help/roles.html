@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus Roles - Nexus Help</title>
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<div class="layout">
+<nav class="side"></nav>
+<main>
+<h1>Nexus Roles</h1>
+<p class="lead">What each role can see and do in Nexus: the features (pages), the permission levels and the actions each level allows.</p>
+
+<div class="toc"><b>On this page</b>
+<ul>
+    <li><a href="#about">How permissions work</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#levels">Permission levels</a></li>
+    <li><a href="#matrix">Actions by permission level</a></li>
+</ul></div>
+
+<h2 id="about">How permissions work</h2>
+<p>Every Nexus user has a <b>Nexus role</b>. Towercom gives each Nexus role a <b>permission level</b> for each <b>feature</b> (a page in Nexus). The same role can have different levels on different features, for example <b>Edit</b> on Site Access and <b>View</b> on Space Requests.</p>
+<h3>Which Nexus role applies to you</h3>
+<ol>
+    <li>The Nexus role set on your <b>profile</b>, if there is one. It lets Towercom give one person a different role from the others who share the same login role.</li>
+    <li>Otherwise, the Nexus role linked to the <b>NetSuite role</b> you logged in with.</li>
+    <li>If neither is set you have no permissions: the menu is empty and every page shows the permission error. Contact Towercom to get set up.</li>
+</ol>
+<div class="staff">Users logged in with the NetSuite <b>Administrator</b> role always have <b>Full</b> permission on every feature, whatever Nexus role is set on their profile. Towercom staff need a Nexus role like everybody else: being an employee doesn't give any permission by itself.</div>
+<ul>
+    <li>The menu only lists the features your role can at least view.</li>
+    <li>Buttons for actions your level doesn't allow are not shown, and Nexus refuses the action even if it is attempted another way.</li>
+    <li>On top of the permission level, what you see depends on your <b>company</b> (customer or contractor) and on the record itself: its status, and whether it was raised by your company. See <a href="getting-started.html#permissions">Permissions</a>.</li>
+    <li>Some actions also need a personal authorisation set up by Towercom, for example being a <b>signatory</b> to sign a Site Data Sheet, or being the <b>approver</b> of completion photo reviews.</li>
+</ul>
+<p>If your role doesn't let you do something you need, contact Towercom.</p>
+
+<h2 id="features">Features</h2>
+<table>
+    <tr><th>Feature</th><th>Description</th><th>Menu</th></tr>
+    <tr><td><b>Dashboards</b></td><td>Key figures and charts for your sites, requests and tickets.</td><td>Yes</td></tr>
+    <tr><td><b><a href="company-profile.html">Company Details</a></b></td><td>Your company: details, insurance, documents, people and accreditation.</td><td>Yes</td></tr>
+    <tr><td><b><a href="site-locator.html">Site Locator</a></b></td><td>Find sites on a map or in a list.</td><td>Yes</td></tr>
+    <tr><td><b><a href="site-locator.html#site">Site Info</a></b></td><td>The site page: location, access, structures, files and activity.</td><td>No, opened from the Site Locator</td></tr>
+    <tr><td><b><a href="site-access.html">Site Access</a></b></td><td>Site Access requests (SAF): book time on a site for a survey or works.</td><td>Yes</td></tr>
+    <tr><td><b><a href="space-request.html">Space Request</a></b></td><td>Space Requests (SRF) and the Site Data Sheet (SDS) licence they produce.</td><td>Yes</td></tr>
+    <tr><td><b><a href="sds.html#sdsfiles">SDS Files</a></b></td><td>Your signed Site Data Sheets.</td><td>Yes, <b>customers only</b></td></tr>
+    <tr><td><b><a href="equipment.html">Site Equipment</a></b></td><td>The equipment installed on sites (view only).</td><td>Yes, customers and Towercom staff (contractors open it from a site)</td></tr>
+    <tr><td><b><a href="trouble-tickets.html">Trouble Tickets</a></b></td><td>Report and follow up site issues.</td><td>Yes</td></tr>
+    <tr><td><b>Nexus Record</b></td><td>Generic record and list viewer used by other pages.</td><td>No, opened from other pages</td></tr>
+</table>
+
+<h2 id="levels">Permission levels</h2>
+<table>
+    <tr><th>Level</th><th>What it allows</th></tr>
+    <tr><td><b>None</b></td><td>No access. The feature is not in the menu and opening it shows <i>"PERMISSION ERROR - You do not have permission to access this feature"</i>.</td></tr>
+    <tr><td><b>View</b></td><td>Read only. Records open in view mode, with no Edit, New or action buttons. A read-only icon shows in the top bar.</td></tr>
+    <tr><td><b>Edit</b></td><td>Create and edit records, and the everyday actions on them (submit, cancel, attach files, change status).</td></tr>
+    <tr><td><b>Full</b></td><td>Everything Edit allows, plus the actions reserved to Full: deleting, managing company people and documents, and supervisory actions (for example assigning and approving photo reviews).</td></tr>
+</table>
+
+<h2 id="matrix">Actions by permission level</h2>
+<p><span class="yes">&#10004;</span> allowed &nbsp; <span class="no">&#10008;</span> not allowed. A role with <b>None</b> on a feature can't do anything in it. Actions marked <i>(staff)</i> are for Towercom staff only, whatever the level.</p>
+
+<table class="perm">
+    <tr><th>Action</th><th>View</th><th>Edit</th><th>Full</th></tr>
+
+    <tr class="feat"><td colspan="4">Dashboards</td></tr>
+    <tr><td>View the dashboards</td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+
+    <tr class="feat"><td colspan="4">Company Details</td></tr>
+    <tr><td>View the company details, insurance, documents, people and accreditation</td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td>Edit the company details</td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td>Add, edit and delete people (profiles)</td><td><span class="no">&#10008;</span></td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td>Add, edit and delete documents (insurance and company documents)</td><td><span class="no">&#10008;</span></td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td></tr>
+
+    <tr class="feat"><td colspan="4">Site Locator</td></tr>
+    <tr><td>Search sites on the map and in the list</td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+
+    <tr class="feat"><td colspan="4">Site Info</td></tr>
+    <tr><td>View the site page</td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td>Edit the site details</td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">New SAF</span>, <span class="ui">New SRF</span>, <span class="ui">New Trouble Ticket</span> buttons</td><td colspan="3">Shown when you have <b>Edit</b> or <b>Full</b> on Site Access, Space Request or Trouble Tickets respectively</td></tr>
+
+    <tr class="feat"><td colspan="4">Site Access (SAF)</td></tr>
+    <tr><td>View Site Access requests</td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td>Create a SAF, edit and re-submit it, <span class="ui">Re Use</span></td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Cancel SAF</span> (customers / contractors, own company's SAF)</td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Change Status / Comment</span> (staff)</td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td>Detach a pending equipment action (staff)</td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Review Photos</span> (staff, assigned reviewer)</td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Upload Completion Photos</span></td><td><span class="no">&#10008;</span></td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Assign Reviewer</span> (staff)</td><td><span class="no">&#10008;</span></td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Approve Photos Review</span> / send back (staff, review approver)</td><td><span class="no">&#10008;</span></td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td></tr>
+
+    <tr class="feat"><td colspan="4">Space Request (SRF)</td></tr>
+    <tr><td>View Space Requests, <span class="ui">Print SDS</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">View Workflow</span>, <span class="ui">Reviews</span>, <span class="ui">Equipment Actions</span> (staff)</td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td>Create an SRF and edit it while Draft or Feedback Issued</td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Submit</span> / <span class="ui">Edit &amp; Re-Submit</span></td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Accept and Request License</span></td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Cancel SRF</span></td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Attach File</span>, delete drawing files</td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Open Workflow</span>: update stages, reject the SDS, edit SDS equipment (staff)</td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td>Edit an SRF after it was submitted (staff)</td><td><span class="no">&#10008;</span></td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Sign SDS</span> / <span class="ui">Execute SDS</span></td><td colspan="3">Any level: needs the <b>signatory</b> authorisation (customer) or the <b>execute pack</b> authorisation (staff)</td></tr>
+
+    <tr class="feat"><td colspan="4">SDS Files (customers only)</td></tr>
+    <tr><td>View and download your Site Data Sheets</td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+
+    <tr class="feat"><td colspan="4">Site Equipment</td></tr>
+    <tr><td>View equipment (equipment can't be edited in Nexus)</td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Add Equipment</span> (staff, opens the NetSuite equipment record)</td><td><span class="no">&#10008;</span></td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td></tr>
+
+    <tr class="feat"><td colspan="4">Trouble Tickets</td></tr>
+    <tr><td>View Trouble Tickets</td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td>Raise a ticket and edit it (customers / contractors: while it is New)</td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td><span class="ui">Upload Resolution Photos</span> (staff)</td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+
+    <tr class="feat"><td colspan="4">Nexus Record</td></tr>
+    <tr><td>View records and lists</td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+    <tr><td>Edit records</td><td><span class="no">&#10008;</span></td><td><span class="yes">&#10004;</span></td><td><span class="yes">&#10004;</span></td></tr>
+</table>
+<div class="note">The record's status can still prevent an action your level allows. For example a cancelled SAF can't be edited, and a submitted SRF can only be changed by Towercom staff with Full permission.</div>
+
+<footer>Nexus User Help &middot; Towercom portal &middot; November 2026</footer>
+</main>
+</div>
+<script src="nav.js"></script>
+</body>
+</html>

@@ -9,6 +9,7 @@ SUITELETS NEEDTO ADDED THE EXTERNAL ROLES FOR NEXUS
 
 
 if permission level 1 buttons such as submit and cancel should not nbe there
+also links on map should be based on permissions
 
 
 GO-LIVE:

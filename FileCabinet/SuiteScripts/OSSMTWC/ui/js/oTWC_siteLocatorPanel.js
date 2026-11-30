@@ -34,7 +34,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             get ui() { return this.#page.ui; }
 
             initPanel() {
-                googleMap.get(jQuery('#twc-google-map-container'), this.#data).then(map => {
+                googleMap.get(jQuery('#twc-google-map-container'), this.#data, false, this.#page.data?.permission?.permissions).then(map => {
                     this.#map = map;
                     this.#map.initMapCallBack = e => {
                         this.updateResultsByCoord({

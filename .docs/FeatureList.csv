@@ -1,0 +1,11 @@
+Internal ID,Name,Owner,Date Created,Last Modified,Script Id,Sort Index,Hide Menu,Feature ID,Configs
+4,Dashboards,Giuseppe Galligani,23/01/2026 9:01 AM,20/03/2026 4:23 PM,1437,10,No,,
+6,Company Details,Giuseppe Galligani,20/03/2026 4:23 PM,16/07/2026 2:54 PM,1558,20,No,company_profile,
+1,Site Locator,Giuseppe Galligani,20/01/2026 8:11 AM,10/02/2026 10:41 AM,1285,100,No,site_locator,
+5,Site Info,Giuseppe Galligani,27/01/2026 8:48 AM,27/01/2026 9:14 AM,1439,105,Yes,,
+2,Site Access,Giuseppe Galligani,20/01/2026 9:06 AM,10/02/2026 10:41 AM,1286,110,No,site_access,
+3,Space Request,Giuseppe Galligani,20/01/2026 9:06 AM,09/04/2026 3:50 PM,1287,120,No,space_request,
+10,SDS Files,Giuseppe Galligani,02/11/2026 11:36 AM,10/11/2026 8:56 AM,1605,125,No,sds_files,"{ ""restrict"": ""customer"" }"
+7,Site Equipment,Giuseppe Galligani,24/03/2026 1:06 PM,23/11/2026 10:01 AM,1560,130,No,inventory,"{ ""restrict"": ""customer-menu"" }"
+8,Trouble Tickets,Giuseppe Galligani,26/03/2026 12:53 PM,26/03/2026 12:53 PM,1562,140,No,trouble_ticket,
+9,Nexus Record,Giuseppe Galligani,17/04/2026 1:10 PM,17/04/2026 1:10 PM,1567,150,Yes,nexus_record,

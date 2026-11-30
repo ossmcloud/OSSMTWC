@@ -14,7 +14,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             
             var readOnly = context.request.parameters.edit != 'T';
             // @@NOTE: if permission lvl is 1 it means view only so even if parameter passed force to read only
-            if (pageData.userInfo.permission.lvl == 1) { readOnly = true; }
+            if (pageData.userInfo.permission.lvl == twcConfig.PERMISSION_LEVEL.VIEW) { readOnly = true; }
 
             var nxData = twcNexusRecordUtils.getNexusRecord(context.request.parameters, pageData.userInfo);
 

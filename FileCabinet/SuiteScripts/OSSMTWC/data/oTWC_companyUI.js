@@ -2,8 +2,8 @@
  * @NApiVersion 2.1
  * @NModuleScope public
  */
-define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', './oTWC_utils.js', './oTWC_company.js', './oTWC_profile.js', './oTWC_profileUI.js', './oTWC_file.js', './oTWC_fileUI.js', './oTWC_configUIFields.js', '../O/controls/oTWC_ui_ctrl.js', './oTWC_profileCompany.js', './oTWC_icons.js'],
-    (runtime, core, coreSQL, twcUtils, twcCompany, twcProfile, twcProfileUI, twcFile, twcFileUI, configUIFields, twcUI, twcProfileCompany, twcIcons) => {
+define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', './oTWC_utils.js', './oTWC_company.js', './oTWC_profile.js', './oTWC_profileUI.js', './oTWC_file.js', './oTWC_fileUI.js', './oTWC_configUIFields.js', '../O/controls/oTWC_ui_ctrl.js', './oTWC_profileCompany.js', './oTWC_icons.js', './oTWC_config.js'],
+    (runtime, core, coreSQL, twcUtils, twcCompany, twcProfile, twcProfileUI, twcFile, twcFileUI, configUIFields, twcUI, twcProfileCompany, twcIcons, twcConfig) => {
 
         const TEST_COLLAPSED = false;
 
@@ -217,7 +217,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                     : `and ${twcProfileCompany.getProfileCompanyWhere(dataSource.id)} and NVL(${twcProfile.Fields.ACCREDITATION_STATUS}, 0) != ${twcUtils.ProfileAccreditationStatus.Inactive}`,
                 FieldsInfo: twcProfile.FieldsInfo,
                 showToolbar: true,
-                readOnly: editMode || (userInfo.permission.lvl < 3),
+                readOnly: editMode || !twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL),   // @@NOTE: FULL permission to add / edit / delete (also enforced on post save-child-record)
                 onColumnInit: (tbl, col) => { // @@NOTE: Commented this code as we don't have the Status columns on the Profile View. 
                     if (col.id == (twcProfile.Fields.CLIMBER_CERTIFIED_STATUS + '_name') ||
                         col.id == (twcProfile.Fields.RESCUE_CERTIFIED_STATUS + '_name') ||
@@ -371,7 +371,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 dataSource: twcUtils.getFiles({ filters: options.filters }),
                 FieldsInfo: twcFile.FieldsInfo,
                 showToolbar: true,
-                readOnly: editMode || (userInfo.permission.lvl < 3),
+                readOnly: editMode || !twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL),   // @@NOTE: FULL permission to add / edit / delete (also enforced on post save-child-record)
                 onColumnInit: (tbl, col) => {
                     if (col.id == (twcFile.Fields.STATUS + '_name')) {
                         col.formatValue = (v, fv, d) => {

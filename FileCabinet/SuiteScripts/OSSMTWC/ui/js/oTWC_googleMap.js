@@ -12,9 +12,11 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             #mapContainer = null;
             #infoWindow = null;
             #singleSiteMap = false;
-            constructor(mapContainer, data, singleSiteMap) {
+            #permissions = null;
+            constructor(mapContainer, data, singleSiteMap, permissions) {
                 this.#mapContainer = mapContainer;
                 this.#singleSiteMap = singleSiteMap;
+                this.#permissions = permissions || null;
                 if (data !== undefined) {
                     this.initMap(data, singleSiteMap);
                 }
@@ -34,6 +36,16 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 `);
                 
                 this.refreshMap(core.utils.toArray(data) || []);
+            }
+
+            // @@NOTE: site pop-up links are shown only if the user's role has at least the given level on the feature the link opens
+            //         the feature is matched on the Suitelet internal id (script= in the link url), same as oTWC_permissions.js: get
+            //         permissions = pageData.permission.permissions, no permissions passed => all links shown (the target page still checks the permission)
+            canOpenLink(link, level) {
+                if (!this.#permissions) { return true; }
+                var script = (String(link).match(/[?&]script=([^&#]+)/) || [])[1];
+                var feature = this.#permissions.find(p => { return p.value == script; });
+                return twcConfig.hasPermissionLevel(feature, level);
             }
 
             getDataCoordinates(dataObject) {
@@ -99,7 +111,14 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 var srfLink = core.url.script('otwc_spacerequest_sl');
                 var tktLink = core.url.script('oTWC_troubleTicket_sl');
                 var eqLink = core.url.script('oTWC_inventory_sl');
-                
+
+                // @@NOTE: [Info] / [Eq.] open the page in view mode (VIEW), [S.A.F.] / [S.R.F.] / [T.T.] open a new record (edit=T) and need EDIT (same as the New buttons on the site page)
+                var showSiteLink = this.canOpenLink(siteLink, twcConfig.PERMISSION_LEVEL.VIEW);
+                var showSafLink = this.canOpenLink(safLink, twcConfig.PERMISSION_LEVEL.EDIT);
+                var showSrfLink = this.canOpenLink(srfLink, twcConfig.PERMISSION_LEVEL.EDIT);
+                var showTktLink = this.canOpenLink(tktLink, twcConfig.PERMISSION_LEVEL.EDIT);
+                var showEqLink = this.canOpenLink(eqLink, twcConfig.PERMISSION_LEVEL.VIEW);
+
                 for (var dx = 0; dx < data.length; dx++) {
                     if (!this.getDataCoordinates(data[dx])) { continue; }
 
@@ -111,11 +130,11 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                             <div style="color: black;">
                                 ${data[dx].address}
                                 <br /><br />
-                                <a class="twc" href="${siteLink}&recId=${data[dx].id}" target="_blank">[Info]</a>
-                                <a class="twc" href="${safLink}&siteId=${data[dx].id}&edit=T" target="_blank">[S.A.F.]</a>
-                                <a class="twc" href="${srfLink}&siteId=${data[dx].id}&edit=T" target="_blank">[S.R.F.]</a>
-                                <a class="twc" href="${tktLink}&siteId=${data[dx].id}&edit=T" target="_blank">[T.T.]</a>
-                                <a class="twc" href="${eqLink}&siteId=${data[dx].id}" target="_blank">[Eq.]</a>
+                                ${showSiteLink ? `<a class="twc" href="${siteLink}&recId=${data[dx].id}" target="_blank">[Info]</a>` : ''}
+                                ${showSafLink ? `<a class="twc" href="${safLink}&siteId=${data[dx].id}&edit=T" target="_blank">[S.A.F.]</a>` : ''}
+                                ${showSrfLink ? `<a class="twc" href="${srfLink}&siteId=${data[dx].id}&edit=T" target="_blank">[S.R.F.]</a>` : ''}
+                                ${showTktLink ? `<a class="twc" href="${tktLink}&siteId=${data[dx].id}&edit=T" target="_blank">[T.T.]</a>` : ''}
+                                ${showEqLink ? `<a class="twc" href="${eqLink}&siteId=${data[dx].id}" target="_blank">[Eq.]</a>` : ''}
                             </div>
                         `,
                         ariaLabel: data[dx].name,
@@ -175,10 +194,11 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
         return {
             RadToKmUnit: _radToKmUnit,
-            get: (mapContainer, data, singleSiteMap) => {
+            // @@NOTE: permissions = pageData.permission.permissions (filters the site pop-up links, see GoogleMap.canOpenLink)
+            get: (mapContainer, data, singleSiteMap, permissions) => {
                 return new Promise(function (resolve, reject) {
                     try {
-                        resolve(new GoogleMap(mapContainer, data, singleSiteMap));
+                        resolve(new GoogleMap(mapContainer, data, singleSiteMap, permissions));
                     } catch (error) {
                         reject(error);
                     }

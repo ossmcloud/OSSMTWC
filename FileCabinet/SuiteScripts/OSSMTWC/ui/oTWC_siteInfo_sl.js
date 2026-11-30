@@ -42,7 +42,7 @@ define(['N/redirect', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bund
 
             var readOnly = context.request.parameters.edit != 'T';
             // @@NOTE: if permission lvl is 1 it means view only so even if parameter passed force to read only
-            if (pageData.userInfo.permission.lvl == 1) { readOnly = true; }
+            if (pageData.userInfo.permission.lvl == twcConfig.PERMISSION_LEVEL.VIEW) { readOnly = true; }
 
             var fieldGroups = twcSiteInfoUtils.getSiteInfoPanels(pageData.siteInfo.site, pageData.userInfo);
             html = html.replaceAll('{SITE_DETAILS}', twcUIPanel.render(fieldGroups, readOnly));
@@ -55,6 +55,8 @@ define(['N/redirect', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bund
         suiteLet.post = (context, s) => {
 
             if (context.request.parameters.action == 'save') {
+                // @@NOTE: saving the site needs EDIT permission (the page is read-only below EDIT, the post must be rejected too)
+                twcConfig.requirePermissionLevel(twcConfig.userInfo(context), twcConfig.PERMISSION_LEVEL.EDIT, 'save this site');
                 var payload = JSON.parse(context.request.body);
                 twcSiteInfoUtils.saveSiteInfo(payload);
             } else {

@@ -18,7 +18,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
             var readOnly = context.request.parameters.edit != 'T';
             // @@NOTE: if permission lvl is 1 it means view only so even if parameter passed force to read only
-            if (pageData.userInfo.permission.lvl == 1) { readOnly = true; }
+            if (pageData.userInfo.permission.lvl == twcConfig.PERMISSION_LEVEL.VIEW) { readOnly = true; }
             var fieldGroups = twcCompanyProfileUtils.getCompanyInfoPanels(pageData);
             html = html.replaceAll('{COMPANY_DETAILS}', twcUIPanel.render(fieldGroups, readOnly));
 
@@ -29,6 +29,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         suiteLet.post = (context, s) => {
             var userInfo = twcConfig.userInfo(context);
             if (context.request.parameters.action == 'save') {
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'save this company');
                 var payload = JSON.parse(context.request.body);
                 twcCompanyProfileUtils.saveCompanyProfile(payload);
                 return { status: 'success' };
@@ -37,7 +38,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 var fields = twcCompanyProfileUtils.getCompanyChildRecord(payload, userInfo);
                 return { ui: fields };
             } else if (context.request.parameters.action == 'save-child-record') {
-
+                // @@NOTE: profiles / documents tables (add / edit / delete) need FULL permission (data/oTWC_companyUI.js: readOnly on the tables)
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.FULL, 'change the company profiles / documents');
                 var payload = JSON.parse(context.request.body);
                 return twcCompanyProfileUtils.saveCompanyChildRecord(payload, userInfo);
 

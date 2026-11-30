@@ -83,6 +83,13 @@ table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 
 th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
 th { background: var(--bg-soft); }
 
+/* permission matrix (roles.html) */
+table.perm th:not(:first-child), table.perm td:not(:first-child) { text-align: center; width: 70px; }
+table.perm td[colspan="3"] { text-align: left; font-size: 13px; color: var(--fg-muted); }
+table.perm tr.feat td { background: var(--accent-soft); font-weight: 700; text-align: left; }
+.yes { color: #2e8b57; font-weight: 700; }
+.no { color: #d62828; font-weight: 700; }
+
 .ui { font-family: inherit; font-weight: 600; background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
 code { background: var(--code-bg); border-radius: 4px; padding: 0 4px; font-size: 13px; }
 

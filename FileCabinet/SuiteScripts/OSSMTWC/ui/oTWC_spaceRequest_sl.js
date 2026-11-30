@@ -86,11 +86,15 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                     pageData.libCfg = twcEqLibCfg.select();
                     pageData.eqLib = twcEqLib.select({ where: { [twcEqLib.Fields.LIBRARY_ENTRY_STATUS]: twcEqLib.EqLibStatus.Active, 'isinactive': 'F' }, noAlias: true });
 
-                    // @@NOTES: if the SRF is submitted we still let users with full access to edit it but only if we are a Towercom employee 
+                    // @@NOTE: permission levels for the action buttons (also enforced on the post actions, see suiteLet.post)
+                    //         EDIT: Open Workflow, Accept and Request License, Submit, Cancel SRF, Attach File - Sign / Execute SDS: canSign / canExecutePack flags only
+                    var hasEditLevel = twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT);
+
+                    // @@NOTES: if the SRF is submitted we still let users with full access to edit it but only if we are a Towercom employee (also enforced on post 'save': checkSrfSaveAccess)
                     var canSubmit = false;
                     if (context.request.parameters.recId) {
                         canSubmit = pageData.siteRequestInfo[twcSrf.Fields.SRF_STATUS] == twcSrf.Status.Draft || pageData.siteRequestInfo[twcSrf.Fields.SRF_STATUS] == twcSrf.Status.FeedbackIssued;
-                        pageData.forceViewOnly = !(canSubmit ? true : (pageData.userInfo.isEmployee && pageData.userInfo.permission.lvl == twcConfig.PERMISSION_LEVEL.FULL));
+                        pageData.forceViewOnly = !(canSubmit ? true : (pageData.userInfo.isEmployee && twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL)));
                         if (!pageData.forceViewOnly && (pageData.siteRequestInfo[twcSrf.Fields.SRF_STATUS] == twcSrf.Status.SRFCancelled || pageData.siteRequestInfo[twcSrf.Fields.SRF_STATUS] == twcSrf.Status.LicenceExecuted)) {
                             pageData.forceViewOnly = true;
                         }
@@ -117,7 +121,9 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                     if (pageData.userInfo.isEmployee) {
                         if (context.request.parameters.recId && pageData.siteRequestInfo[twcSrf.Fields.SRF_STATUS] != twcSrf.Status.Draft) {
                             viewWorkFlowButton = twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'View Workflow', id: 'view-workflow-button' });
-                            openWorkFlowButton = twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Open Workflow', id: 'open-workflow-button' });
+                            if (hasEditLevel) {
+                                openWorkFlowButton = twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Open Workflow', id: 'open-workflow-button' });
+                            }
                             // @@NOTE: TL employees only, opens a dialog with all the SRF Review records (ui/js/oTWC_spaceRequest.js: TWCSrfReviewsForm)
                             reviewsButton = twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Reviews', id: 'view-reviews-button' });
                         }
@@ -147,10 +153,10 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
 
                     var submitSrfButton = ''; var cancelSrfButton = '';
                     // @@NOTE: who can cancel at which status: oTWC_srfWorkflowEngine.js: canCancelSrf (also enforced on post 'cancel-srf')
-                    if (context.request.parameters.recId && twcSrfWorkflowEngine.canCancelSrf(pageData.userInfo, pageData.siteRequestInfo[twcSrf.Fields.SRF_STATUS])) {
+                    if (hasEditLevel && context.request.parameters.recId && twcSrfWorkflowEngine.canCancelSrf(pageData.userInfo, pageData.siteRequestInfo[twcSrf.Fields.SRF_STATUS])) {
                         cancelSrfButton = twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Cancel SRF', id: 'cancel-srf-button' });
                     }
-                    if (canSubmit) {
+                    if (canSubmit && hasEditLevel) {
                         if(pageData.siteRequestInfo[twcSrf.Fields.SRF_STATUS] == twcSrf.Status.FeedbackIssued) {
                             submitSrfButton = twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Edit & Re-Submit', id: 'edit-submit-button' });    
                         } else {
@@ -159,7 +165,7 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                         
                     }
                     var acceptApprovalButton = '';
-                    if (pageData.siteRequestInfo[twcSrf.Fields.SRF_STATUS] == twcSrf.Status.SRFApproved) {
+                    if (hasEditLevel && pageData.siteRequestInfo[twcSrf.Fields.SRF_STATUS] == twcSrf.Status.SRFApproved) {
                         acceptApprovalButton = twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Accept and Request License', id: 'accept-srf-approval' });
 
                         if (pageData.userInfo.isEmployee && !pageData.userInfo.powerUser) {
@@ -167,7 +173,7 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                         }
                     }
 
-                    var attachFileButton = twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Attach File', id: 'attach-file' });
+                    var attachFileButton = hasEditLevel ? twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Attach File', id: 'attach-file' }) : '';
 
                     var viewEquipmentActionsButton = '';
                     if (readOnly && pageData.userInfo.isEmployee && pageData.siteRequestInfo[twcSrf.Fields.SRF_STATUS] != twcSrf.Status.Draft) {
@@ -222,6 +228,17 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
             if (!twcConfig.canSeeSds(userInfo, srfCustomer)) { throw new Error('You do not have access to this SDS'); }
         }
 
+        // @@NOTE: saving an SRF needs EDIT permission, a submitted SRF (not Draft / Feedback Issued) can only be edited by Towercom employees with FULL permission
+        //         and never once cancelled / licence executed (same rules as the page: suiteLet.get forceViewOnly)
+        function checkSrfSaveAccess(userInfo, srfId) {
+            twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'save this SRF');
+            if (!srfId) { return; }
+            var srfStatus = coreSql.first(`select ${twcSrf.Fields.SRF_STATUS} as status from ${twcSrf.Type} where id = ${parseInt(srfId) || 0}`)?.status;
+            if (srfStatus == twcSrf.Status.Draft || srfStatus == twcSrf.Status.FeedbackIssued) { return; }
+            if (srfStatus == twcSrf.Status.SRFCancelled || srfStatus == twcSrf.Status.LicenceExecuted) { throw new Error('This SRF cannot be edited'); }
+            if (!userInfo.isEmployee || !twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL)) { throw new Error('You do not have permission to edit a submitted SRF'); }
+        }
+
         suiteLet.post = (context, s) => {
             var userInfo = twcConfig.userInfo(context);
             if (context.request.parameters.action == 'child-record') {
@@ -232,11 +249,13 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
             } else if (context.request.parameters.action == 'save') {
                 var payload = JSON.parse(context.request.body);
                 checkSrfAccess(userInfo, payload.id);
+                checkSrfSaveAccess(userInfo, payload.id);
                 return twcSiteRequestUtils.saveSiteSrf(userInfo, payload);
 
             } else if (context.request.parameters.action == 'submit') {
                 var payload = JSON.parse(context.request.body);
                 checkSrfAccess(userInfo, payload.srf);
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'submit this SRF');
                 return { id: twcSiteRequestUtils.submitSiteSrf(userInfo, payload) };
 
             } else if (context.request.parameters.action == 'get-reviews') {
@@ -246,12 +265,14 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
             } else if (context.request.parameters.action == 'accept-srf-approval') {
                 var payload = JSON.parse(context.request.body);
                 checkSrfAccess(userInfo, payload.srf);
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'accept the SRF approval');
                 return twcSrfWorkflowEngine.acceptSrf(userInfo, payload);
 
             } else if (context.request.parameters.action == 'cancel-srf') {
                 // @@NOTE: SRF cancellation + clean-up, may return { keepGoing: true } (low units): the client posts again (ui/js/oTWC_spaceRequest.js: cancelSrf)
                 var payload = JSON.parse(context.request.body);
                 if (!twcConfig.isUserAllowedSrf(userInfo, payload.srf)) { throw new Error('You do not have access to this SRF record'); }
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'cancel this SRF');
                 return twcSrfWorkflowEngine.cancelSrf(userInfo, payload);
 
             } else if (context.request.parameters.action == 'get-equipment') {
@@ -267,6 +288,8 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                 return twcSrfWorkflowEngine.getWorkFlow(userInfo, JSON.parse(context.request.body))
 
             } else if (context.request.parameters.action == 'update-workflow') {
+                // @@NOTE: 'Open Workflow' (employees) needs EDIT permission
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'update the SRF workflow');
                 return twcSrfWorkflowEngine.updateWorkflow(userInfo, JSON.parse(context.request.body))
 
             } else if (context.request.parameters.action == 'get-drawing-files') {
@@ -280,14 +303,19 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                     })
                 };
             } else if (context.request.parameters.action == 'delete-drawing-files') {
-                
+                // @@NOTE: EDIT permission + access to the SRF the file is attached to (it used to delete any file id)
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'delete drawing files');
                 var f = twcFile.get(JSON.parse(context.request.body).twcFile);
+                if (String(f.recordType || '').toLowerCase() != String(twcSrf.Type).toLowerCase()) { throw new Error('This file is not attached to an SRF'); }
+                checkSrfAccess(userInfo, f.recordID);
                 nsFile.delete(f.file);
                 f.del();
 
                 return { status: 'success' };
 
             } else if (context.request.parameters.action == 'reject-sds') {
+                // @@NOTE: SRF workflow action ('Open Workflow'): EDIT permission
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'reject the SDS');
                 return twcSrfWorkflowEngine.rejectSds(userInfo, JSON.parse(context.request.body))
 
             } else if (context.request.parameters.action == 'get-sds') {
@@ -299,6 +327,8 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                 return { data: twcSdsEngine.getSdsEquipments(JSON.parse(context.request.body)) }
 
             } else if (context.request.parameters.action == 'update-sds-equipment') {
+                // @@NOTE: SRF workflow action ('Open Workflow'): EDIT permission
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'update the SDS equipment');
                 return { data: twcSdsEngine.updateSdsEquipments(JSON.parse(context.request.body)) }
 
             } else if (context.request.parameters.action == 'get-sds-twc-file') {

@@ -802,7 +802,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             fields[twcSafAction.Fields.SAF_ACTION_STATUS + '_name'] = { title: 'Status', styles: { width: '120px', 'text-align': 'center' } };
             // @@NOTE: TL can detach a pending action from the SAF in view mode, whatever the SAF status (no edit / re-submit, the SAF status does not change)
             //         the cell is built by twcUtils.getSafActions (pending actions only), handled by oTWC_siteAccess.js: TWCSiteAccessPage.detachSafActionTL
-            if (userInfo.isEmployee && userInfo.permission?.lvl > twcConfig.PERMISSION_LEVEL.VIEW) {
+            if (userInfo.isEmployee && twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT)) {
                 fields['saf-detach'] = { title: '', nullText: '', noExport: true, styles: { width: '50px', 'text-align': 'center', 'padding': '0px' } };
             }
 

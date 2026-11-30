@@ -6,6 +6,7 @@
         { group: 'Start here' },
         { href: 'index.html', text: 'Welcome to Nexus' },
         { href: 'getting-started.html', text: 'Getting started' },
+        { href: 'roles.html', text: 'Nexus Roles' },
         { group: 'Sites & equipment' },
         { href: 'site-locator.html', text: 'Site Locator & Site page' },
         { href: 'equipment.html', text: 'Site Equipment' },

@@ -214,8 +214,6 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             delete userInfo.can_execute_pack;
             delete userInfo.saf_photo_approver;
 
-            if (context) { userInfo.permission = permissions.get(context); }
-
             userInfo.recordId = userInfo.id;
 
             userInfo.companyProfile = coreSQL.first(`
@@ -259,9 +257,6 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 throw new Error('Could not determine login type');
             }
 
-            // @@NOTE: feature restrictions (e.g. customer only) depend on the user's company, see oTWC_permissions.js: applyRestrictions
-            if (userInfo.permission) { permissions.applyRestrictions(userInfo.permission, userInfo); }
-
             var profileInfo = null;
             if (userInfo.isEmployee) {
                 profileInfo = coreSQL.first(`select id, custrecord_twc_prof_phone as phone, name, custrecord_twc_prof_co_desig_cont as designated_contact from customrecord_twc_prof where custrecord_twc_prof_username = ${userInfo.recordId}`);
@@ -293,6 +288,11 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
 
             userInfo.profile = profileInfo?.id || null;
             userInfo.profileInfo = profileInfo;
+
+            // @@NOTE: permissions are loaded once the profile is known: the TWC role on the profile (custrecord_twc_prof_role) overrides the one on the NetSuite role (oTWC_permissions.js: get)
+            if (context) { userInfo.permission = permissions.get(context, userInfo.profile); }
+            // @@NOTE: feature restrictions (e.g. customer only) depend on the user's company, see oTWC_permissions.js: applyRestrictions
+            if (userInfo.permission) { permissions.applyRestrictions(userInfo.permission, userInfo); }
 
             var designatedContactList = coreSQL.run(`select id, name, custrecord_twc_comp_des_contact_sign as can_sign from customrecord_twc_comp_des_contact`);
             var designatedContacts = profileInfo?.designated_contact;
@@ -576,6 +576,8 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             CUSTOMER_FLAG: CUSTOMER_FLAG,
             PERMISSION_LEVEL: permissions.LEVEL,
             PERMISSION_FEATURE: permissions.FEATURE,
+            hasPermissionLevel: permissions.hasLevel,           // (userInfo.permission, PERMISSION_LEVEL.X) => bool
+            requirePermissionLevel: permissions.requireLevel,   // (userInfo, PERMISSION_LEVEL.X, 'action description') => throws
             PORTLET_STYLES_PROPS: 'height: 850px;',
             TOWERCOM_ENTITY: TOWERCOM_ENTITY,
             TKT_CASE_PROFILE: TKT_CASE_PROFILE,

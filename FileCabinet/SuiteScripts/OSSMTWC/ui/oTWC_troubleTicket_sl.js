@@ -45,7 +45,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         if (tktStatus != twcTkt.Status.Resolved) {
                            // actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Resolve', id: 'resolve-button' });
                         }
-                        if (tktStatus == twcTkt.Status.Resolved || tktStatus == twcTkt.Status.Assessed) {
+                        // @@NOTE: 'Upload Resolution Photos' needs EDIT permission (also enforced on post 'upload-tkt-photo')
+                        if ((tktStatus == twcTkt.Status.Resolved || tktStatus == twcTkt.Status.Assessed) && twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT)) {
                             actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Upload Resolution Photos', id: 'upload-resolution-photo' });
                         }
                     } else {
@@ -61,7 +62,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
                 var readOnly = context.request.parameters.edit != 'T';
                 // @@NOTE: if permission lvl is 1 it means view only so even if parameter passed force to read only
-                if (pageData.userInfo.permission.lvl == 1) { readOnly = true; }
+                if (pageData.userInfo.permission.lvl == twcConfig.PERMISSION_LEVEL.VIEW) { readOnly = true; }
                 var fieldGroups = twcTroubleTicketUtils.getTKTInfoPanels(pageData.trblTktInfo, pageData.userInfo);
                 html = html.replaceAll('{TROUBLE_TICKET_DETAILS}', twcUIPanel.render(fieldGroups, readOnly));
 
@@ -96,21 +97,26 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         suiteLet.post = (context, s) => {
             var userInfo = twcConfig.userInfo(context);
             if (context.request.parameters.action == 'save') {
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'save this trouble ticket');
                 var payload = JSON.parse(context.request.body);
                 return { id: twcTroubleTicketUtils.saveTktInfo(payload, userInfo) };
 
             }
             else if (context.request.parameters.action == 'resolve-tkt-status') {
+                // @@NOTE: resolve / cancel ticket need FULL permission (the buttons are currently commented out in suiteLet.get)
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.FULL, 'resolve this trouble ticket');
                 var recId = JSON.parse(context.request.body);
                 return twcTroubleTicketUtils.resolveTicket(recId);
 
             }
             else if (context.request.parameters.action == 'cancel-tkt-status') {
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.FULL, 'cancel this trouble ticket');
                 var recId = JSON.parse(context.request.body);
                 return twcTroubleTicketUtils.cancelTicket(recId);
 
             }
             else if (context.request.parameters.action == 'upload-tkt-photo') {
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'upload trouble ticket photos');
                 twcTroubleTicketUtils.saveTktImage(JSON.parse(context.request.body));
                 return { status: 'success' };
 

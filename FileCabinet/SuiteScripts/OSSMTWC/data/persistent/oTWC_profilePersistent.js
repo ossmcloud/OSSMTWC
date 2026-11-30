@@ -9,11 +9,11 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             NAME: 'name',
             RADIX_PROFILE_TABLE_ENTRY_NUMBER: 'custrecord_twc_prof_radix_entry_num',
             COMPANY: 'custrecord_twc_prof_company',
+            NEXUS_ROLE: 'custrecord_twc_prof_role',
             ACCREDITATION_STATUS: 'custrecord_twc_prof_accred_status',
-            USER_ACTION_NEEDED: 'custrecord_twc_user_act_need',
             ACCREDITATION_STATUS_COMMENT: 'custrecord_twc_prof_accred_comment',
             ACCREDITATION_SUBMITTED: 'custrecord_twc_prof_accred_submitted',
-            ACCREDITATION_STATUS_CHANGE_DATE: 'custrecord_twc_prof_accred_sts_date',
+            ACCREDITATION_CHANGE: 'custrecord_twc_prof_accred_sts_date',
             COMMENTS: 'custrecord_twc_prof_comments',
             E_MAIL: 'custrecord_twc_prof_email',
             USERNAME: 'custrecord_twc_prof_username',
@@ -47,21 +47,22 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             DRONE_CERTIFIED_EXPIRY: 'custrecord_twc_prof_drone_cert_exp',
             AGENT_PASSES: 'custrecord_twc_prof_agent_passes',
             TL_PROFILE_ID: 'custrecord_twc_prof_tl_profile_id',
+            USER_ACTION_NEEDED: 'custrecord_twc_user_act_need',
+            COMPANY_DESIGNATED_CONTACT: 'custrecord_twc_prof_co_desig_cont',
             CREATED: 'created',
             MODIFIED: 'lastmodified',
             OWNER: 'owner',
             MODIFIED_BY: 'lastmodifiedby',
-            COMPANY_DESIGNATED_CONTACT: 'custrecord_twc_prof_co_desig_cont',
         }
         var _recordFieldInfo = {
             NAME: { name: 'name', type: 'text', alias: 'name', display: 'normal', mandatory: true },
             RADIX_PROFILE_TABLE_ENTRY_NUMBER: { name: 'custrecord_twc_prof_radix_entry_num', type: 'integer', alias: 'rADIXProfileTableentrynumber', display: 'normal', mandatory: false },
             COMPANY: { name: 'custrecord_twc_prof_company', type: 'select', alias: 'company', display: 'normal', mandatory: false, recordType: 'customrecord_twc_company' },
+            NEXUS_ROLE: { name: 'custrecord_twc_prof_role', type: 'select', alias: 'nexusRole', display: 'normal', mandatory: false, recordType: 'customrecord_twc_role' },
             ACCREDITATION_STATUS: { name: 'custrecord_twc_prof_accred_status', type: 'select', alias: 'accreditationStatus', display: 'normal', mandatory: false, recordType: 'customrecord_twc_prof_accred_status' },
-            USER_ACTION_NEEDED: { name: 'custrecord_twc_user_act_need', type: 'checkbox', alias: 'accreditationUserActionNeeded', display: 'normal', mandatory: false },
             ACCREDITATION_STATUS_COMMENT: { name: 'custrecord_twc_prof_accred_comment', type: 'clobtext', alias: 'accreditationStatusComment', display: 'normal', mandatory: false },
             ACCREDITATION_SUBMITTED: { name: 'custrecord_twc_prof_accred_submitted', type: 'date', alias: 'accreditationSubmitted', display: 'normal', mandatory: false },
-            ACCREDITATION_STATUS_CHANGE_DATE: { name: 'custrecord_twc_prof_accred_sts_date', type: 'date', alias: 'accreditationStatusChangeDate', display: 'normal', mandatory: false },
+            ACCREDITATION_CHANGE: { name: 'custrecord_twc_prof_accred_sts_date', type: 'date', alias: 'accreditationChange', display: 'normal', mandatory: false },
             COMMENTS: { name: 'custrecord_twc_prof_comments', type: 'clobtext', alias: 'comments', display: 'normal', mandatory: false },
             E_MAIL: { name: 'custrecord_twc_prof_email', type: 'text', alias: 'e_mail', display: 'normal', mandatory: false },
             USERNAME: { name: 'custrecord_twc_prof_username', type: 'select', alias: 'username', display: 'normal', mandatory: false, recordType: '-9' },
@@ -93,13 +94,14 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             DRONE_CERTIFIED_STATUS: { name: 'custrecord_twc_prof_drone_cert_sts', type: 'select', alias: 'droneCertifiedStatus', display: 'normal', mandatory: false, recordType: 'customrecord_twc_no_active_options' },
             DRONE_FILENAME: { name: 'custrecord_twc_prof_drone_filename', type: 'document', alias: 'droneFilename', display: 'normal', mandatory: false },
             DRONE_CERTIFIED_EXPIRY: { name: 'custrecord_twc_prof_drone_cert_exp', type: 'date', alias: 'droneCertifiedExpiry', display: 'normal', mandatory: false },
-            AGENT_PASSES: { name: 'custrecord_twc_prof_agent_passes', type: 'select', alias: 'agentPasses', display: 'normal', mandatory: false, recordType: 'customrecord_twc_profile_agent_passes_o' },
+            AGENT_PASSES: { name: 'custrecord_twc_prof_agent_passes', type: 'multiselect', alias: 'agentPasses', display: 'normal', mandatory: false, recordType: 'customrecord_twc_company' },
             TL_PROFILE_ID: { name: 'custrecord_twc_prof_tl_profile_id', type: 'text', alias: 'tLProfileID', display: 'normal', mandatory: false },
+            USER_ACTION_NEEDED: { name: 'custrecord_twc_user_act_need', type: 'checkbox', alias: 'userActionNeeded', display: 'normal', mandatory: false },
+            COMPANY_DESIGNATED_CONTACT: { name: 'custrecord_twc_prof_co_desig_cont', type: 'multiselect', alias: 'companyDesignatedContact', display: 'normal', mandatory: false, recordType: 'customrecord_twc_comp_des_contact' },
             CREATED: { name: 'created', type: 'datetimetz', alias: 'created', display: 'inline', }, 
             MODIFIED: { name: 'lastmodified', type: 'datetimetz', alias: 'last_modified', display: 'inline', }, 
             OWNER: { name: 'owner', type: 'select', alias: 'created_by', display: 'inline', recordType: 'employee'}, 
             MODIFIED_BY: { name: 'lastmodifiedby', type: 'select', alias: 'last_modified_by', display: 'inline', recordType: 'employee'}, 
-            COMPANY_DESIGNATED_CONTACT: { name: 'custrecord_twc_prof_co_desig_cont', type: 'multiselect', alias: 'companyDesignatedContact', display: 'normal', mandatory: false, recordType: 'customrecord_twc_comp_des_contact' },
         }
 
         class OSSMTWC_Profile extends customRec.RecordBase {
@@ -125,6 +127,13 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             }
             get companyName() { return this.getText(_recordFields.COMPANY); }
             
+            get nexusRole() {
+                return this.get(_recordFields.NEXUS_ROLE);
+            } set nexusRole(value) {
+                this.set(_recordFields.NEXUS_ROLE, value)
+            }
+            get nexusRoleName() { return this.getText(_recordFields.NEXUS_ROLE); }
+            
             get accreditationStatus() {
                 return this.get(_recordFields.ACCREDITATION_STATUS);
             } set accreditationStatus(value) {
@@ -137,12 +146,6 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             } set accreditationStatusComment(value) {
                 this.set(_recordFields.ACCREDITATION_STATUS_COMMENT, value)
             }
-
-            get accreditationUserActionNeeded() {
-                return this.get(_recordFields.USER_ACTION_NEEDED);
-            } set accreditationUserActionNeeded(value) {
-                this.set(_recordFields.USER_ACTION_NEEDED, value)
-            }
             
             get accreditationSubmitted() {
                 return this.get(_recordFields.ACCREDITATION_SUBMITTED);
@@ -150,10 +153,10 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 this.set(_recordFields.ACCREDITATION_SUBMITTED, value)
             }
             
-            get accreditationStatusChangeDate() {
-                return this.get(_recordFields.ACCREDITATION_STATUS_CHANGE_DATE);
-            } set accreditationStatusChangeDate(value) {
-                this.set(_recordFields.ACCREDITATION_STATUS_CHANGE_DATE, value)
+            get accreditationChange() {
+                return this.get(_recordFields.ACCREDITATION_CHANGE);
+            } set accreditationChange(value) {
+                this.set(_recordFields.ACCREDITATION_CHANGE, value)
             }
             
             get comments() {
@@ -364,6 +367,19 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 this.set(_recordFields.TL_PROFILE_ID, value)
             }
             
+            get userActionNeeded() {
+                return this.get(_recordFields.USER_ACTION_NEEDED);
+            } set userActionNeeded(value) {
+                this.set(_recordFields.USER_ACTION_NEEDED, value)
+            }
+            
+            get companyDesignatedContact() {
+                return this.get(_recordFields.COMPANY_DESIGNATED_CONTACT);
+            } set companyDesignatedContact(value) {
+                this.set(_recordFields.COMPANY_DESIGNATED_CONTACT, value)
+            }
+            get companyDesignatedContactName() { return this.getText(_recordFields.COMPANY_DESIGNATED_CONTACT); }
+            
             get created() {
                 return this.get(_recordFields.CREATED);
             } set created(value) {
@@ -387,12 +403,6 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             } set last_modified_by(value) {
                 this.set(_recordFields.MODIFIED_BY, value)
             }
-
-            get company_designated_contact() {
-                return this.get(_recordFields.COMPANY_DESIGNATED_CONTACT);
-            } set company_designated_contact(value) {
-                this.set(_recordFields.COMPANY_DESIGNATED_CONTACT, value)
-            }
             
         }
 
@@ -402,8 +412,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             FieldsInfo: _recordFieldInfo,
             PersistentRecord: OSSMTWC_Profile,
 
-            get: function (id) {
-                var rec = new OSSMTWC_Profile(id);
+            get: function (id, staticLoad) {
+                var rec = new OSSMTWC_Profile(id, staticLoad);
                 rec.load();
                 return rec;
             }, 

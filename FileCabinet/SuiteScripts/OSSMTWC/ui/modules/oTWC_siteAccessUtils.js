@@ -675,18 +675,19 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
         //         used by the page (ui/oTWC_siteAccess_sl.js: 'Cancel SAF' button) and enforced again on the server (editSafStatus)
         function canExternalCancelSaf(userInfo, safStatus, safId) {
             if (!userInfo || userInfo.isEmployee) { return false; }
-            if ((userInfo.permission?.lvl || 0) < twcConfig.PERMISSION_LEVEL.EDIT) { return false; }
+            if (!twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT)) { return false; }
             if (safStatus != twcSaf.Status.Pending && safStatus != twcSaf.Status.Approved && safStatus != twcSaf.Status.AwaitingPhotos) { return false; }
             return twcConfig.isSafRaisedByUserCompany(userInfo, safId);
         }
 
         // @@NOTE: customers / contractors (non employees) uploading completion photos move their own SAF to 'Photos Received'
         //         (from Awaiting Photos / Partially Complete, 'Upload Completion Photos' button, ui/js/oTWC_siteAccess.js: uploadPhotos)
-        //         same ownership / permission rules as canExternalCancelSaf, no comment allowed
+        //         same ownership rules as canExternalCancelSaf, no comment allowed
+        //         Upload Completion Photos needs FULL permission (employees too, see ui/oTWC_siteAccess_sl.js), cancel only EDIT
         function canExternalSetPhotosReceived(userInfo, options, saf) {
             if (!userInfo || userInfo.isEmployee) { return false; }
             if (options.status != twcSaf.Status.PhotosReceived || options.comment) { return false; }
-            if ((userInfo.permission?.lvl || 0) < twcConfig.PERMISSION_LEVEL.EDIT) { return false; }
+            if (!twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL)) { return false; }
             if (saf.status != twcSaf.Status.AwaitingPhotos && saf.status != twcSaf.Status.PartiallyComplete) { return false; }
             var companyId = userInfo.companyProfile?.id;
             if (!companyId) { return false; }
@@ -702,6 +703,8 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
 
                 // @@NOTE: non employees can only cancel their own SAF (Pending / Approved) or set it to Photos Received after uploading completion photos,
                 //         no other status change and no comment only change (see canExternalCancelSaf / canExternalSetPhotosReceived)
+                // @@NOTE: employees need EDIT permission ('Change Status / Comment' button, ui/oTWC_siteAccess_sl.js)
+                if (userInfo?.isEmployee) { twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'change the status of this SAF'); }
                 if (!userInfo?.isEmployee) {
                     var externalAllowed = statusChanged && (
                         (options.status == twcSaf.Status.Cancelled && canExternalCancelSaf(userInfo, saf.status, options.saf)) ||
@@ -1056,7 +1059,7 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
         //         no edit / re-submit: the SAF status does not change, only the action is detached (and the equipment action freed for another SAF)
         //         only pending actions (detachSafAction): completed work is never re-opened
         function detachSafActionTL(payload, userInfo) {
-            if (!userInfo.isEmployee || !(userInfo.permission?.lvl > twcConfig.PERMISSION_LEVEL.VIEW)) { throw new Error('You do not have permission to detach equipment actions'); }
+            if (!userInfo.isEmployee || !twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT)) { throw new Error('You do not have permission to detach equipment actions'); }
             if (!parseInt(payload.saf) || !parseInt(payload.id)) { throw new Error('invalid parameters passed'); }
             if (!payload.reason) { throw new Error('Please, specify the detach reason'); }
             var reason = twcUtils.getSafActionDetachReason().find(r => { return r.value == payload.reason; });

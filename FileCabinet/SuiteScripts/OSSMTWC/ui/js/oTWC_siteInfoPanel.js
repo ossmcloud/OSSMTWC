@@ -44,7 +44,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     this.collapse();
                 }
 
-                googleMap.get(jQuery('#twc-google-map-container'), siteInfos, true).then(map => {
+                googleMap.get(jQuery('#twc-google-map-container'), siteInfos, true, this.#page.data?.permission?.permissions).then(map => {
                     this.#map = map;
                 });
             }

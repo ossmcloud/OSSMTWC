@@ -105,17 +105,41 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             return permission;
         }
 
-        function get(context) {
+        // @@NOTE: true if the permission (userInfo.permission) is at least the given level (PERMISSION_LEVEL)
+        //         the level comes from SQL and may be a string: always compare through this helper
+        function hasLevel(permission, level) {
+            return (parseInt(permission?.lvl) || 0) >= level;
+        }
+
+        // @@NOTE: server side check for the post actions: the page only hides the buttons, the action must be rejected too
+        //         what = the action description used in the error message, e.g. 'save this record'
+        function requireLevel(userInfo, level, what) {
+            if (!hasLevel(userInfo?.permission, level)) { throw new Error(`You do not have permission to ${what || 'perform this action'}`); }
+        }
+
+        // @@IMPORTANT: profileId = the logged in user's profile (oTWC_config.js: getUserInfo), the TWC role is taken from
+        //                  1. the profile (custrecord_twc_prof_role) if set
+        //                  2. otherwise the NetSuite role (custrecord_twc_role)
+        //              the NetSuite Administrator role (3) always gets FULL on every feature, whatever the profile role
+        function get(context, profileId) {
 
             // @@HARDCODED :: NetSuite Administrator role
             var isAdmin = core.env.role() == 3;
 
             var roleId = 0;
             if (!isAdmin) {
-                roleId = coreSQL.scalar({
-                    query: `select custrecord_twc_role as r from role where id = ?`,
-                    params: [core.env.role()]
-                })
+                if (profileId) {
+                    roleId = coreSQL.scalar({
+                        query: `select custrecord_twc_prof_role as r from customrecord_twc_prof where id = ?`,
+                        params: [profileId]
+                    })
+                }
+                if (!roleId) {
+                    roleId = coreSQL.scalar({
+                        query: `select custrecord_twc_role as r from role where id = ?`,
+                        params: [core.env.role()]
+                    })
+                }
             }
 
             // @@NOTE: if the field on role is not set we'll get null, set to zero tp avoid query below to fail
@@ -145,6 +169,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
             get: get,
             applyRestrictions: applyRestrictions,
+            hasLevel: hasLevel,
+            requireLevel: requireLevel,
 
 
 

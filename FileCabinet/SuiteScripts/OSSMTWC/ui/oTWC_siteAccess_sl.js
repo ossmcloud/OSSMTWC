@@ -103,8 +103,13 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 pageData.forceViewOnly = canEdit ? context.request.parameters.recId === undefined : true;
                 if (pageData.editMode) { pageData.forceViewOnly = true; }
 
+                // @@NOTE: permission levels for the action buttons (also enforced on the post actions, see suiteLet.post)
+                //          EDIT: Change Status / Comment, Review Photos, Re Use - FULL: Assign Reviewer, Approve Photos Review, Upload Completion Photos
+                var hasEditLevel = twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT);
+                var hasFullLevel = twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL);
+
                 //
-                var canChangeStatus = (pageData.userInfo.isEmployee) ? (safStatus != twcSaf.Status.Complete && !safClosed) : false;
+                var canChangeStatus = (pageData.userInfo.isEmployee && hasEditLevel) ? (safStatus != twcSaf.Status.Complete && !safClosed) : false;
                 if (core.me()) { canChangeStatus = true; }
                 // @@NOTE: customers / contractors can only cancel their own SAF when Pending or Approved (twcSiteAccessUtils.canExternalCancelSaf, also enforced on the server)
                 var externalCanCancel = isExistingSaf && safRaisedByUser && twcSiteAccessUtils.canExternalCancelSaf(pageData.userInfo, safStatus, context.request.parameters.recId);
@@ -161,18 +166,21 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                             if (pageData.userInfo.isEmployee && (safStatus == twcSaf.Status.PhotosReceived || safStatus == twcSaf.Status.PartiallyComplete)) {
                                 // @@NOTE: completion photos review: reviewer reviews -> pending approval -> approver approves / sends back (ui/modules/oTWC_siteAccessUtils.js: setSafReviewed)
                                 if (reviewPending) {
-                                    if (pageData.userInfo.canApproveSafReview) {
+                                    if (pageData.userInfo.canApproveSafReview && hasFullLevel) {
                                         actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Approve Photos Review', id: 'approve-review-button' });
                                     }
                                 } else if (pageData.siteAccessInfo[twcSaf.Fields.COMPLETION_REVIEWER] == pageData.userInfo.profile) {
                                     // @@NOTE: step after 'Assign Reviewer' (the assigned reviewer only), the button was 'Completion Reviewed' (client request)
-                                    actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Review Photos', id: 'review-completion-button' });
-                                } else {
+                                    if (hasEditLevel) {
+                                        actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Review Photos', id: 'review-completion-button' });
+                                    }
+                                } else if (hasFullLevel) {
                                     actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Assign Reviewer', id: 'assign-reviewer-button' });
                                 }
                             }
 
-                            if (safStatus == twcSaf.Status.AwaitingPhotos || safStatus == twcSaf.Status.PhotosReceived || safStatus == twcSaf.Status.PartiallyComplete) {
+                            // @@NOTE: FULL permission for everybody (employees and customers / contractors), see twcSiteAccessUtils.canExternalSetPhotosReceived
+                            if (hasFullLevel && (safStatus == twcSaf.Status.AwaitingPhotos || safStatus == twcSaf.Status.PhotosReceived || safStatus == twcSaf.Status.PartiallyComplete)) {
                                 actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Upload Completion Photos', id: 'upload-photos-button' });
                             }
 
@@ -183,7 +191,9 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                         } else if (canChangeStatus) {
                             actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Change Status / Comment', id: 'change-status-button' });
                         }
-                        actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Re Use', id: 're-use-button' });
+                        if (hasEditLevel) {
+                            actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Re Use', id: 're-use-button' });
+                        }
                     }
 
                     if (actions) { html = html.replaceAll('<div id="custom-actions"></div>', `<div id="custom-actions">${actions}</div>`); }
@@ -249,6 +259,8 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
 
             } else if (context.request.parameters.action == 'save-new-saf') {
                 var userInfo = twcConfig.userInfo(context);
+                // @@NOTE: create / edit / re-use a SAF needs EDIT permission
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'save this SAF');
                 var payload = JSON.parse(context.request.body);
                 return twcSiteAccessUtils.saveNewSaf(payload, userInfo);
 
@@ -257,21 +269,31 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 return twcSiteAccessUtils.editSafStatus(payload, twcConfig.userInfo(context));
 
             } else if (context.request.parameters.action == 'upload-saf-photo') {
+                // @@NOTE: 'Upload Completion Photos' needs FULL permission (employees and customers / contractors)
+                twcConfig.requirePermissionLevel(twcConfig.userInfo(context), twcConfig.PERMISSION_LEVEL.FULL, 'upload completion photos');
                 twcSiteAccessUtils.saveSafImage(JSON.parse(context.request.body));
                 return { status: 'success' };
 
             } else if (context.request.parameters.action == 'saf-get-reviewers') {
+                // @@NOTE: 'Assign Reviewer' needs FULL permission
+                twcConfig.requirePermissionLevel(twcConfig.userInfo(context), twcConfig.PERMISSION_LEVEL.FULL, 'assign a reviewer');
                 var payload = JSON.parse(context.request.body);
                 return { data: twcUtils.getSafReviewers(payload) };
 
             } else if (context.request.parameters.action == 'saf-set-reviewer') {
+                var userInfo = twcConfig.userInfo(context);
+                // @@NOTE: 'Assign Reviewer' needs FULL permission
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.FULL, 'assign a reviewer');
                 var payload = JSON.parse(context.request.body);
-                twcSiteAccessUtils.setSafReviewer(payload, twcConfig.userInfo(context));
+                twcSiteAccessUtils.setSafReviewer(payload, userInfo);
                 return { status: 'success' };
 
             } else if (context.request.parameters.action == 'saf-set-reviewed') {
+                var userInfo = twcConfig.userInfo(context);
+                // @@NOTE: 'Review Photos' needs EDIT permission
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'review the completion photos');
                 var payload = JSON.parse(context.request.body);
-                twcSiteAccessUtils.setSafReviewed(payload, twcConfig.userInfo(context));
+                twcSiteAccessUtils.setSafReviewed(payload, userInfo);
                 return { status: 'success' };
 
             } else if (context.request.parameters.action == 'saf-get-pending-review') {
@@ -279,13 +301,19 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 return twcSiteAccessUtils.getPendingSafReview(payload, twcConfig.userInfo(context));
 
             } else if (context.request.parameters.action == 'saf-approve-review') {
+                var userInfo = twcConfig.userInfo(context);
+                // @@NOTE: 'Approve Photos Review' needs FULL permission (on top of canApproveSafReview)
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.FULL, 'approve the photos review');
                 var payload = JSON.parse(context.request.body);
-                twcSiteAccessUtils.approveSafReview(payload, twcConfig.userInfo(context));
+                twcSiteAccessUtils.approveSafReview(payload, userInfo);
                 return { status: 'success' };
 
             } else if (context.request.parameters.action == 'saf-send-back-review') {
+                var userInfo = twcConfig.userInfo(context);
+                // @@NOTE: same as 'Approve Photos Review': FULL permission
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.FULL, 'send back the photos review');
                 var payload = JSON.parse(context.request.body);
-                twcSiteAccessUtils.sendBackSafReview(payload, twcConfig.userInfo(context));
+                twcSiteAccessUtils.sendBackSafReview(payload, userInfo);
                 return { status: 'success' };
 
             } else if (context.request.parameters.action == 'detach-saf-action') {
