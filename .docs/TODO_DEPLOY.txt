@@ -1,5 +1,18 @@
 
 
+
+@@DATA-MIGRATION:
+-----------------
+
+IMPORTANT: 
+    Auto Numbering must start from 1 
+    the strating number when going live must be set after ALL data has been imported
+
+
+
+
+
+
 GO-LIVE:
 --------
 SAF_PHOTO_REQ_DELAY_DEFAULT set to 7

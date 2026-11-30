@@ -55,6 +55,9 @@ define(['N/xml', '/.bundle/548734/O/core.js', '/.bundle/548734/O/core.sql.js', '
             testFunction() {
 
                 try {
+
+                    return;
+
                     // @@NOTE: ONE-OFF FIX - equipment 'Associated Equip Action' (custrecord_twc_equip_assoc_eq_action) lost (field deleted by mistake and re-created empty)
                     //         rebuilt as oTWC_srfWorkflowEngine.js: initEquipment sets it: the Licence / Swap Licence EA of the equipment
                     //         more than one => the latest (highest id, initEquipment overwrites it on every licence), whatever its status
