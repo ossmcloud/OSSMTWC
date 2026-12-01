@@ -1,0 +1,231 @@
+﻿sitevisit_disabled,reset_token,migration_reset_done,login_attempts,userscol,lockout_time,password_last_updated,RADIX PROFILE NAME,RADIX PROFILE STATUS,USER ROLE,COMPANY,NEXUS Company Entity,NEXUS Profile Internal ID,Profile mail address
+0,,1,0,NULL,1790953251,22/09/2026 11:01,Ciaran McDermott,Accredited,Contractor,KTL,CUS/SUP-000124,213,ciaran.mcdermott@ktl.ie
+0,,1,0,NULL,1792510695,14/09/2026 14:45,Siobhan McDonald,Accredited,Contractor,Surecom,CUS/SUP-000038,223,Siobhan.McDonald@surecom.ie
+0,,1,0,NULL,1792404599,07/09/2026 15:01,Seamus Coughlan,Accredited,Contractor,Enet Communications,CUS/SUP-000013,238,seamus.coughlan@enet.ie
+0,,1,0,NULL,1787828791,27/08/2026 12:06,Niall Crossan,Accredited,Contractor,Enet Communications,CUS/SUP-000013,47,niall.crossan@enet.ie
+0,,1,0,NULL,1787312766,23/06/2026 14:28,Tony Ennis,Accredited,Contractor,Enet Communications,CUS/SUP-000013,95,tony.ennis@enet.ie
+0,,1,0,NULL,1790764139,23/09/2026 14:21,Paul Canavan,Accredited,Contractor,Enet Communications,CUS/SUP-000013,92,paul.canavan@enet.ie
+0,,1,0,NULL,1791874725,13/10/2026 7:59,Jim Ryan,Accredited,Contractor,Enet Communications,CUS/SUP-000013,85,jim.ryan@enet.ie
+0,,1,0,NULL,1791380068,24/09/2026 15:49,John Andrews,Accredited,Customer Basic,Enet Communications,CUS/SUP-000013,46,john.andrews@enet.ie
+0,,1,0,NULL,1792488930,19/10/2026 9:15,Roy Wood,Accredited,Contractor,Enet Communications,CUS/SUP-000013,94,roy.wood@enet.ie
+0,b70cb03755e0256cb53078dd2e27720bfaa0a8b2a5624d2306,1,0,NULL,1756205326,11/03/2022 17:21,Mark McCarthy,Accredited,Contractor,Enet Communications,CUS/SUP-000013,89,mark.mccarthy@enet.ie
+0,,1,0,NULL,1789020679,25/08/2026 8:31,John Langan,Accredited,Contractor,Enet Communications,CUS/SUP-000013,86,john.langan@enet.ie
+0,,1,0,NULL,1756188906,26/08/2025 7:09,Niall Daly,Pending,Contractor,Enet Communications,CUS/SUP-000013,96,niall.daly@enet.ie
+0,,1,0,NULL,1787297929,16/06/2026 8:50,Jon Dunne,Accredited,Contractor,Enet Communications,CUS/SUP-000013,7,jonathon.dunne@enet.ie
+0,,1,0,NULL,1784809110,13/05/2026 14:29,Diarmuid Hoare,Accredited,Contractor,Enet Communications,CUS/SUP-000013,6,diarmuid.hoare@enet.ie
+0,,1,0,NULL,1787397770,22/08/2026 12:23,Patrick McConigley,Accredited,Contractor,Enet Communications,CUS/SUP-000013,91,patrick.mcconigley@enet.ie
+0,,1,0,NULL,1792493812,03/09/2026 14:39,Silvia Herrero,Accredited,Contractor,4Site Telecoms,CUS/SUP-000047,376,silvia.herrero@indigotg.com
+0,,1,0,NULL,1787837052,24/08/2026 13:04,Lee McGuire,Pending,Contractor,Enet Communications,CUS/SUP-000013,88,lee.mcguire@enet.ie
+0,,1,0,NULL,1782396634,25/06/2026 11:09,Gearoid Melvin,Accredited,Customer Basic,eir,CUS-000006,186,gearoid.melvin@eir.ie
+0,,1,0,NULL,1712082907,12/01/2024 9:55,Pat Balfe,SP Expired,Customer Agent,Newstalk,CUS-000031,254,Pat.Balfe@BauerMedia.ie
+0,,1,0,NULL,1753949829,31/07/2025 9:17,Gerard O'Brien,Accredited,Customer Basic,eir,CUS-000006,178,gerry.obrien@eir.ie
+0,,1,0,NULL,1792423229,14/09/2026 17:32,Conor Magee,SP/Certs Expired,Customer Agent,Host Ireland,CUS-000023,293,conor.magee@elionetworks.com
+0,,1,0,NULL,1740329082,04/02/2025 11:23,Gerry Keane,Accredited,Customer Agent,Irish Coast Guard,CUS-000025,15,gerry.keane@transport.gov.ie
+0,,1,0,NULL,1789400031,29/07/2026 10:00,Alan Thorpe,Accredited,Customer Agent,AirNav,CUS/SUP-000003,132,alan.thorpe@airnav.ie
+0,,1,0,NULL,1746191744,25/03/2025 15:21,Martin Brennan,Accredited,Contractor,Secto Services,CUS/SUP-000034,272,martin.brennan@secto.ie
+0,,1,0,NULL,1788174422,23/07/2026 11:02,Michael Murphy,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,102,michael.murphy1@eir.ie
+0,,1,2,NULL,1792045146,14/08/2026 12:41,Chris Park,Certs Expired,Contractor,Spectrum,CUS/SUP-000037,40,chrispark@spectrumtelecom.ie
+0,,1,0,NULL,1791965503,08/09/2026 14:17,Don Kealy,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,100,Don.Kealy@eir.ie
+0,,1,0,NULL,1788183689,31/08/2026 13:00,Keith Nolan,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,22,keith.nolan@eir.ie
+0,50c5a29f0b7ecf16fc9393cd0f416379595ad09e309275aecd,0,NULL,NULL,NULL,NULL,Mark Lavan,SP Expired,Customer Agent,Tipp FM,CUS-000041,355,mark@clare.fm
+0,,1,0,NULL,1789260249,13/09/2026 1:40,Trevor McCormack,SP Expired,Customer Basic,eir Mobile,CUS/SUP-000017,27,trevor.mccormack@eir.ie
+0,bcc09e4bb9b64ff16339872ad8624fc3c9e954d5da568fe41f,1,0,NULL,1756135216,25/08/2025 16:19,Danny McCafferty,Pending,Contractor,Enet Communications,CUS/SUP-000013,83,danny.mccafferty@enet.ie
+0,,1,0,NULL,1789051828,10/09/2026 15:50,Robert McEnteggart,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,71,robert.mcenteggart@eir.ie
+0,,1,0,NULL,1789644461,12/08/2026 16:41,John Bowen,Accredited,Contractor,Obelisk,CUS/SUP-000033,1207,jbowen@obelisk.com
+0,,1,0,NULL,1792514407,23/07/2026 16:30,Mark Nolan,Accredited,Customer Signatory,Virgin Media,CUS-000012,256,Mark.Nolan@virginmedia.ie
+0,,1,0,NULL,1775204213,02/04/2026 15:59,Shane Conneely ,Certs Expired,Customer Basic,FastCom,CUS-000019,374,shane.conneely@enterprisedefence.com
+0,,1,0,NULL,1789986123,29/07/2026 18:02,Adriel Farrell,Accredited,Customer Signatory,eir Mobile,CUS/SUP-000017,406,adriel.farrell@eir.ie
+0,,1,0,NULL,1791467265,13/07/2026 16:45,Eva Seweryn,Accredited,Contractor,Secto Services,CUS/SUP-000034,405,eva.seweryn@secto.ie
+0,,1,0,NULL,1756371239,09/06/2025 18:00,Brian Carroll,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,19,brian.carroll1@eir.ie
+0,,1,0,NULL,1789152922,03/08/2026 15:01,Carmel Bergin,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,20,carmel.bergin@eir.ie
+0,,1,0,NULL,1781000911,09/06/2026 11:28,Mark Daly,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,23,mark.daly1@eir.ie
+0,,1,0,NULL,1790774007,30/09/2026 14:13,Pat Dunlea,Accredited,Customer Basic,eir,CUS-000006,418,pat.dunlea@eir.ie
+0,,1,0,NULL,1791797642,04/08/2026 10:49,Mervin Cooney,Accredited,Customer Basic,eir,CUS-000006,416,mervin.cooney@eir.ie
+0,,1,0,NULL,1761228309,23/10/2025 15:05,Tom Barry,SP/Certs Expired,Customer Signatory,Tetra Ireland,CUS-000039,58,tom.barry@motorolasolutions.com
+0,,1,NULL,NULL,NULL,NULL,Martin Rickson,Accredited,Customer Signatory,DTGBS,CUS-000011,438,martin.rickson@t-systems.com
+0,,1,0,NULL,1789383307,20/08/2026 14:50,Kevin Hughes,Certs Expired,Customer Agent,Nova Networks,CUS-000032,387,kevin@novabroadband.ie
+0,,1,0,NULL,1734963997,23/12/2024 14:27,Lorraine Gribbons,Accredited,Customer Signatory,FastCom,CUS-000019,442,lorraine.gribbons@fastcom.ie
+0,,1,0,NULL,1788941439,27/07/2026 11:33,Brendan Byrne,Accredited,Customer Signatory,Three Ireland,CUS/SUP-000040,449,brendan.byrne@three.ie
+0,,1,0,NULL,1792056596,10/09/2026 11:53,Shane Walsh,Accredited,Customer Agent,Dublin Bus,CUS-000016,443,shane.walsh@dublinbus.ie
+0,,1,NULL,NULL,NULL,NULL,John Dawson,Accredited,Customer Signatory,DTGBS,CUS-000011,468,John.Dawson@t-systems.com
+0,,1,0,NULL,1777555238,30/04/2026 12:33,Tom Matthews,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,105,tom.matthews@eir.ie
+0,,1,0,NULL,1792494236,29/09/2026 15:13,Mark Rowe,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,455,mark.rowe@three.ie
+0,,1,0,NULL,1658760693,18/07/2022 12:14,Philip Gallagher,Accredited,Customer Signatory,Three Ireland,CUS/SUP-000040,474,philip.gallagher@three.ie
+0,,1,NULL,NULL,NULL,NULL,Garron Clark-Darby,Accredited,Customer Signatory,DTGBS,CUS-000011,469,Garron.Clark-Darby@t-systems.com
+0,,1,0,NULL,1743423201,31/03/2025 13:13,John Costello,Accredited,Customer Basic,AirNav,CUS/SUP-000003,133,john.costello@airnav.ie
+0,,1,0,NULL,1792511984,24/09/2026 13:11,David Montgomery,Accredited,Contractor,Three Ireland,CUS/SUP-000040,2531,david.montgomery@three.ie
+0,,1,0,NULL,1790690874,21/09/2026 16:17,Peter Kelly,Accredited,Customer Basic,Irish Coast Guard,CUS-000025,463,peter.kelly@transport.gov.ie
+0,,1,0,NULL,1561557737,25/04/2019 10:06,Kevin McNulty,Accredited,Customer Signatory,Viatel,CUS-000042,491,Kevin.McNulty@viatel.com
+0,,1,0,NULL,1741603683,10/03/2025 10:47,David Mongey,SP Expired,Customer Signatory,Mongey,CUS-000053,419,david.mongey@mongey.ie
+0,,1,0,NULL,1753279091,23/07/2025 13:56,Patrick Smith,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,496,patrick.smith2@eir.ie
+0,,1,0,NULL,1762858287,11/11/2025 10:52,Katie Callery,Pending,Contractor,Obelisk,CUS/SUP-000033,506,kcallery@obelisk.com
+0,,1,0,NULL,1792503898,19/10/2026 9:23,Shane Carroll,Accredited,Contractor,KTL,CUS/SUP-000124,508,shane.carroll@ktl.ie
+0,,1,0,NULL,1792141994,19/08/2026 9:21,Peter O'Brien,Accredited,Customer Agent,Enet,CUS/SUP-000018,524,peter.obrien@enet.ie
+0,,1,0,NULL,1792512168,20/10/2026 17:02,Paul Hegarty,Accredited,Contractor,Obelisk,CUS/SUP-000033,535,phegarty@obelisk.com
+0,,1,0,NULL,1792143085,07/08/2026 12:03,Holly Milne,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,441,holly.milne@three.ie
+0,,1,0,NULL,1787304252,14/07/2026 6:38,Aidan Moynihan,Accredited,Customer Basic,eir,CUS-000006,536,Aidan.Moynihan@eir.ie
+0,,1,0,NULL,1790249461,21/09/2026 15:53,Sharon Conway ,Accredited,Contractor,Spectrum,CUS/SUP-000037,545,sharonconway@spectrumtelecom.ie
+0,,1,0,NULL,1789396822,14/09/2026 15:40,Conor Pendlebury,Accredited,Customer Signatory,Viatel,CUS-000042,555,Conor.Pendlebury@viatel.com
+0,,1,0,NULL,1792488462,31/08/2026 10:47,Otilija Guobyte,Accredited,Contractor,Secto Services,CUS/SUP-000034,552,Otilija.Guobyte@secto.ie
+0,,1,0,NULL,1771948212,24/02/2026 15:49,Mike Flaherty,Certs Expired,Customer Basic,Lightnet,CUS-000028,557,mike@lightnet.ie
+0,,1,0,NULL,1787592754,17/08/2026 8:44,Paul Lamont,Accredited,Customer Basic,eir,CUS-000006,560,paul.lamont@eir.ie
+0,,1,0,NULL,1792482107,08/09/2026 8:31,Michal Piontek,Accredited,Contractor,Enet Communications,CUS/SUP-000013,929,michal.piontek@enet.ie
+0,,1,0,NULL,1774021507,03/08/2021 16:28,NOC Airspeed,Accredited,Customer Agent,Enet,CUS/SUP-000018,569,noc@enet.ie
+0,,1,0,NULL,1784216433,16/07/2026 11:18,Thomas Lane,Accredited,Customer Basic,Vodafone,CUS/SUP-000043,610,thomas.lane1@vodafone.com
+0,,1,0,NULL,1790777159,30/09/2026 15:05,Richie Culleton ,Accredited,Customer Basic,Vodafone,CUS/SUP-000043,598,richie.culleton@vodafone.com
+0,,1,0,NULL,1778752910,16/02/2026 16:55,Rory Dunne,Accredited,Customer Basic,Vodafone,CUS/SUP-000043,599,rory.dunne@vodafone.com
+0,,1,0,NULL,1792503069,20/10/2026 11:19,Akash Pillai,Accredited,Contractor,Obelisk,CUS/SUP-000033,603,apillai@obelisk.com
+0,,1,0,NULL,1792504186,17/08/2026 15:35,Cristian Bogdan,Accredited,Contractor,KTL,CUS/SUP-000124,117,cristian.bogdan@ktl.ie
+0,,1,0,NULL,1787564033,24/08/2026 10:34,John Byrne,Accredited,Customer Signatory,Enet,CUS/SUP-000018,612,john.byrne@enet.ie
+0,e9542e16b154b1ea806522cadd2cbe4d3b4bbe9024219c0894,1,0,NULL,1662106069,02/09/2022 9:07,Charlie O'Loughlin,Accredited,Customer Signatory,AirNav,CUS/SUP-000003,900,charlie.oloughlin@airnav.ie
+0,,1,0,NULL,1792067916,17/09/2026 9:34,Tony O'Riordan ,Accredited,Customer Agent,Enet,CUS/SUP-000018,640,tony.oriordan@enet.ie
+0,,1,0,NULL,1788440167,26/08/2026 14:17,Ronan Buckley,SP Expired,Customer Agent,eir Mobile,CUS/SUP-000017,642,ronan.buckley@eir.ie
+0,,1,0,NULL,1787571319,24/08/2026 12:34,Obelisk Permits,Accredited,Contractor,Obelisk,CUS/SUP-000033,644,permits@obelisk.com
+0,,1,0,NULL,1783603349,02/06/2026 20:59,Ciaran Moriarty,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,417,ciaran.moriarty@eir.ie
+0,,1,0,NULL,1792491548,18/08/2026 17:00,Beatrice Elsabbagh,Accredited,Contractor,KTL,CUS/SUP-000124,650,beatrice.elsabbagh@ktl.ie
+0,,1,0,NULL,1785245343,28/07/2026 14:29,Thomas Gahan ,Accredited,Customer Basic,Irish Coast Guard,CUS-000025,657,ThomasGahan@dttas.gov.ie
+0,,1,0,NULL,1790328447,24/07/2026 8:10,Ewa Zganiacz,Pending,Contractor,Delmec,CUS-000015,660,ewazganiacz@delmec.ie
+0,,1,0,NULL,1729180278,26/08/2024 11:59,Fergal McCann,Accredited,Customer Signatory,eir,CUS-000006,665,fergal.mccann@eir.ie
+0,,1,0,NULL,1780940787,21/04/2026 11:22,Terry O'Sullivan,Accredited,Contractor,Teo Air Solutions,SUP-000198,684,info@teoair.ie
+0,,1,0,NULL,1778246950,08/05/2026 14:29,Paul Hand,Accredited,Contractor,4Site Telecoms,CUS/SUP-000047,596,paul.hand@4sitenetworks.com
+0,,1,0,NULL,1792484046,09/09/2026 10:30,Alexandra Tolontan,Accredited,Contractor,Secto Services,CUS/SUP-000034,689,alexandra.tolontan@secto.ie
+0,,1,0,NULL,1792511244,14/09/2026 11:00,Roisin Crowley,Accredited,Customer Signatory,Enet,CUS/SUP-000018,738,roisin.crowley@enet.ie
+0,,1,0,NULL,1792424448,19/10/2026 16:41,Seamus O'Connor,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,669,Seamus.OConnor@three.ie
+0,,1,0,NULL,1792494627,15/10/2026 9:33,Pat McKeown,SP Expired,Customer Agent,Vodafone,CUS/SUP-000043,745,pat.mckeown1@vodafone.com
+0,,1,0,NULL,1791987822,14/10/2026 15:23,James Corcoran,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,1052,James.Corcoran@three.ie
+0,,1,0,NULL,1788970479,09/09/2026 17:15,Adrian Serban,Certs Expired,Contractor,Secto Services,CUS/SUP-000034,431,adrian.serban@secto.ie
+0,,1,0,NULL,1787052410,18/08/2026 12:27,Laura O'Keeffe,Accredited,Customer Agent,Enet,CUS/SUP-000018,735,laura.okeeffe@enet.ie
+0,,1,0,NULL,1769858912,31/01/2026 11:29,Darcy Santos,Pending,Contractor,Secto Services,CUS/SUP-000034,627,darcy.santos@secto.ie
+0,,1,0,NULL,1792159608,15/09/2026 16:02,Daragh Murphy,Accredited,Customer Signatory,Vodafone,CUS/SUP-000043,682,daragh.murphy@vodafone.com
+0,35e7028c6ee93c1f32914e7c3cfd903a33fbe3c9a5ffefca7c,0,1,NULL,1653907275,NULL,Hanel Gallogly,Accredited,Customer Signatory,Vodafone,CUS/SUP-000043,742,hanel.gallogly@vodafone.com
+0,,1,0,NULL,1789465056,09/09/2026 11:06,Pawel Jachymczak,Accredited,Contractor,Surecom,CUS/SUP-000038,263,pawel.jachymczak@surecom.ie
+0,,1,0,NULL,1789979075,14/09/2026 15:40,Conor Pendlebury (ITS),Accredited,Customer Signatory,Viatel (ITS),CUS-000026,341,Rfplanning@viatel.com
+0,,1,0,NULL,1778145529,24/04/2026 14:27,Eugene Creegan,Accredited,Customer Basic,AirNav,CUS/SUP-000003,754,eugene.creegan@airnav.ie
+0,,1,0,NULL,1792415875,11/08/2026 12:00,Keith Gray,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,772,keith.gray@three.ie
+0,,1,0,NULL,1748600399,10/04/2024 17:56,Tom Sheridan,SP Expired,Customer Agent,Tetra Ireland,CUS-000039,774,tom.sheridan@motorolasolutions.com
+0,,1,0,NULL,1789122783,29/07/2026 19:48,John Feely,Accredited,Customer Signatory,eir Mobile,CUS/SUP-000017,780,john.feely@eir.ie
+0,,1,0,NULL,1769602276,12/11/2025 10:29,Christopher Lowe,Accredited,Customer Agent,FastCom,CUS-000019,786,clowe@fastcom.ie
+0,,1,0,NULL,1776250600,22/01/2026 14:49,Yolande Fitzpatrick,Accredited,Contractor,Secto Services,CUS/SUP-000034,803,yolande.fitzpatrick@secto.ie
+0,,1,0,NULL,1791892111,16/07/2026 14:47,Keelin Rynne,Accredited,Customer Agent,eir Mobile,CUS/SUP-000017,54,keelin.rynne@eir.ie
+0,,1,0,NULL,1625216141,29/06/2021 9:54,Norris Power,Accredited,Customer Signatory,Three Ireland,CUS/SUP-000040,788,norris.power@three.ie
+0,,1,0,NULL,1792155014,23/07/2026 11:19,John Bagnall,SP Expired,Customer Agent,eir,CUS-000006,792,john.bagnall@eir.ie
+0,,1,0,NULL,1781429037,14/06/2026 10:24,Yilmaz Cayir,Accredited,Contractor,Secto Services,CUS/SUP-000034,836,yilmaz.cayir@secto.ie
+0,,1,0,NULL,1792483705,04/08/2026 9:39,Pawel Zielinski,SP Expired,Customer Agent,4Site Telecoms,CUS/SUP-000047,841,pawel.zielinski@indigotg.com
+0,,1,0,NULL,1792506000,07/10/2026 10:02,Amy Byrne,Pending,Contractor,Spectrum,CUS/SUP-000037,825,amybyrne@spectrumtelecom.ie
+0,,1,0,NULL,1735747876,01/01/2025 16:10,Keith Harris,Pending,Contractor,SK Utilities,CUS/SUP-000036,828,keith.harris@skutilities.ie
+0,,1,0,NULL,1782567630,13/04/2026 11:02,Eamonn Cosgrave,Accredited,Customer Agent,Mongey,CUS-000053,753,eamonn.cosgrave@mongey.ie
+0,faa681b97b6fc79f1ae0473e8c19b9db7b50f2491ba75da483,1,0,NULL,1790693304,09/07/2026 12:21,Alan Hutchinson,Accredited,Customer Signatory,Three Ireland,CUS/SUP-000040,838,alan.hutchinson@three.ie
+0,,1,0,NULL,1650616254,19/04/2022 16:26,Steven Miles,Accredited,Customer Signatory,G4S Monitoring,CUS-000020,721,steven.miles@uk.g4s.com
+0,,1,0,NULL,1792398228,26/08/2026 8:54,Michaela Lee,Accredited,Contractor,SK Utilities,CUS/SUP-000036,860,michaela.lee@skutilities.ie
+0,,1,0,NULL,1774284349,05/01/2026 17:05,Murat Cukurcayir,Accredited,Contractor,Secto Services,CUS/SUP-000034,816,murat.cukurcayir@secto.ie
+0,,1,0,NULL,1782202483,23/06/2026 9:14,Adrian Carroll,Certs Expired,Customer Basic,Viatel,CUS-000042,864,adrian.carroll@viatel.com
+0,,1,0,NULL,1789134098,09/09/2026 16:35,Jim Anderson,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,876,jim.anderson@three.ie
+0,,1,0,NULL,1767948356,09/01/2026 8:46,Michael Leonard,Accredited,Customer Basic,eir,CUS-000006,907,michael.leonard@openeir.ie
+0,af982f009da5ed5cc4dd3495476ffbb8212079bb020f44493e,1,0,NULL,1661537181,26/08/2022 19:02,Fergal Arthurs,Accredited,Customer Signatory,AirNav,CUS/SUP-000003,877,fergal.arthurs@airnav.ie
+0,8d485cdbe268c033eef5f5188038d6eefd49a4992c954ae3a1,1,0,NULL,1790762340,03/09/2026 14:49,Cathal Maher,Accredited,Contractor,Enet Communications,CUS/SUP-000013,917,cathal.maher@enet.ie
+0,,1,0,NULL,1792504251,19/08/2026 13:53,Laura Garahy,Accredited,Contractor,Obelisk,CUS/SUP-000033,1061,lgarahy@obelisk.com
+0,,1,0,NULL,1792504014,14/10/2026 11:04,Antoinette Towey,Accredited,Contractor,Secto Services,CUS/SUP-000034,966,antoinette.towey@secto.ie
+0,,1,0,NULL,1790720729,21/09/2026 16:54,John Hodnett,Accredited,Customer Basic,eir,CUS-000006,925,john.hodnett@eir.ie
+0,,1,0,NULL,1792525304,23/07/2026 13:31,Damien Tighe,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,101,damien.tighe@eir.ie
+0,,1,3,NULL,1685034056,22/01/2023 21:26,James Lawless,Accredited,Contractor,Elecko,SUP-000401,749,james.lawless@elecko.ie
+0,,1,0,NULL,1792413042,19/10/2026 9:36,Hayley Chan,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,930,Hayley.Chan@three.ie
+0,,1,0,NULL,1782402180,08/04/2026 11:45,Paul Perris,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,1094,Paul.Perris@three.ie
+0,9317861123d0ac1b71f9897e6896973c80cd3d656891319d5e,1,0,NULL,1790850940,22/07/2026 20:47,Cormac McCarthy,Accredited,Customer Basic,eir,CUS-000006,952,cormac.mccarthy@eir.ie
+0,,1,0,NULL,1789396701,14/09/2026 15:38,Marcin Skupski,Accredited,Customer Agent,Nova Networks,CUS-000032,967,marcin.skupski@viatel.com
+0,,1,0,NULL,1792486165,31/08/2026 12:51,Natenapa Popa,Accredited,Contractor,KTL,CUS/SUP-000124,871,natenapa.popa@ktl.ie
+0,,1,0,NULL,1781172761,11/06/2026 11:13,Mark Leonard,Accredited,Customer Basic,eir,CUS-000006,935,mark.leonard@eir.ie
+0,,1,0,NULL,1788336539,02/09/2026 9:09,Benjamin Dixon,Accredited,Customer Basic,eir,CUS-000006,963,Benjamin.dixon@eir.ie
+0,,1,0,NULL,1756403024,02/06/2025 16:31,Liz Menton ,Accredited,Contractor,SK Utilities,CUS/SUP-000036,881,liz.menton@skutilities.ie
+0,,1,0,NULL,1790585685,07/08/2026 9:06,Derek Gordon,Accredited,Customer Basic,eir,CUS-000006,934,derek.gordon@eir.ie
+0,,1,0,NULL,1791971212,02/10/2026 9:39,Paul McCarrick,Accredited,Customer Basic,eir,CUS-000006,986,paul.mccarrick@eir.ie
+0,,1,0,NULL,1764836031,04/12/2025 8:11,John McManus,Accredited,Customer Basic,eir,CUS-000006,775,john.mcmanus2@eir.ie
+0,,1,0,NULL,1789372318,22/06/2026 12:12,Stephen Brady,Accredited,Customer Basic,eir,CUS-000006,955,stephen.brady@eir.ie
+0,,1,0,NULL,1788777725,24/08/2026 13:13,Claire O'Brien,Accredited,Customer Agent,Viatel (ITS),CUS-000026,732,claire.obrien@viatel.com
+0,,1,0,NULL,1777541740,09/03/2026 12:15,Gareth Whelan,Accredited,Customer Basic,eir,CUS-000006,948,Gareth.Whelan@eir.ie
+0,,1,0,NULL,1791292232,02/10/2026 9:47,Robert Kamenicky,Accredited,Customer Basic,eir,CUS-000006,936,robert.kamenicky@eir.ie
+0,,1,0,NULL,1774258175,23/03/2026 9:29,Adam Smullen,Accredited,Customer Basic,Vodafone,CUS/SUP-000043,1176,adam.smullen@vodafone.com
+0,,1,0,NULL,1784821411,23/07/2026 16:43,Paul Williams,Accredited,Customer Basic,eir,CUS-000006,602,paul.williams@eir.ie
+0,,1,0,NULL,1780518665,03/06/2026 21:31,Aidan Kearney,Accredited,Customer Basic,eir,CUS-000006,960,aidan.kearney@eir.ie
+0,,1,0,NULL,1787913071,28/08/2026 11:31,Jack Dooner,Accredited,Customer Basic,eir,CUS-000006,953,JACK.DOONER@EIR.IE
+0,,1,0,NULL,1784620446,21/07/2026 0:32,Stephen McGuinness,Accredited,Customer Basic,eir,CUS-000006,1013,stephena.mcguinness@openeir.ie
+0,,1,0,NULL,1791559748,21/07/2026 9:33,Radoslaw Matofij,Accredited,Contractor,Enet Communications,CUS/SUP-000013,1014,radoslaw.matofij@enet.ie
+0,,1,0,NULL,1775643094,08/04/2026 11:14,John Coleman,Accredited,Customer Agent,Enet,CUS/SUP-000018,1015,john.coleman@enet.ie
+0,,1,0,NULL,1789638842,17/09/2026 10:55,James Maloney,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,1038,james.maloney@eir.ie
+0,,1,0,NULL,1792416052,02/09/2026 15:26,Ayush Nautiyal,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,1019,ayush.nautiyal@three.ie
+0,,1,0,NULL,1792492021,09/10/2026 9:45,Darren Humphries,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,1008,Darren.Humphries2@three.ie
+0,,1,0,NULL,1782808115,20/06/2026 9:59,Ricky Birchall,Accredited,Customer Basic,eir,CUS-000006,964,ricky.birchall@eir.ie
+0,,1,0,NULL,1776264187,01/04/2026 10:41,Aidan Keogh,Accredited,Customer Basic,eir,CUS-000006,1027,aidan.keogh@eir.ie
+0,,1,0,NULL,1791878698,18/08/2026 17:22,Conor McEniry,Certs Expired,Customer Basic,eir Mobile,CUS/SUP-000017,1028,conor.mceniry@eir.ie
+0,,1,0,NULL,1772524997,02/03/2026 12:34,Shane Donoher,Accredited,Contractor,SDES,SUP-000421,1000,info@sdes.ie
+0,,1,0,NULL,1792480176,20/10/2026 8:09,Marian Naescu,Accredited,Contractor,Enet Communications,CUS/SUP-000013,928,marian.naescu@enet.ie
+0,,1,0,NULL,1792498845,08/09/2026 11:48,Tony Gallagher,Accredited,Customer Basic,Newstalk,CUS-000031,1020,tony.gallagher@bauermedia.ie
+0,,1,0,NULL,1734079797,06/12/2024 10:06,Pawel Figura,Accredited,Customer Basic,Newstalk,CUS-000031,1021,pawel.figura@bauermedia.ie
+0,,1,0,NULL,1790776068,30/09/2026 14:48,Conor Nolan,Accredited,Customer Basic,eir,CUS-000006,758,conor.nolan1@eir.ie
+0,,1,0,NULL,1777459490,29/04/2026 11:44,Ryan Connor,Accredited,Customer Basic,eir,CUS-000006,950,ryan.connor@eir.ie
+0,,1,0,NULL,1790844616,25/08/2026 8:28,Caitlin Attoe ,Accredited,Contractor,SK Utilities,CUS/SUP-000036,1048,caitlin.attoe@skutilities.ie
+0,,1,0,NULL,1756716767,01/09/2025 9:53,Alan Quirke,Accredited,Contractor,SDES,SUP-000421,993,alan@sdes.ie
+0,,1,0,NULL,1792507181,19/10/2026 12:04,Adrianna Przedziuk,Accredited,Contractor,Obelisk,CUS/SUP-000033,1051,aprzedziuk@obelisk.com
+0,,1,0,NULL,1747405359,16/05/2025 15:22,Thomas Higgins,Accredited,Customer Basic,Viatel,CUS-000042,1067,Thomas.Higgins@viatel.com
+0,,1,0,NULL,1788171373,31/08/2026 11:18,Sean Tighe,Accredited,Customer Basic,eir,CUS-000006,1058,sean.tighe@eir.ie
+0,,1,0,NULL,1791366344,06/10/2026 10:43,Seamus Bolger,Accredited,Customer Basic,eir,CUS-000006,1059,seamus.bolger@eir.ie
+0,,1,0,NULL,1792510441,05/08/2026 11:53,Sonya Culleton,Accredited,Contractor,Obelisk,CUS/SUP-000033,1062,sculleton@obelisk.com
+0,,1,0,NULL,1788947850,12/08/2026 8:05,Nigel Brown,Accredited,Contractor,Tower and Mast Coatings,SUP-000201,1064,bnigel48@yahoo.co.uk
+0,,1,0,NULL,1792514091,12/08/2026 10:24,Natalia Fialho,Accredited,Contractor,KTL,CUS/SUP-000124,1084,Natalia.Fialho@KTL.ie
+0,,1,0,NULL,1781018649,03/06/2026 11:06,Bernard Hayden,Accredited,Customer Basic,eir,CUS-000006,949,BERNARD.HAYDEN2@EIR.IE
+0,,1,0,NULL,1750341296,19/06/2025 14:55,Noel Sheehan,Accredited,Customer Basic,eir,CUS-000006,1086,timothy.sheehan@eir.ie
+0,,1,0,NULL,1783343929,06/07/2026 14:19,Daniel Kovzan,Accredited,Customer Basic,FastCom,CUS-000019,1082,daniel.kovzan@enterprisedefence.com
+0,,1,0,NULL,1792158652,20/07/2026 14:11,Zain  UI Abdin,Accredited,Contractor,Obelisk,CUS/SUP-000033,899,zulabdin@obelisk.com
+0,,1,0,NULL,1789747989,10/09/2026 15:28,Liam Reilly,Accredited,Contractor,NRE Electrical,CUS/SUP-000161,541,reillyliam1@gmail.com
+0,,1,0,NULL,1792495555,15/09/2026 16:28,Denis Maguire,Accredited,Customer Agent,National Broadband Ireland (NBI),CUS-000054,2496,denis.maguire@nbi.ie
+0,,1,0,NULL,1791539047,09/10/2026 10:44,Brian Cooney,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,924,brian.cooney@eir.ie
+0,,1,0,NULL,1788776852,13/07/2026 10:21,Mark Walsh,Accredited,Customer Basic,eir,CUS-000006,958,mark.walsh@eir.ie
+0,,1,0,NULL,1790687401,17/09/2026 10:55,Padraig O'Connor,Accredited,Customer Basic,eir,CUS-000006,994,padraig.oconnor@eir.ie
+0,,1,0,NULL,1788355241,02/09/2026 14:20,Brian Aver,Accredited,Customer Basic,AirNav,CUS/SUP-000003,940,brian.aver@airnav.ie
+0,,1,0,NULL,1787039245,07/08/2026 11:19,Eanna Murphy,Accredited,Customer Basic,eir,CUS-000006,962,eanna.murphy@eir.ie
+0,,1,0,NULL,1762515310,07/11/2025 7:01,Paul Foley,Accredited,Customer Basic,eir,CUS-000006,17,paul.foley@eir.ie
+0,,1,0,NULL,1755765871,25/07/2025 14:28,Mark Devir,Accredited,Customer Basic,eir,CUS-000006,951,mark.devir@eir.ie
+0,,1,0,NULL,1770653933,08/12/2025 23:04,Daniel Nason,Accredited,Customer Basic,eir,CUS-000006,1109,daniel.nason@eir.ie
+0,,1,0,NULL,1777537329,30/04/2026 9:22,Denis O'Connell,Accredited,Customer Basic,AirNav,CUS/SUP-000003,1114,denis.oconnell@airnav.ie
+0,,1,0,NULL,1784893378,14/05/2026 14:39,Zoe McKell,Accredited,Contractor,Secto Services,CUS/SUP-000034,1121,zoe.mckell@secto.ie
+0,,1,0,NULL,1744284205,10/04/2025 12:23,Michael Moyles,Accredited,Customer Basic,Enet,CUS/SUP-000018,694,michael.moyles@enet.ie
+0,91d089060bf8144379ea2dce19cdc2501b1f6338df8454f443,1,0,NULL,0,22/05/2025 13:59,Syed Abbas Haider,Accredited,Customer Basic,eir,CUS-000006,1125,syed.haiderabbas@eir.ie
+0,,1,0,NULL,1783934938,13/07/2026 9:10,Andrei Popa,SP Expired,Contractor,KTL,CUS/SUP-000124,1129,andrei.popa@ktleurope.com
+0,fac66be2c1c193b748f6c1c8b7c8eddb345e20a490616c36b4,1,0,NULL,0,06/08/2025 10:35,Sean Gorman,Accredited,Customer Basic,eir,CUS-000006,226,sean.gorman@eir.ie
+0,,1,0,NULL,1791456577,13/08/2026 10:01,Kevin Bolter,Accredited,Contractor,4Site Telecoms,CUS/SUP-000047,1162,Kevin.Bolter@indigotg.com
+0,,1,0,NULL,1787669640,25/08/2026 15:54,Myles Merriman,Accredited,Customer Agent,Enet,CUS/SUP-000018,1141,myles.merriman@enet.ie
+0,,1,0,NULL,1792165960,27/07/2026 15:00,Ciara Leopoldo,Accredited,Contractor,Spectrum,CUS/SUP-000037,1145,ciaraleopoldo@spectrumtelecom.ie
+0,,1,0,NULL,1780656413,16/04/2026 9:18,Barry Coleman,Inactive,Customer Basic,G4S Monitoring,CUS-000020,1111,barry.coleman1@ie.g4s.com
+0,,1,0,NULL,1790763048,31/08/2026 10:39,Cristina Bojor,Accredited,Contractor,Anteo,CUS/SUP-000005,1342,Cristina.bojor@anteo.ie
+0,,1,0,NULL,1781791648,18/06/2026 15:08,Martin O'Reilly,Accredited,Customer Basic,eir,CUS-000006,1149,martin.oreilly@eir.ie
+0,,1,0,NULL,1791209817,05/10/2026 14:57,Jaeden Murray,Accredited,Customer Basic,eir,CUS-000006,1151,jaeden.murray@eir.ie
+0,,1,0,NULL,1769515097,27/01/2026 11:57,Daniel McBarron,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,1163,daniel.mcbarron@eir.ie
+0,,1,0,NULL,1791793754,25/08/2026 10:42,Slawomir Beton,Accredited,Contractor,Enet Communications,CUS/SUP-000013,1066,slawek.beton@enet.ie
+0,a6fba69c1646a9b3d1b29de7b5fa35d51154834e7afa610c5d,1,2,NULL,1771603470,20/02/2026 11:24,Kevin Egan,Accredited,Contractor,SDES,SUP-000421,107,kevinegan@ree.ie
+0,,1,0,NULL,1788444326,03/07/2026 13:48,Barry O'Donovan,SP/Certs Expired,Customer Basic,Lightnet,CUS-000028,578,barry@lightnet.ie
+0,,1,0,NULL,1791879287,17/08/2026 15:54,Adrian Ene,Accredited,Contractor,Obelisk,CUS/SUP-000033,939,aene@obelisk.com
+0,,1,0,NULL,1792493608,04/08/2026 11:06,Magda Brouc,Accredited,Contractor,Spectrum,CUS/SUP-000037,1166,magdaboruc@spectrumtelecom.ie
+0,,1,0,NULL,1790336533,24/09/2026 17:03,Richard Egan Admin,Accredited,Contractor,Richard Egan Electrical,SUP-000420,1171,admin@ree.ie
+0,,1,0,NULL,1789332876,11/09/2026 13:13,Jacek Placzki,Accredited,Contractor,Enet Communications,CUS/SUP-000013,996,jacek.placzki@enet.ie
+0,,1,0,NULL,1791547660,19/08/2026 9:17,Patrick Caffrey,Accredited,Contractor,Obelisk,CUS/SUP-000033,696,pcaffrey@obelisk.com
+0,,1,0,NULL,1785488940,31/07/2026 10:09,Rachel Kielthy,Accredited,Customer Basic,Lightnet,CUS-000028,1087,Rachel@lightnet.ie
+0,,1,0,NULL,1791981724,13/10/2026 13:32,Rafal Nowacki,Accredited,Contractor,Enet Communications,CUS/SUP-000013,1161,rafal.nowacki@enet.ie
+0,,1,0,NULL,1791294661,11/09/2026 9:39,Christian Wall,Accredited,Customer Agent,National Broadband Ireland (NBI),CUS-000054,1195,Christian.Wall@nbi.ie
+0,,1,0,NULL,1789383894,14/09/2026 12:05,David Rus,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,28,david.rus@three.ie
+0,,1,0,NULL,1780044804,18/05/2026 10:04,Patrick Hughes,Accredited,Contractor,Optimum UCL,CUS-000052,1191,phughes@optimumucl.ie
+0,,1,0,NULL,1792419126,08/09/2026 10:54,Pauline Kelly,Accredited,Contractor,Optimum UCL,CUS-000052,1196,pkelly@optimumucl.ie
+0,,1,0,NULL,1789466471,19/08/2026 10:07,Damien Ford,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,48,damien.ford@three.ie
+0,,1,0,NULL,1792077171,07/08/2026 10:57,Karol Slattery,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,815,karol.slattery@three.ie
+0,,1,0,NULL,1791812233,21/08/2026 12:59,Monika Biniaszewska,Accredited,Customer Agent,Three Ireland,CUS/SUP-000040,752,monika.biniaszewska@three.ie
+0,,1,0,NULL,1782404418,25/06/2026 17:20,Colin Beausang,Accredited,Customer Basic,eir,CUS-000006,1205,colin.beausang3@eir.ie
+0,,1,0,NULL,1787901405,29/06/2026 12:25,Lukasz Babiarz,Accredited,Contractor,Enet Communications,CUS/SUP-000013,1037,lukasz.babiarz@enet.ie
+0,,1,0,NULL,1792498810,08/10/2026 22:36,Cezary Zienkiewicz,Accredited,Contractor,Enet Communications,CUS/SUP-000013,1187,cezary.zienkiewicz@enet.ie
+0,,1,0,NULL,1791882321,04/10/2026 11:39,Corina Piturcescu,Accredited,Contractor,LSV Elite Alpin,CUS/SUP-000029,1333,office@lsvelitealpin.ie
+0,,1,0,NULL,1791878344,12/10/2026 16:36,Eoin Savage,Accredited,Customer Basic,eir Mobile,CUS/SUP-000017,1334,eoin.savage@eir.ie
+0,,1,0,NULL,1792164990,19/08/2026 10:45,Shane O'Neill,Accredited,Customer Signatory,Vodafone,CUS/SUP-000043,1337,shane.oneill2@vodafone.com
+0,,1,0,NULL,1790325803,18/09/2026 9:38,Fiona Byrne,Accredited,Customer Signatory,Vodafone,CUS/SUP-000043,1338,fiona.byrne3@vodafone.com
+0,,1,0,NULL,1791236887,28/07/2026 15:56,Daniel Donnolly,Accredited,Contractor,Enet Communications,CUS/SUP-000013,1332,daniel.donnolly@enet.ie
+0,,1,0,NULL,1788265566,01/09/2026 13:25,Naveen Thomas,Accredited,Customer Basic,eir,CUS-000006,808,naveenjoseph.thomas@openeir.ie
+0,,1,0,NULL,1789980006,15/09/2026 21:31,Niall Cunningham,Accredited,Customer Agent,National Broadband Ireland (NBI),CUS-000054,2497,niall.cunningham@nbi.ie
+0,,1,0,NULL,1792485107,30/09/2026 9:33,Surecom Access,Accredited,Contractor,Surecom,CUS/SUP-000038,2498,access@surecom.ie
+0,f363bc5738f377537724da6f0dc62e93732aa4bd1285d05f9f,1,0,NULL,0,19/10/2026 13:12,Ruairi Walshe,Accredited,Contractor,Enet Communications,CUS/SUP-000013,97,ruairi.walshe@enet.ie
+0,714e8aa46a0b20fc39183cf7aae464c3867bfde1ae90e002ed,1,4,NULL,1792407271,19/10/2026 11:53,Darragh Ryan,Accredited,Contractor,Enet Communications,CUS/SUP-000013,1181,darragh.ryan@enet.ie
