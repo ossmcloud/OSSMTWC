@@ -770,8 +770,17 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
                 }
                 if (options.comment) { saf.reviewComment = options.comment; }
 
+                var reviewReset = false;
                 if (statusChanged && options.status == twcSaf.Status.PhotosReceived) {
                     saf.completionPhotosReceived = (new Date()).addHours(12);
+                    // @@NOTE: new completion photos (e.g. a Partially Complete SAF, client request) = new review round: the reviewer must be assigned again
+                    //         and the whole review / approval process repeated (Assign Reviewer -> Review Photos -> Approve Photos Review, see setSafReviewer)
+                    //         the previous round stays in the Completion Photos Log, the issued review comment (REVIEW_COMMENT) is kept until the next approval
+                    reviewReset = !!saf.completionReviewer || saf.reviewPendingApproval === true || !!saf.proposedReviewComment;
+                    saf.completionReviewer = null;
+                    saf.reviewPendingApproval = false;
+                    saf.proposedReviewComment = null;
+                    saf.proposedCompletedActions = null;
                 }
 
                 if (statusChanged && options.status == twcSaf.Status.Complete) {
@@ -796,6 +805,10 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
 
                 if (commentCHanged) {
                     saf.logInfo(twcSafLog.LogMessage.Comment, options.comment, null, logCategory);
+                }
+                if (reviewReset) {
+                    // @@NOTE: TL only log entry (not StatusChanged / Comment, see twcSafLog.LogMessage)
+                    saf.logInfo(twcSafLog.LogMessage.ReviewReset, 'the previous review (reviewer / pending approval) has been cleared, a reviewer must be assigned again', null, twcSafLog.LogCategory.Photos);
                 }
             } catch (error) {
                 saf.logEx('Error while changing status/comments', error);

@@ -70,6 +70,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 PhotosReviewed: 'Completion photos reviewed (pending approval)',
                 ReviewSentBack: 'Completion photos review sent back',
                 ReviewApproved: 'Completion photos review approved',
+                ReviewReset: 'Completion photos review reset (new photos)',
             },
 
             // @@NOTE: SAF statuses that belong to the completion photos process (their status change log goes to the PHOTOS category)
