@@ -405,7 +405,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             var srf = p.srf;
             var review = p.sets[p.sets.length - 1].review ? twcSrfReview.get(p.sets[p.sets.length - 1].review) : null;
             var sds = twcSds.get();
-            sds.name = String(srf.name).replace('SRF', 'SDS');
+            sds.name = twcUtils.getSdsName(srf.name);
             sds.sRF = srf.id;
             sds.site = srf.site;
             sds.customer = srf.customer;

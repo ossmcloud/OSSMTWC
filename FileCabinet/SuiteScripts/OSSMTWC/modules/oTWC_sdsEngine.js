@@ -257,7 +257,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
             var includeLicenseMap = recu.lookUp(twcCompany.Type, customer, twcCompany.Fields.SDS_INCLUDE_LICENSE_MAP);
             if (!sdsId) {
-                sds.name = srf[twcSrf.Fields.NAME].replace('SRF', 'SDS');
+                sds.name = twcUtils.getSdsName(srf[twcSrf.Fields.NAME]);
                 sds.sRF = srf.id;
                 sds.site = srf[twcSrf.Fields.SITE];
                 sds.customer = srf[twcSrf.Fields.CUSTOMER];

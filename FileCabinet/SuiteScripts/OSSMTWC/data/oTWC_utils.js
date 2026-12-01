@@ -1473,6 +1473,15 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         }
 
 
+        // @@NOTE: SDS name from its SRF name: 'SRF' => 'SDS' (NetSuite numbering), Radix migrated SRFs are named SNNNNN => SDSNNNNN (data_migration/oTWC_dm_srf.js)
+        function getSdsName(srfName) {
+            var name = String(srfName || '');
+            if (name.indexOf('SRF') >= 0) { return name.replace('SRF', 'SDS'); }
+            var migrated = name.match(/^S(\d+)$/);
+            if (migrated) { return `SDS${migrated[1]}`; }
+            return name;
+        }
+
         function getSrfReviewRecord(options) {
             if (!options) { throw new Error('no parameters passed'); }
 
@@ -1774,6 +1783,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             getSrfTypes: getSrfTypes,
             getSrfItemTypeOpts: getSrfItemTypeOpts,
             getSrfReviewRecord: getSrfReviewRecord,
+            getSdsName: getSdsName,
 
             getFields: getCustomTableFields,
             getSiteNames: getSiteNames,
