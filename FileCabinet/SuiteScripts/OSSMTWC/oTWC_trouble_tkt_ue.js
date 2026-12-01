@@ -4,15 +4,30 @@
  * @NModuleScope public
  * @NAmdConfig  /SuiteBundles/Bundle 548734/O/config.json
  */
-define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', 'N/format', './data/oTWC_config.js', './data/oTWC_troubleTickets.js', './data/oTWC_site.js', './data/oTWC_company.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'N/record'],
-    (runtime, core, oui, recu, format, twcConfig, twcTroubleTicket, twcSite, twcCompany, coreSql, record) => {
+define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', 'N/format', './data/oTWC_config.js', './data/oTWC_troubleTickets.js', './data/oTWC_site.js', './data/oTWC_company.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'N/record', './data/oTWC_profile.js'],
+    (runtime, core, oui, recu, format, twcConfig, twcTroubleTicket, twcSite, twcCompany, coreSql, record, twcProfile) => {
 
         function beforeLoad(context) {
+            try {
+                if (runtime.executionContext != runtime.ContextType.USER_INTERFACE) { return; }
+
+                // @@NOTE: ticket migrated from Radix (data_migration/oTWC_dm_troubleTicket.js): warning banner (same as the SRF form, oTWC_srf_ue.js)
+                if (context.type == 'view' || context.type == 'edit') {
+                    var radixMigrated = context.newRecord.getValue({ fieldId: twcTroubleTicket.Fields.RADIX_MIGRATED });
+                    if (radixMigrated === true || radixMigrated == 'T') {
+                        oui.get(context.form).bannerWarn('Radix Migrated', 'This record was migrated from Radix');
+                    }
+                }
+            } catch (error) {
+                core.logDebug('BEFORE-LOAD', error.message);
+            }
         }
 
         function afterSubmit(context) {
             try {
                 var newRec = context.newRecord
+                // @@NOTE: tickets migrated from Radix (data_migration/oTWC_dm_troubleTicket.js) get no support case
+                if (context.type == context.UserEventType.CREATE && newRec.getValue(twcTroubleTicket.Fields.RADIX_MIGRATED)) { return; }
                 if (context.type == context.UserEventType.CREATE) {
                     let troubleTktType = 4
                     let dateTimeStr = newRec.getValue(twcTroubleTicket.Fields.SUBMITTED);
@@ -25,6 +40,8 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBun
                     let cusTkt = newRec.getValue(twcTroubleTicket.Fields.CUSTOMER)
                     let customer = cusTkt ? recu.lookUp(twcCompany.Type, cusTkt, twcCompany.Fields.ENTITY)?.value : null;
                     let onBehalf = newRec.getValue(twcTroubleTicket.Fields.ON_BEHALF)
+                    let loggedBy = newRec.getValue(twcTroubleTicket.Fields.AUTHOR)
+                    let caseContact = loggedBy ? recu.lookUp(twcProfile.Type, loggedBy, twcProfile.Fields.USERNAME)?.value : null;
 
                     caseRecordNew.set('title', siteName)
                     caseRecordNew.set('title', siteName)
@@ -35,6 +52,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBun
                     caseRecordNew.set(twcConfig.Fields.CASE.TKT_RECORD, newRec.id)
                     caseRecordNew.set('category', troubleTktType)
                     caseRecordNew.set('custevent_twc_on_behalf', onBehalf)
+                    caseRecordNew.set('contact', caseContact)
 
                     caseRecordNew.set('incomingmessage', newRec.getValue(twcTroubleTicket.Fields.REPORT_ISSUE__WORKS_REQUIRED))
 
@@ -109,6 +127,13 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBun
                 values.custevent_twc_on_behalf = onBehalf
             }
 
+            let loggedBy = newRec.getValue(twcTroubleTicket.Fields.AUTHOR)
+            if (loggedBy) {
+                let caseContact = loggedBy ? recu.lookUp(twcProfile.Type, loggedBy, twcProfile.Fields.USERNAME)?.value : null;
+                values.contact = caseContact
+            }
+
+
             var oldWorksReq = oldRec && oldRec.getValue(twcTroubleTicket.Fields.REPORT_ISSUE__WORKS_REQUIRED)
             var newWorksReq = newRec.getValue(twcTroubleTicket.Fields.REPORT_ISSUE__WORKS_REQUIRED)
 
@@ -133,6 +158,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBun
         }
 
         return {
+            beforeLoad: beforeLoad,
             afterSubmit: afterSubmit
 
 
