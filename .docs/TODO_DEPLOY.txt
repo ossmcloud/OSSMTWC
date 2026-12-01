@@ -4,21 +4,12 @@
 @@DATA-MIGRATION:
 -----------------
 
-SRF => use numbering like for other records
-
-
 IMPORTANT: 
     Auto Numbering must start from 1 
     the strating number when going live must be set after ALL data has been imported
 
-
 Contacts:
-    Contact migration tool => this should:
-        create a contact against the customer
-        link the contact to the profile (username)
-        set the role on the profile
-
-    Then script to give access 
+    script to give access and email
 
 
 
