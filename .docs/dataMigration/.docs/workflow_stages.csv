@@ -1,0 +1,324 @@
+"id","name","outer_seq","seq","step","next","pick","status_to","hide","loop","review","last","no_create","sign","passf","form"
+"1","SRF Submitted","10","10","01","2","F","1","F","F","F","F","F","F","null","null"
+"8","Resubmitted - Review","20","11","01 (B)","3, 4, 5, 6, 11","F","2","F","T","F","F","T","F","null","null"
+"2","Initial Review","20","20","02","3, 4, 5, 6, 11","F","2","F","F","F","F","F","F","null","{
+    "title": "Inital SRF Review",
+    "record": "customrecord_twc_srf",
+    "fields": [
+        {
+            "id": "custrecord_twc_srf_type",
+            "type": "select",
+            "label": "SRF Type",
+            "mandatory": true,
+            "dataSourceConfig": "utils:getSrfTypes",
+            "width": "350px"
+        }
+    ]
+}"
+"3","Space","20","30","03 (A)","7","F","2","F","T","T","F","F","F","custrecord_twc_srf_rev_space_check_pass","{
+    "title": "Space Check",
+    "record": "customrecord_twc_srf_rev",
+    "fields": [
+        {
+            "id": "custrecord_twc_srf_rev_str_analysis_req",
+            "type": "toggle",
+            "label": "SA Required"
+        },
+        {
+            "id": "custrecord_twc_srf_rev_space_check_pass",
+            "type": "toggle",
+            "label": "Check Passed",
+            "mandatory": true
+        },
+        {
+            "id": "custrecord_twc_srf_rev_spc_check_com",
+            "type": "textarea",
+            "label": "Comments",
+            "width": "100%",
+            "rows": 5,
+            "mandatory": true
+        }
+    ]
+}"
+"4","Facilities","20","31","03 (B)","7","F","2","F","T","T","F","F","F","custrecord_twc_srf_rev_fac_check_pass","{
+    "title": "Facilities Check",
+    "record": "customrecord_twc_srf_rev",
+    "fields": [
+        {
+            "id": "custrecord_twc_srf_rev_tl_req_svc",
+            "type": "toggle",
+            "label": "TL Service Requested"
+        },
+        {
+            "id": "custrecord_twc_srf_rev_fac_check_pass",
+            "type": "toggle",
+            "label": "Check passed",
+            "mandatory": true
+        },
+        {
+            "id": "custrecord_twc_srf_rev_fac_check_com",
+            "type": "textarea",
+            "label": "Comments",
+            "mandatory": true,
+            "width": "100%",
+            "rows": 5,
+            "mandatory": true
+        }
+    ]
+}"
+"5","Estates","20","32","03 (C)","7","F","2","F","T","T","F","F","F","custrecord_twc_srf_rev_est_check_pass","{
+    "title": "Estates Check",
+    "record": "customrecord_twc_srf_rev",
+    "fields": [
+        {
+            "id": "custrecord_twc_srf_rev_full_plan_req",
+            "type": "toggle",
+            "label": "Full Planning Required"
+        },
+        {
+            "id": "custrecord_twc_srf_rev_est_check_pass",
+            "type": "toggle",
+            "label": "Check Passed",
+            "mandatory": true
+        },
+        {
+            "id": "custrecord_twc_srf_rev_est_check_com",
+            "type": "textarea",
+            "label": "Comments",
+            "mandatory": true,
+            "width": "100%",
+            "rows": 5
+        }
+    ]
+}"
+"6","Customer Accounts","20","33","03 (D)","7","F","2","F","T","T","F","F","F","custrecord_twc_srf_rev_cust_acc_chk_pass","{
+    "title": "Customer Accounts Check",
+    "record": "customrecord_twc_srf_rev",
+    "fields": [
+        {
+            "id": "custrecord_twc_srf_rev_new_lic_fee",
+            "type": "number",
+            "label": "New Licence Fee",
+            "mandatory": true,
+            "width": "150px"
+        },
+        {
+            "id": "custrecord_twc_srf_rev_fee_uplift",
+            "type": "number",
+            "label": "Fee Uplift",
+            "width": "100px"
+        },
+        {
+            "id": "custrecord_twc_srf_rev_fee_redu",
+            "type": "number",
+            "label": "Fee Reduction",
+            "width": "100px"
+        },
+        {
+            "id": "customrecord_twc_srf-custrecord_twc_srf_reveue_impact",
+            "type": "select",
+            "label": "Revenue Impacting",
+            "dataSourceConfig": "utils:getSrfRevenueImpact",
+            "mandatory": true
+        },
+        {
+            "id": "custrecord_twc_srf_rev_prc_req",
+            "type": "toggle",
+            "label": "Pricing Required"
+        },
+        {
+            "id": "custrecord_twc_srf_rev_cust_acc_chk_pass",
+            "type": "toggle",
+            "label": "Check Passed",
+            "mandatory": true
+        },
+        {
+            "id": "custrecord_twc_srf_rev_fee_chg_brkdwn",
+            "type": "textarea",
+            "label": "Fee Change Breakdown",
+            "width": "100%",
+            "rows": 3,
+            "mandatory": true
+        },
+        {
+            "id": "custrecord_twc_srf_rev_cust_acc_chk_com",
+            "type": "textarea",
+            "label": "Check Comments",
+            "mandatory": true,
+            "width": "100%",
+            "rows": 2
+        }
+    ]
+}"
+"7","Towercom Response","20","40","05","11, 12, 20","T","null","F","T","F","F","F","F","null","{
+    "title": "Towercom Response",
+    "record": "customrecord_twc_srf_rev",
+    "fields": [
+        {
+            "id": "custrecord_twc_srf_rev_tl_rev_comp",
+            "type": "Date",
+            "label": "Review Complete",
+	    "mandatory": true,
+            "default": "TODAY"
+        },
+        {
+            "id": "custrecord_twc_srf_rev_com",
+            "type": "textarea",
+            "label": "Review Comments",
+            "width": "100%",
+            "rows": 4,
+			"mandatory": true	
+        }
+    ]
+}"
+"20","Feedback Issued","20","41","05 (B)","null","F","3","T","T","F","F","F","F","null","null"
+"11","TL Drawing","50","34","04","null","F","null","F","F","F","F","F","F","null","{
+"title": "TL Drawing Uploaded",
+"record": "customrecord_twc_srf",
+"fields": [
+{
+"id": "custrecord_twc_srf_tl_drg_upl",
+"type": "date",
+"label": "Date",
+"mandatory": true,
+"default": "TODAY"
+},
+{
+"id": "upload_file",
+"type": "button",
+"label": "",
+"value": "upload file"
+},
+{
+"id": "uploaded_files",
+"type": "drawings"
+}
+]
+}"
+"12","License Requested","60","70","06","14","F","5","F","F","F","F","F","F","null","{
+    "title": "License Requested",
+    "record": "customrecord_twc_srf",
+    "fields": [
+        {
+            "id": "custrecord_twc_srf_approval_date",
+            "type": "date",
+            "label": "Approval Date",
+            "mandatory": true
+        },
+	{
+            "id": "custrecord_twc_srf_lic_req",
+            "type": "date",
+            "label": "Date",
+            "mandatory": true
+        },
+	{
+            "id": "custrecord_twc_srf_lic_req_by",
+            "type": "dropDown",
+            "label": "Requested By",
+            "dataSourceConfig": "companyProfiles",
+            "mandatory": true
+        }
+    ]
+}"
+"14","SDS Pack Produced","80","90","07","15","F","6","F","F","F","F","F","F","null","{
+    "title": "Licence Pack Produced",
+    "record": "customrecord_twc_srf",
+    "fields": [
+        {
+            "id": "custrecord_twc_srf_lic_pack_prod",
+            "type": "date",
+            "label": "Date",
+            "mandatory": true,
+            "readOnly": true
+        },
+        {
+            "id": "custrecord_twc_srf_lic_pack_rev",
+            "type": "dropDown",
+            "label": "Reviewer",
+            "dataSourceConfig": "twcProfiles",
+            "mandatory": true
+        },
+		{
+            "id": "generate_sds",
+            "type": "button",
+			"label": "",
+			"value": "generate SDS"
+        }
+    ]
+}"
+"15","SDS Pack Reviewed","90","91","07 (A)","17","F","null","F","F","F","F","F","F","null","{
+    "title": "Licence Pack Reviewed",
+    "record": "customrecord_twc_srf",
+    "fields": [
+        {
+            "id": "custrecord_twc_srf_lic_pack_revd",
+            "type": "date",
+            "label": "Reviewed Date",
+            "default": "TODAY",
+            "mandatory": true
+        },
+{
+"id": "print_sds",
+"type": "button",
+"label": "",
+"value": "Open SDS"
+},
+{
+"id": "reject_sds",
+"type": "button",
+"label": "",
+"value": "Reject SDS",
+"buttonStyles": { "background-color": "red"}
+},
+{
+"id": "issue_sds",
+"type": "button",
+"label": "",
+"value": "Issue SDS",
+"buttonStyles": { "background-color": "green"}
+}
+    ]
+}"
+"17","SDS Pack Signed","110","101","07 (B)","18","F","8","F","F","F","F","F","T","null","{
+    "title": "Licence Pack Signed",
+    "record": "customrecord_twc_srf",
+    "fields": [
+        {
+            "id": "custrecord_twc_srf_lic_pack_signed",
+            "type": "date",
+            "label": "Date",
+            "mandatory": true,
+            "readOnly": true
+        },
+		{
+            "id": "custrecord_twc_srf_lic_pack_sign_by",
+            "type": "dropDown",
+            "label": "Licence Pack Signed By",
+            "dataSourceConfig": "companyProfilesSignatories",
+            "mandatory": true,
+            "readOnly": true
+        }
+    ]
+}"
+"18","SDS Pack Executed","120","102","07 (C)","19","F","12","F","F","F","F","F","T","null","{
+    "title": "Licence Pack Executed",
+    "record": "customrecord_twc_srf",
+    "fields": [
+        {
+            "id": "custrecord_twc_srf_lic_pack_exec",
+            "type": "date",
+            "label": "Date",
+            "mandatory": true,
+"readOnly": true
+        },
+		{
+            "id": "custrecord_twc_srf_lic_pack_exec_by",
+            "type": "dropDown",
+            "label": "Licence Pack Executed By",
+			"dataSourceConfig": "employeeSignatories" ,
+            "mandatory": true,
+"readOnly": true
+        }
+    ]
+}"
+"19","Completed","130","110","08","null","F","9","F","F","F","T","F","F","null","null"
