@@ -249,27 +249,17 @@
             </thead>
 
             <tbody class="eqBody">
-            <!-- @@NOTE: TMEs sorted by SRF, then TME Group (TMEG, oTWC_sdsEngine.js: getSdsEquipments), no group label row (Issue 201, client request) -->
-            <!--         each TME with its ATMEs and Feeders, then the ATMEs / Feeders whose parent TME is not on the SDS (orphans) -->
-            <!--         falls back to the old list (srfItems) if tmeGroups is not there -->
-            <#if requestJSON.tmeGroups?? && requestJSON.tmeGroups?has_content>
-                <#list requestJSON.tmeGroups as grp>
-                    <#list (grp.tmes![]) as srfItems>
-                        <@eqRow item=srfItems rowClass="rowTme" />
-                        <#list (srfItems.items![]) as srfSubItem>
-                            <@eqRow item=srfSubItem rowClass="rowAtme" />
-                        </#list>
-                        <#list (srfItems.feeders![]) as srfSubItem>
-                            <@eqRow item=srfSubItem rowClass="" />
-                        </#list>
-                    </#list>
-                    <#list (grp.orphans![]) as srfSubItem>
-                        <#if (srfSubItem.equip_class!"")?string == "2">
-                            <@eqRow item=srfSubItem rowClass="rowAtme" />
-                        <#else>
-                            <@eqRow item=srfSubItem rowClass="" />
-                        </#if>
-                    </#list>
+            <!-- @@NOTE: Issue 201 (client request): one flat list (tmeRows) sorted by SRF, then TME Group, then Equipment Class (TME, ATME, Feeder), then Equipment Type -->
+            <!--         (oTWC_sdsEngine.js: sortSdsPrintItems), row style from the class. Falls back to the old list (srfItems) if tmeRows is not there -->
+            <#if requestJSON.tmeRows?? && requestJSON.tmeRows?has_content>
+                <#list requestJSON.tmeRows as eqItem>
+                    <#if (eqItem.equip_class!"")?string == "1">
+                        <@eqRow item=eqItem rowClass="rowTme" />
+                    <#elseif (eqItem.equip_class!"")?string == "2">
+                        <@eqRow item=eqItem rowClass="rowAtme" />
+                    <#else>
+                        <@eqRow item=eqItem rowClass="" />
+                    </#if>
                 </#list>
             <#else>
                 <#list requestJSON.srfItems as srfItems>
@@ -308,7 +298,8 @@
                 </tr>
             </thead>
             <tbody class="eqBody">
-                <#list requestJSON.srfItems as srfItems>
+                <!-- @@NOTE: Issue 201: GIE sorted by SRF, then Equipment Type (gieRows, oTWC_sdsEngine.js: sortSdsPrintItems), Location = GIE Location field -->
+                <#list (requestJSON.gieRows!requestJSON.srfItems) as srfItems>
                     <#if srfItems.equip_class == "3">
                         <tr>
                             <td>${srfItems.status}</td>

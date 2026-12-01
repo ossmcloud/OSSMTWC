@@ -146,10 +146,13 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         BUILTIN.DF(eq.custrecord_twc_equip_str) as location,
                         BUILTIN.DF(sdsi.custrecord_twc_sds_item_inventory_flag) as inventory_flag,
                         sdsi.custrecord_twc_sds_item_make as make, sdsi.custrecord_twc_sds_item_model as model, BUILTIN.DF(eq.custrecord_twc_equip_opt_type) as feeder_type,
-                        eq.${twcEquipment.Fields.TME_GROUP} as tme_group
+                        eq.${twcEquipment.Fields.TME_GROUP} as tme_group, peq.${twcEquipment.Fields.TME_GROUP} as parent_tme_group,
+                        eqAct.custrecord_twc_eq_action_srf as srf_internal_id,
+                        eq.${twcEquipment.Fields.GIE_LOCATION} as gie_location
                 from    customrecord_twc_sds_item sdsi
-                join    customrecord_twc_sds sds on sds.id = sdsi.custrecord_twc_sds_item_parent 
+                join    customrecord_twc_sds sds on sds.id = sdsi.custrecord_twc_sds_item_parent
                 join    customrecord_twc_equip eq on eq.id = sdsi.custrecord_twc_sds_item_eq
+                left join customrecord_twc_equip peq on peq.id = eq.custrecord_twc_equip_parent_tme_id
                 join    customrecord_twc_equip_licence_status lsts on lsts.id = sdsi.custrecord_twc_sds_item_license_status
                 left join customrecord_twc_eq_action eqAct on eqAct.id = eq.custrecord_twc_equip_assoc_eq_action
                 where   sds.custrecord_twc_sds_srf = ${recId}
@@ -158,20 +161,19 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             `)
 
             // @@NOTE: print the equipment in the same order as the SDS equipment dialog (SRF oldest to newest, see getSdsEquipments)
-            //         the template groups by class (TME table / GIE table) and lists ATME then Feeders under each TME, each group keeps this order
-            var sdsEqGroup = {};
+            //         srfInfo.srfItems (TMEs with their ATMEs / Feeders) keeps this order, the PDF tables use tmeRows / gieRows (sorted as the client asked, see below)
             if (srfItems.length > 0) {
                 var sdsEqOrder = {};
-                core.array.each(getSdsEquipments({ id: srfItems[0].sds_id }), (sdsEq, idx) => {
-                    sdsEqOrder[sdsEq.id] = idx;
-                    sdsEqGroup[sdsEq.id] = { idx: sdsEq.group_idx, key: sdsEq.group_key };
-                });
+                core.array.each(getSdsEquipments({ id: srfItems[0].sds_id }), (sdsEq, idx) => { sdsEqOrder[sdsEq.id] = idx; });
                 srfItems.sort((a, b) => {
                     var idxA = sdsEqOrder[a.sds_eq_id] ?? Number.MAX_SAFE_INTEGER;
                     var idxB = sdsEqOrder[b.sds_eq_id] ?? Number.MAX_SAFE_INTEGER;
                     return idxA - idxB;
                 });
             }
+            // @@NOTE: Issue 201 (client request): the PDF tables are sorted by SRF, then TME Group, then Equipment Class (TME, ATME, Feeder), then Equipment Type
+            //         (see sortSdsPrintItems), the list order above is only the tie break
+            core.array.each(srfItems, (i, idx) => { i.sds_order = idx; });
 
             srfInfo.srfItems = [];
             core.array.each(srfItems, i => {
@@ -188,42 +190,57 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 }
             })
 
-            srfInfo.tmeGroups = getSrfInfoTmeGroups(srfItems, srfInfo.srfItems, sdsEqGroup);
+            // @@NOTE: GIE table (XML/oTwc_print_SDS.xml): Location = the equipment 'GIE Location' field (Issue 201, client request, it was the structure)
+            core.array.each(srfInfo.srfItems, i => { if (i.equip_class == twcUtils.SrfStepType.GIE) { i.location = i.gie_location || ''; } });
+
+            srfInfo.tmeRows = getSrfInfoTmeRows(srfItems);
+            // @@NOTE: deep copy, same reason as getSrfInfoTmeRows (the GIE objects are also in srfInfo.srfItems)
+            srfInfo.gieRows = JSON.parse(JSON.stringify(sortSdsPrintItems(srfInfo.srfItems.filter(i => { return i.equip_class == twcUtils.SrfStepType.GIE; }))));
 
             return srfInfo;
         }
 
-        // @@NOTE: Tower Mounted Equipment table of the SDS PDF (XML/oTwc_print_SDS.xml), grouped by SRF + TME Group (TMEG, see getSdsEquipments):
-        //              [{ tme_group, tmes, orphans }]
-        //              tmes    : the TMEs of the group in SDS order, each with its ATMEs (items) and Feeders (feeders) as on srfInfo.srfItems
-        //              orphans : ATMEs / Feeders whose parent TME is not on the SDS (not printed under any TME, they used to be dropped from the PDF)
-        //         groups are in SDS order (srfItems is already sorted as getSdsEquipments: SRF first, then TME Group)
-        //         Issue 201 (client request): no group label row any more (it was printed for a group with more than one TME, 'multi')
-        //         @@IMPORTANT: the result is a deep copy: the same objects are also in srfInfo.srfItems and oTWC_sdsRender.js (escapeForTemplate) escapes every object it visits,
-        //                      a shared object would be escaped twice ('&' => '&amp;amp;')
-        function getSrfInfoTmeGroups(srfItems, srfInfoItems, sdsEqGroup) {
-            var tmeIds = {};
-            core.array.each(srfInfoItems, i => { if (i.equip_class == twcUtils.SrfStepType.TME) { tmeIds[i.id] = true; } });
-
-            var tmeGroups = [];
-            var tmeGroupsByKey = {};
-            core.array.each(srfItems, i => {
-                var isTme = i.equip_class == twcUtils.SrfStepType.TME;
-                var isOrphan = (i.equip_class == twcUtils.SrfStepType.ATME || i.equip_class == twcUtils.SrfStepType.FEEDER) && !tmeIds[i.parent_tme];
-                if (!isTme && !isOrphan) { return; }
-
-                // @@NOTE: group from the SDS equipment order (getSdsEquipments), falls back to the equipment TMEG (or a group of its own)
-                var key = String(sdsEqGroup[i.sds_eq_id]?.key || i.tme_group || `EQ-${i.id}`);
-                var group = tmeGroupsByKey[key];
-                if (!group) {
-                    group = { tme_group: i.tme_group || '', tmes: [], orphans: [] };
-                    tmeGroupsByKey[key] = group;
-                    tmeGroups.push(group);
-                }
-                if (isTme) { group.tmes.push(i); } else { group.orphans.push(i); }
+        // @@NOTE: Issue 201 (client request): order of the SDS PDF equipment tables (customer document):
+        //              1. SRF (oldest to newest by internal id, no SRF last)
+        //              2. TME Group (TMEG, the equipment's own, else its parent TME's, none last)
+        //              3. Equipment Class: TME, ATME, Feeder (GIE are in their own table)
+        //              4. Equipment Type (name)
+        //         ties: the SDS equipment list order (sds_order, see getSrfInfo)
+        function sortSdsPrintItems(items) {
+            const cmpText = (a, b) => { return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' }); };
+            return items.sort((a, b) => {
+                var srfA = parseInt(a.srf_internal_id) || Number.MAX_SAFE_INTEGER;
+                var srfB = parseInt(b.srf_internal_id) || Number.MAX_SAFE_INTEGER;
+                if (srfA != srfB) { return srfA - srfB; }
+                var tmegA = a.tme_group || a.parent_tme_group || '';
+                var tmegB = b.tme_group || b.parent_tme_group || '';
+                if (tmegA && !tmegB) { return -1; }
+                if (!tmegA && tmegB) { return 1; }
+                if (tmegA != tmegB) { return cmpText(tmegA, tmegB); }
+                var classA = parseInt(a.equip_class) || 0;
+                var classB = parseInt(b.equip_class) || 0;
+                if (classA != classB) { return classA - classB; }      // TME (1), ATME (2), Feeder (4)
+                var typeCmp = cmpText(a.type, b.type);
+                if (typeCmp != 0) { return typeCmp; }
+                return (a.sds_order || 0) - (b.sds_order || 0);
             });
+        }
 
-            return JSON.parse(JSON.stringify(tmeGroups));
+        // @@NOTE: Tower Mounted Equipment table of the SDS PDF (XML/oTwc_print_SDS.xml): TMEs, ATMEs and Feeders in one flat list sorted by sortSdsPrintItems
+        //         (Issue 201, client request: it used to be each TME followed by its ATMEs and Feeders), the template picks the row style from equip_class
+        //         @@IMPORTANT: the result is a deep copy: the TME objects are also in srfInfo.srfItems and oTWC_sdsRender.js (escapeForTemplate) escapes every object it visits,
+        //                      a shared object would be escaped twice ('&' => '&amp;amp;')
+        function getSrfInfoTmeRows(srfItems) {
+            var rows = srfItems.filter(i => {
+                return i.equip_class == twcUtils.SrfStepType.TME || i.equip_class == twcUtils.SrfStepType.ATME || i.equip_class == twcUtils.SrfStepType.FEEDER;
+            }).map(i => {
+                // @@NOTE: no nested lists in the copy (items / feeders of a TME are rows of their own)
+                var row = Object.assign({}, i);
+                delete row.items;
+                delete row.feeders;
+                return row;
+            });
+            return JSON.parse(JSON.stringify(sortSdsPrintItems(rows)));
         }
 
 
