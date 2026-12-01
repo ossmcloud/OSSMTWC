@@ -3,8 +3,8 @@
  * @NApiVersion 2.1
  * @NScriptType Suitelet
  */
-define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.date.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/ui/nsSuitelet.js', './views/oTWC_baseView_ue.js', './views/oTWC_baseView.js', '../ui/modules/oTWC_siteInfoUtils.js', '../ui/modules/oTWC_siteLocatorUtils.js', '../ui/modules/oTWC_siteRequestUtils.js', '../O/controls/oTWC_ui_ctrl.js', '../O/controls/oTWC_ui_fieldPanel.js', '../data/oTWC_config.js', '../data/oTWC_utils.js', '../data/oTWC_srf.js', '../data/oTWC_equipmentLibCfg.js', '../data/oTWC_equipmentLib.js', '../data/oTWC_equipment.js', '../data/oTWC_file.js', '../data/oTWC_fileType.js', '../data/oTWC_icons.js', '../modules/oTWC_srfWorkflowEngine.js', '../modules/oTWC_sdsRender.js', '../modules/oTWC_sdsEngine.js'],
-    function (render, nsFile, core, cored, coreSql, uis, twcBaseViewUE, twcBaseView, twcSiteInfoUtils, twcSiteLocatorUtils, twcSiteRequestUtils, twcUI, twcUIPanel, twcConfig, twcUtils, twcSrf, twcEqLibCfg, twcEqLib, twcEquipment, twcFile, twcFileType, twcIcons, twcSrfWorkflowEngine, twcSdsRender, twcSdsEngine) {
+define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.date.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/ui/nsSuitelet.js', './views/oTWC_baseView_ue.js', './views/oTWC_baseView.js', '../ui/modules/oTWC_siteInfoUtils.js', '../ui/modules/oTWC_siteLocatorUtils.js', '../ui/modules/oTWC_siteRequestUtils.js', '../O/controls/oTWC_ui_ctrl.js', '../O/controls/oTWC_ui_fieldPanel.js', '../data/oTWC_config.js', '../data/oTWC_utils.js', '../data/oTWC_srf.js', '../data/oTWC_equipmentLibCfg.js', '../data/oTWC_equipmentLib.js', '../data/oTWC_equipment.js', '../data/oTWC_file.js', '../data/oTWC_fileType.js', '../data/oTWC_icons.js', '../modules/oTWC_srfWorkflowEngine.js', '../modules/oTWC_sdsRender.js', '../modules/oTWC_sdsEngine.js', '../modules/oTWC_srfWorkflowRadix.js'],
+    function (render, nsFile, core, cored, coreSql, uis, twcBaseViewUE, twcBaseView, twcSiteInfoUtils, twcSiteLocatorUtils, twcSiteRequestUtils, twcUI, twcUIPanel, twcConfig, twcUtils, twcSrf, twcEqLibCfg, twcEqLib, twcEquipment, twcFile, twcFileType, twcIcons, twcSrfWorkflowEngine, twcSdsRender, twcSdsEngine, twcSrfWorkflowRadix) {
 
         var PAGE_VERSION = 'v0.01';
 
@@ -173,6 +173,12 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                         }
                     }
 
+                    // @@NOTE: Radix data migration: a migrated SRF without a workflow (power users only) => build it (modules/oTWC_srfWorkflowRadix.js, also enforced on post 'build-radix-workflow')
+                    var buildRadixWorkflowButton = '';
+                    if (hasEditLevel && context.request.parameters.recId && pageData.userInfo.isEmployee && pageData.userInfo.powerUser && twcSrfWorkflowRadix.canBuild(pageData.siteRequestInfo)) {
+                        buildRadixWorkflowButton = twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Build Workflow', id: 'build-radix-workflow-button' });
+                    }
+
                     var attachFileButton = hasEditLevel ? twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Attach File', id: 'attach-file' }) : '';
 
                     var viewEquipmentActionsButton = '';
@@ -192,6 +198,7 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
 
                     html = html.replaceAll('<div id="custom-actions"></div>', `
                         <div id="custom-actions">
+                            ${buildRadixWorkflowButton}
                             ${signSrfButton}
                             ${printSDSButton}
                             ${openWorkFlowButton}
@@ -274,6 +281,15 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                 if (!twcConfig.isUserAllowedSrf(userInfo, payload.srf)) { throw new Error('You do not have access to this SRF record'); }
                 twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'cancel this SRF');
                 return twcSrfWorkflowEngine.cancelSrf(userInfo, payload);
+
+            } else if (context.request.parameters.action == 'build-radix-workflow') {
+                // @@NOTE: Radix data migration: builds the workflow of a migrated SRF that has none (power users only, see the 'Build Workflow' button)
+                var payload = JSON.parse(context.request.body);
+                checkSrfAccess(userInfo, payload.srf);
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'build the SRF workflow');
+                if (!userInfo.isEmployee || !userInfo.powerUser) { throw new Error('Only power users can build the workflow of a migrated SRF'); }
+                var built = twcSrfWorkflowRadix.build(payload.srf, { tag: 'SRF page' });
+                return { status: 'success', wkf: built.wkfId, summary: twcSrfWorkflowRadix.summary(built) };
 
             } else if (context.request.parameters.action == 'get-equipment') {
                 return { data: twcSiteRequestUtils.getEquipment(JSON.parse(context.request.body)) }

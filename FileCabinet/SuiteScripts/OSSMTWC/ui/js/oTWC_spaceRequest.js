@@ -1270,6 +1270,21 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                             });
                         });
 
+                        // @@NOTE: Radix data migration: build the workflow of a migrated SRF that has none (power users, modules/oTWC_srfWorkflowRadix.js)
+                        this.page.find('[id="build-radix-workflow-button"]').on('click', e => {
+                            dialog.confirmAsync('This SRF was migrated from Radix and has no workflow.<br />Build the workflow at the current SRF status now?').then(async () => {
+                                this.wait();
+                                try {
+                                    await this.post({ action: 'build-radix-workflow' }, { srf: this.data.siteRequestInfo.id });
+                                    this.dirty = false;
+                                    location.reload();
+                                } catch (err) {
+                                    this.waitClose();
+                                    dialog.error(err);
+                                }
+                            });
+                        });
+
                         this.ui.getControl('print-sds')?.on('click', e => { twcSdsEngineUI.printSDS(this, this.data.siteRequestInfo, true) })
                         this.ui.getControl('sign-sds')?.on('click', e => { twcSdsEngineUI.signSDS(this, this.data.siteRequestInfo) })
                         this.ui.getControl('sign-sds-tl')?.on('click', e => { twcSdsEngineUI.signSDSTL(this, this.data.siteRequestInfo) })

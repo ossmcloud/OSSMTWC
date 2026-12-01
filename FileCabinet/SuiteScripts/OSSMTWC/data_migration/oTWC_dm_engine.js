@@ -9,6 +9,7 @@
 //             type, label,
 //             files:   [{ key, label, required, requiredColumns: [] }],
 //             steps:   [{ key, file, modes: ['import', 'dryrun'], radixId: (row) => id, prepare: (ctx) => {}, process: (row, ctx, rowNo) => result | [result], finish: (ctx) => {} }],
+//                      a step may give source: (ctx) => rows instead of file (rows from a query, e.g. oTWC_dm_srfWorkflow.js): the rows must be the same on every restart (stable order, not filtered on what the step changes)
 //             cleanup: [{ recordType, runField, clearFields: [], where, clearOnly }]      // delete mode, in deletion order (children first)
 //           }
 //         ctx.loadFile(key) returns the rows of another file of the run (e.g. the SRF step checking the SRF items)
@@ -135,12 +136,17 @@ define(['N/file', 'N/record', 'N/task', 'SuiteBundles/Bundle 548734/O/core.js', 
                     mode: state.mode,
                     dryRun: state.mode == dmConfig.Mode.DRYRUN,
                     cache: cache,
-                    rows: loadRows(state, cache, step.file),
+                    rows: step.source ? null : loadRows(state, cache, step.file),
                     step: step.key,
                     loadFile: (key) => { return loadRows(state, cache, key); }
                 };
+                // @@NOTE: query source: loaded here (outside the row try/catch, an error is fatal for the run) and cached for this execution
+                if (step.source) {
+                    if (!cache.files[`source:${step.key}`]) { cache.files[`source:${step.key}`] = step.source(ctx) || []; }
+                    ctx.rows = cache.files[`source:${step.key}`];
+                }
                 if (ctx.rows.length == 0) {
-                    core.logDebug('DM ENGINE', `Run ${state.runName}: step ${step.key} skipped, no rows in file '${step.file}'`);
+                    core.logDebug('DM ENGINE', `Run ${state.runName}: step ${step.key} skipped, no rows in ${step.source ? 'source' : `file '${step.file}'`}`);
                     state.cursor = 0;
                     continue;
                 }
