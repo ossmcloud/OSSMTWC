@@ -4,6 +4,7 @@
  */
 // @@NOTE: Radix data migration: SRF import handler (SPEC_v1.2 §6.2)
 //         steps (in order): srf, items, itemParents (import only), reviews, sds, actions, actionLinks (import only)
+//         exported as three import types (full / headers only / items only), see the handler section at the end
 //         SDS items: @@TODO add the step when the Radix extract is available (SPEC §6.2.5, Q24)
 //         every child row resolves its SRF by Radix Id among all migrated SRFs (dry run: also the SRFs of the srf file)
 //         no SRF workflow records are created (Q14); records are created with their final status in one save (no status change emails)
@@ -957,34 +958,62 @@ define(['N/record', '../data/oTWC_srf.js', '../data/oTWC_srfItem.js', '../data/o
         const EQ = twcEquipment.Fields;
         const EA = twcEqAction.Fields;
 
+        // @@NOTE: three import types share these files / steps / roll-back passes (same order as the full import):
+        //         SRF Headers Only (SRF, reviews, SDS), SRF Items Only (items, equipment actions: the SRFs must already be in Nexus), SRF Full
+        //         SRF Headers Only: no SRF items file, so the SRF structure (taken from the items, SPEC Q22) stays empty
+        //         roll-back of a headers run fails on SRFs that still have items / EAs of an items run: roll the items run back first
+        const FILES = {
+            srf: { key: 'srf', label: 'SRF (sheet SAMPLE SRF)', required: true, requiredColumns: [C_SRF.RADIX_ID, C_SRF.SITE, C_SRF.CUSTOMER, C_SRF.STATUS] },
+            srf_items: { key: 'srf_items', label: 'SRF Items', required: false, requiredColumns: [C_ITEM.SRF, C_ITEM.EQUIPMENT_ID, C_ITEM.REQUEST_TYPE, C_ITEM.STEP_TYPE] },
+            srf_reviews: { key: 'srf_reviews', label: 'SRF Reviews', required: false, requiredColumns: [C_REV.SRF, C_REV.ITERATION] },
+            sds: { key: 'sds', label: 'SDS', required: false, requiredColumns: [C_SDS.RADIX_ID, C_SDS.SRF, C_SDS.STATUS] },
+            // @@TODO: sds_items (SPEC §6.2.5) when the Radix extract is available
+            equip_actions: { key: 'equip_actions', label: 'Equipment Actions', required: false, requiredColumns: [C_EA.RADIX_ID, C_EA.EQUIPMENT, C_EA.SRF, C_EA.TYPE, C_EA.STATUS] }
+        };
+
+        const STEPS = {
+            srf: { key: 'srf', file: 'srf', modes: [Mode.IMPORT, Mode.DRYRUN], radixId: srfRadixId, prepare: prepare({ srf: SRF_MAP }), process: processSrf },
+            items: { key: 'items', file: 'srf_items', modes: [Mode.IMPORT, Mode.DRYRUN], radixId: itemRadixId, prepare: prepare({ srf: SRF_MAP_CHILD, item: ITEM_MAP }), process: processItem },
+            itemParents: { key: 'itemParents', file: 'srf_items', modes: [Mode.IMPORT], radixId: itemRadixId, prepare: prepare({ item: ITEM_MAP }), process: processItemParent },
+            reviews: { key: 'reviews', file: 'srf_reviews', modes: [Mode.IMPORT, Mode.DRYRUN], radixId: reviewRadixId, prepare: prepare({ srf: SRF_MAP_CHILD, review: (ctx) => { return radixMap('SRF review', twcSrfReview); } }), process: processReview },
+            sds: { key: 'sds', file: 'sds', modes: [Mode.IMPORT, Mode.DRYRUN], radixId: sdsRadixId, prepare: prepare({ srf: SRF_MAP_CHILD, sds: (ctx) => { return radixMap('SDS', twcSds); } }), process: processSds, finish: finishSds },
+            actions: { key: 'actions', file: 'equip_actions', modes: [Mode.IMPORT, Mode.DRYRUN], radixId: eaRadixId, prepare: prepare({ srf: SRF_MAP_CHILD, item: ITEM_MAP_CHILD, ea: eaMap }), process: processAction },
+            actionLinks: { key: 'actionLinks', file: 'equip_actions', modes: [Mode.IMPORT], radixId: eaRadixId, prepare: prepare({ ea: eaMap }), process: processActionLink }
+        };
+
+        // @@NOTE: roll-back order: children first; the equipment (another run) only gets its Associated Equip Action cleared when it points to an EA of this run
+        const CLEANUP = {
+            equipment: { recordType: twcEquipment.Type, clearOnly: true, clearFields: [EQ.ASSOCIATED_EQUIP_ACTIONS], where: `${EQ.ASSOCIATED_EQUIP_ACTIONS} in (select x.id from ${twcEqAction.Type} x where x.${EA.RADIX_IMPORT_RUN} = ?)` },
+            actions: { recordType: twcEqAction.Type, runField: EA.RADIX_IMPORT_RUN, clearFields: [EA.RELATED_EA] },
+            sds: { recordType: twcSds.Type, runField: twcSds.Fields.RADIX_IMPORT_RUN },
+            reviews: { recordType: twcSrfReview.Type, runField: twcSrfReview.Fields.RADIX_IMPORT_RUN },
+            items: { recordType: twcSrfItem.Type, runField: twcSrfItem.Fields.RADIX_IMPORT_RUN, clearFields: [twcSrfItem.Fields.TMI_ID_SRF] },
+            srf: { recordType: twcSrf.Type, runField: twcSrf.Fields.RADIX_IMPORT_RUN }
+        };
+
+        function handler(type, label, files, steps, cleanup) {
+            return {
+                type: type,
+                label: label,
+                files: files.map(k => { return FILES[k]; }),
+                steps: steps.map(k => { return STEPS[k]; }),
+                cleanup: cleanup.map(k => { return CLEANUP[k]; })
+            };
+        }
+
         return {
-            type: 'SRF',
-            label: 'SRF (SRF, items, reviews, SDS, equipment actions)',
-            files: [
-                { key: 'srf', label: 'SRF (sheet SAMPLE SRF)', required: true, requiredColumns: [C_SRF.RADIX_ID, C_SRF.SITE, C_SRF.CUSTOMER, C_SRF.STATUS] },
-                { key: 'srf_items', label: 'SRF Items', required: false, requiredColumns: [C_ITEM.SRF, C_ITEM.EQUIPMENT_ID, C_ITEM.REQUEST_TYPE, C_ITEM.STEP_TYPE] },
-                { key: 'srf_reviews', label: 'SRF Reviews', required: false, requiredColumns: [C_REV.SRF, C_REV.ITERATION] },
-                { key: 'sds', label: 'SDS', required: false, requiredColumns: [C_SDS.RADIX_ID, C_SDS.SRF, C_SDS.STATUS] },
-                // @@TODO: sds_items (SPEC §6.2.5) when the Radix extract is available
-                { key: 'equip_actions', label: 'Equipment Actions', required: false, requiredColumns: [C_EA.RADIX_ID, C_EA.EQUIPMENT, C_EA.SRF, C_EA.TYPE, C_EA.STATUS] }
-            ],
-            steps: [
-                { key: 'srf', file: 'srf', modes: [Mode.IMPORT, Mode.DRYRUN], radixId: srfRadixId, prepare: prepare({ srf: SRF_MAP }), process: processSrf },
-                { key: 'items', file: 'srf_items', modes: [Mode.IMPORT, Mode.DRYRUN], radixId: itemRadixId, prepare: prepare({ srf: SRF_MAP_CHILD, item: ITEM_MAP }), process: processItem },
-                { key: 'itemParents', file: 'srf_items', modes: [Mode.IMPORT], radixId: itemRadixId, prepare: prepare({ item: ITEM_MAP }), process: processItemParent },
-                { key: 'reviews', file: 'srf_reviews', modes: [Mode.IMPORT, Mode.DRYRUN], radixId: reviewRadixId, prepare: prepare({ srf: SRF_MAP_CHILD, review: (ctx) => { return radixMap('SRF review', twcSrfReview); } }), process: processReview },
-                { key: 'sds', file: 'sds', modes: [Mode.IMPORT, Mode.DRYRUN], radixId: sdsRadixId, prepare: prepare({ srf: SRF_MAP_CHILD, sds: (ctx) => { return radixMap('SDS', twcSds); } }), process: processSds, finish: finishSds },
-                { key: 'actions', file: 'equip_actions', modes: [Mode.IMPORT, Mode.DRYRUN], radixId: eaRadixId, prepare: prepare({ srf: SRF_MAP_CHILD, item: ITEM_MAP_CHILD, ea: eaMap }), process: processAction },
-                { key: 'actionLinks', file: 'equip_actions', modes: [Mode.IMPORT], radixId: eaRadixId, prepare: prepare({ ea: eaMap }), process: processActionLink }
-            ],
-            // @@NOTE: roll-back order: children first; the equipment (another run) only gets its Associated Equip Action cleared when it points to an EA of this run
-            cleanup: [
-                { recordType: twcEquipment.Type, clearOnly: true, clearFields: [EQ.ASSOCIATED_EQUIP_ACTIONS], where: `${EQ.ASSOCIATED_EQUIP_ACTIONS} in (select x.id from ${twcEqAction.Type} x where x.${EA.RADIX_IMPORT_RUN} = ?)` },
-                { recordType: twcEqAction.Type, runField: EA.RADIX_IMPORT_RUN, clearFields: [EA.RELATED_EA] },
-                { recordType: twcSds.Type, runField: twcSds.Fields.RADIX_IMPORT_RUN },
-                { recordType: twcSrfReview.Type, runField: twcSrfReview.Fields.RADIX_IMPORT_RUN },
-                { recordType: twcSrfItem.Type, runField: twcSrfItem.Fields.RADIX_IMPORT_RUN, clearFields: [twcSrfItem.Fields.TMI_ID_SRF] },
-                { recordType: twcSrf.Type, runField: twcSrf.Fields.RADIX_IMPORT_RUN }
-            ]
+            // @@IMPORTANT: type 'SRF' kept for the full import (existing run folders / state files use it)
+            full: handler('SRF', 'SRF Full',
+                ['srf', 'srf_items', 'srf_reviews', 'sds', 'equip_actions'],
+                ['srf', 'items', 'itemParents', 'reviews', 'sds', 'actions', 'actionLinks'],
+                ['equipment', 'actions', 'sds', 'reviews', 'items', 'srf']),
+            headers: handler('SRFHeaders', 'SRF Headers Only',
+                ['srf', 'srf_reviews', 'sds'],
+                ['srf', 'reviews', 'sds'],
+                ['sds', 'reviews', 'srf']),
+            items: handler('SRFItems', 'SRF Items Only',
+                ['srf_items', 'equip_actions'],
+                ['items', 'itemParents', 'actions', 'actionLinks'],
+                ['equipment', 'actions', 'items'])
         }
     });

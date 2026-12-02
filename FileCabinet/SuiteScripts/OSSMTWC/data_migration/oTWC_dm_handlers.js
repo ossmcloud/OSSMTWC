@@ -6,7 +6,7 @@
 define(['./oTWC_dm_equipment.js', './oTWC_dm_srf.js', './oTWC_dm_troubleTicket.js', './oTWC_dm_nexusUser.js', './oTWC_dm_srfWorkflow.js'],
     (dmEquipment, dmSrf, dmTroubleTicket, dmNexusUser, dmSrfWorkflow) => {
 
-        const HANDLERS = [dmEquipment, dmSrf, dmTroubleTicket, dmNexusUser, dmSrfWorkflow];
+        const HANDLERS = [dmEquipment, dmSrf.headers, dmSrf.items, dmSrf.full, dmTroubleTicket, dmNexusUser, dmSrfWorkflow];
 
         function get(type) {
             var handler = HANDLERS.find(h => { return h.type == type; });
