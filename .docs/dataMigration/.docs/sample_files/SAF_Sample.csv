@@ -1,0 +1,33 @@
+﻿Internal ID,RADIX SAF ID,Status,Status Comments,SAF ID,Start Time Block,End Time Block,Site,Works End Date,Type,Photo Assessment Category,Mast Access,Mast Access Above 60m,TL Building Access,Crane / Cherrypicker,Rooftop Access,Electrical Works,Drone Survey,Customer,Primary Contractor,Summary of Works,Planned Equipment Work,PICW (RADIX Profile ID),SAF Author,Works Photos Req Delay,Completion Photos Requested,Completion Photos Received,Completion Reviewer,Review Comment,Accommodation,Structure,Health & Safety,Method Statement
+,44550,Complete,,,14/10/2024 08:00,14/10/2024 18:00,TWD5223 : Waterford,14/10/24,Construction/Installation/Decommission,Standard,,,,,,,,Vodafone,KTL,"Install new 0.3m 1+0 link to WD059 Respond Head 
+Office on behalf of Vodafone. At hight of 3.5 from roof level, bearing 275 degrees.
+
+",,100,4211,2,16/10/2024,18/10/2024,,,,,,
+,50267,Complete,,,02/06/2026 10:00,02/06/2026 18:00,TKE1009 : Cappagh,02/06/26,Construction/Installation/Decommission,Decom,,,,,,,,Enet,Enet Communications,link decommissioning,,4106,4106,2,04/06/2026,06/06/2026,,,,,,
+,50268,Complete,,,03/06/2026 10:00,03/06/2026 18:00,TKE1009 : Cappagh,03/06/26,Construction/Installation/Decommission,Decom,,,,,,,,Enet,Enet Communications,Access required to carry out battery upgrade ,,4106,4106,2,05/06/2026,07/06/2026,,,,,,
+,50525,Complete,,,28/06/2026 08:00,28/06/2026 18:00,TWX1040 : Shelmalier,28/06/26,Construction/Installation/Decommission,Non-Standard,,,,,,,,Enet,Secto Services,"Wireless crew to move 0.3 dish from 20m tower to 43m (dish height 33.5m), link AST960 FAR END OPW New Ross
+(reference for book as maintenance S01940)",,3895,2464,2,30/06/2026,02/07/2026,,,,,,
+,50533,Complete,,,28/06/2026 08:00,28/06/2026 18:00,TWX1040 : Shelmalier,28/06/26,Construction/Installation/Decommission,Decom,,,,,,,,Enet,Secto Services,"Wireless crew to move 0.3 dish from 20m tower to 43m (dish height 33.5m), link AST960 FAR END OPW New Ross
+(reference for book as maintenance S01940)",,3895,2464,2,30/06/2026,02/07/2026,,,,,,
+,51029,Awaiting Photos,,,23/08/2026 08:00,23/08/2026 18:00,TMN7313 : Castleblaney,23/08/26,Construction/Installation/Decommission,Standard Check,,,,,,,,Vodafone,KTL,"Install a new link to MN043 Annayalla APW, 0.6m dish, bearing 314Â° at 15.25m",,776,4211,2,25/08/2026,,,,,,,
+,51063,Awaiting Photos,,,26/08/2026 08:00,27/08/2026 18:00,TLK6044 : Newcastle west,27/08/26,Construction/Installation/Decommission,Standard Check,,,,,,,,Vodafone,Surecom,"Parallel link install & Migration between LK016 Ballymurragh East - LK038 Newcastlewest Exchange  
+
+",,2409,1387,2,29/08/2026,,,,,,,
+,51182,Awaiting Photos,,,01/09/2026 10:00,01/09/2026 15:00,TMO6353 : Geesala,01/09/26,Construction/Installation/Decommission,Standard,,,,,,,,Vodafone,Spectrum,"New Ericsson Link Install between MO132 Gweesala Exchange & MO034 Lagduff More
+
+600mm dish @14.5M,  bearing of 119 degrees",,4210,4297,2,03/09/2026,,,,,,,
+,51192,Awaiting Photos,,,01/09/2026 08:00,03/09/2026 18:00,TCK1015 : Coronea,03/09/26,Construction/Installation/Decommission,Standard,,,,,,,,Vodafone,Spectrum,"Complete link Upgrade between CK093 Mt Gabriel to CKCOR Coronea
+900mm dish @ 7M, azimuth of 275 degrees",,184,4297,2,05/09/2026,,,,,,,
+,51232,Approved,,,07/09/2026 12:00,07/09/2026 18:00,TCK3009 : Kildorrery,07/09/26,Operational Maintenance,,,,,,,,,Vodafone,Obelisk,"Certified Field Engineer needs ground access to investigate equipment fault affecting Vodafone Service.
+All work will be done via safe manual handling techniques by certified Field Engineer 
+",,3872,4223,,,,,,,,,
+,51233,Cancelled,,,,,TWW5228 : Wicklow,,Operational Maintenance,,,,,,,,,Three Ireland,Enet Communications, wrong date put in in error another summiedt for tomorrow  ,,608,608,,,,,,,,,
+,51234,Approved,,,08/09/2026 10:00,08/09/2026 15:00,TWW5228 : Wicklow,08/09/26,Operational Maintenance,,,,,,,,,Three Ireland,Enet Communications,access needed to investigate a 5G fault,,608,608,,,,,,,,,
+,51235,Approved,,,08/09/2026 10:00,08/09/2026 15:00,TLS5013 : Ballycolla,08/09/26,Site Survey,,,,,,,,,Vodafone,Spectrum,site survey for VF,,3234,3756,,,,,,,,,
+,51236,Approved,,,07/09/2026 15:00,07/09/2026 18:00,TKE5029 : Ballymore Eustace,07/09/26,Operational Maintenance,,,,,,,,,eir Mobile,eir Mobile,Emergency access to Investigate service affecting fault,,641,641,,,,,,,,,
+,51237,Approved,,,07/09/2026 08:00,08/09/2026 18:00,TLH5186 : Ravensdale,08/09/26,Operational Maintenance,,,,,,,,,Towercom,Towercom,Construction Access ,,3669,3669,,,,,,,,,
+,51238,Approved,,,09/09/2026 08:00,10/09/2026 18:00,TLH5186 : Ravensdale,10/09/26,Operational Maintenance,,,,,,,,,Towercom,Towercom,Construction Access ,,3669,3669,,,,,,,,,
+,51239,Approved,,,08/09/2026 08:00,08/09/2026 15:00,TKY3011 : Killorglin,08/09/26,Operational Maintenance,,,,,,,,,Vodafone,Obelisk,"Authorized riggers require Riggers need access to the Vodafone dish to perform a soft repan to improve signal quality and resolve intermittent alarms. There is LOOS fault affecting Vodafone Service and causing degrade.
+All personnel are certified in safe manual handling, climbing, and hauling techniques to ensure compliance with safety standards during the job.
+",,4280,4223,,,,,,,,,
+,51240,Approved,,,16/09/2026 08:00,17/09/2026 18:00,TCE1006 : Ben Dash,17/09/26,Operational Maintenance,,,,,,,,,Vodafone,Obelisk,"""DCN Reconfig - Multipe nodes (29) off CEBDH200 onto CE023200",,800,4178,,,,,,,,,

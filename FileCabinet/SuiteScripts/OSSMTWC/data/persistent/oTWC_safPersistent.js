@@ -44,6 +44,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             PROPOSED_COMPLETED_ACTIONS: 'custrecord_twc_saf_rev_prop_acts',
             REVIEW_APPROVED_BY: 'custrecord_twc_saf_rev_approved_by',
             REVIEW_APPROVED_DATE: 'custrecord_twc_saf_rev_approved',
+            RADIX_ID: 'custrecord_twc_saf_radix_id',
+            RADIX_MIGRATED: 'custrecord_twc_saf_radix_migrated',
+            RADIX_IMPORT_RUN: 'custrecord_twc_saf_radix_import_run',
             CREATED: 'created',
             MODIFIED: 'lastmodified',
             OWNER: 'owner',
@@ -88,6 +91,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             PROPOSED_COMPLETED_ACTIONS: { name: 'custrecord_twc_saf_rev_prop_acts', type: 'clobtext', alias: 'proposedCompletedActions', display: 'normal', mandatory: false },
             REVIEW_APPROVED_BY: { name: 'custrecord_twc_saf_rev_approved_by', type: 'select', alias: 'reviewApprovedBy', display: 'normal', mandatory: false, recordType: 'customrecord_twc_prof' },
             REVIEW_APPROVED_DATE: { name: 'custrecord_twc_saf_rev_approved', type: 'datetimetz', alias: 'reviewApprovedDate', display: 'normal', mandatory: false },
+            RADIX_ID: { name: 'custrecord_twc_saf_radix_id', type: 'text', alias: 'radixID', display: 'statictext', mandatory: false },
+            RADIX_MIGRATED: { name: 'custrecord_twc_saf_radix_migrated', type: 'checkbox', alias: 'radixMigrated', display: 'statictext', mandatory: false },
+            RADIX_IMPORT_RUN: { name: 'custrecord_twc_saf_radix_import_run', type: 'text', alias: 'radixImportRun', display: 'statictext', mandatory: false },
             CREATED: { name: 'created', type: 'datetimetz', alias: 'created', display: 'inline', }, 
             MODIFIED: { name: 'lastmodified', type: 'datetimetz', alias: 'last_modified', display: 'inline', }, 
             OWNER: { name: 'owner', type: 'select', alias: 'created_by', display: 'inline', recordType: 'employee'}, 
@@ -339,6 +345,24 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 return this.get(_recordFields.REVIEW_APPROVED_DATE);
             } set reviewApprovedDate(value) {
                 this.set(_recordFields.REVIEW_APPROVED_DATE, value)
+            }
+            
+            get radixID() {
+                return this.get(_recordFields.RADIX_ID);
+            } set radixID(value) {
+                this.set(_recordFields.RADIX_ID, value)
+            }
+            
+            get radixMigrated() {
+                return this.get(_recordFields.RADIX_MIGRATED);
+            } set radixMigrated(value) {
+                this.set(_recordFields.RADIX_MIGRATED, value)
+            }
+            
+            get radixImportRun() {
+                return this.get(_recordFields.RADIX_IMPORT_RUN);
+            } set radixImportRun(value) {
+                this.set(_recordFields.RADIX_IMPORT_RUN, value)
             }
             
             get created() {

@@ -13,6 +13,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             SAF_ACTION_COMPLETE: 'custrecord_twc_saf_a_complete',
             DETACH_REASON: 'custrecord_twc_saf_a_detach_reason',
             DETACH_COMMENT: 'custrecord_twc_saf_a_detach_comment',
+            RADIX_ID: 'custrecord_twc_saf_action_radix_id',
+            RADIX_MIGRATED: 'custrecord_twc_saf_action_radix_migrated',
+            RADIX_IMPORT_RUN: 'custrecord_twc_saf_action_radix_imp_run',
             CREATED: 'created',
             MODIFIED: 'lastmodified',
             OWNER: 'owner',
@@ -26,6 +29,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             SAF_ACTION_COMPLETE: { name: 'custrecord_twc_saf_a_complete', type: 'checkbox', alias: 'sAF_ACTIONComplete', display: 'normal', mandatory: false },
             DETACH_REASON: { name: 'custrecord_twc_saf_a_detach_reason', type: 'select', alias: 'detachReason', display: 'normal', mandatory: false, recordType: 'customrecord_twc_saf_detach_reason' },
             DETACH_COMMENT: { name: 'custrecord_twc_saf_a_detach_comment', type: 'clobtext', alias: 'detachComment', display: 'normal', mandatory: false },
+            RADIX_ID: { name: 'custrecord_twc_saf_action_radix_id', type: 'text', alias: 'radixID', display: 'statictext', mandatory: false },
+            RADIX_MIGRATED: { name: 'custrecord_twc_saf_action_radix_migrated', type: 'checkbox', alias: 'radixMigrated', display: 'statictext', mandatory: false },
+            RADIX_IMPORT_RUN: { name: 'custrecord_twc_saf_action_radix_imp_run', type: 'text', alias: 'radixImportRun', display: 'statictext', mandatory: false },
             CREATED: { name: 'created', type: 'datetimetz', alias: 'created', display: 'inline', }, 
             MODIFIED: { name: 'lastmodified', type: 'datetimetz', alias: 'last_modified', display: 'inline', }, 
             OWNER: { name: 'owner', type: 'select', alias: 'created_by', display: 'inline', recordType: 'employee'}, 
@@ -82,6 +88,24 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 this.set(_recordFields.DETACH_COMMENT, value)
             }
             
+            get radixID() {
+                return this.get(_recordFields.RADIX_ID);
+            } set radixID(value) {
+                this.set(_recordFields.RADIX_ID, value)
+            }
+            
+            get radixMigrated() {
+                return this.get(_recordFields.RADIX_MIGRATED);
+            } set radixMigrated(value) {
+                this.set(_recordFields.RADIX_MIGRATED, value)
+            }
+            
+            get radixImportRun() {
+                return this.get(_recordFields.RADIX_IMPORT_RUN);
+            } set radixImportRun(value) {
+                this.set(_recordFields.RADIX_IMPORT_RUN, value)
+            }
+            
             get created() {
                 return this.get(_recordFields.CREATED);
             } set created(value) {
@@ -114,8 +138,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             FieldsInfo: _recordFieldInfo,
             PersistentRecord: OSSMTWC_SAFAction,
 
-            get: function (id) {
-                var rec = new OSSMTWC_SAFAction(id);
+            get: function (id, staticLoad) {
+                var rec = new OSSMTWC_SAFAction(id, staticLoad);
                 rec.load();
                 return rec;
             }, 
