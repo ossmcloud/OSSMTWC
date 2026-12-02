@@ -45,7 +45,7 @@ define(['../data/oTWC_srf.js', '../data/oTWC_srfWorkflow.js', '../data/oTWC_srfW
 
         return {
             type: 'SrfWorkflow',
-            label: 'SRF Workflow (migrated SRFs)',
+            label: 'SRF Workflows',
             files: [],
             steps: [
                 { key: 'workflow', source: source, modes: [dmConfig.Mode.IMPORT, dmConfig.Mode.DRYRUN], radixId: radixId, process: process }
