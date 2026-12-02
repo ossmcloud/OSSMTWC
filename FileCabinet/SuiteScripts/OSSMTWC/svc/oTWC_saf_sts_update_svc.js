@@ -31,6 +31,8 @@ define(['N/runtime', 'N/task', '/.bundle/548734/O/core.js', '/.bundle/548734/O/c
             // @@TODO: currently we email the primary contractor, is this ok?
             // @@NOTE: no delay on the SAF => default delay (twcConfig.SAF_PHOTO_REQ_DELAY_DEFAULT, was 0 = the day after the last time block), an explicit 0 is kept
             var defaultDelay = parseInt(twcConfig.SAF_PHOTO_REQ_DELAY_DEFAULT) || 0;
+            // @@NOTE: Radix migrated SAFs are never moved / emailed (data migration SPEC Q15); the clause is only added once the Radix field exists (persistent object regenerated)
+            var skipMigrated = twcSaf.Fields.RADIX_MIGRATED ? `AND NVL(saf.${twcSaf.Fields.RADIX_MIGRATED}, 'F') = 'F'` : '';
             var sql = `
                 SELECT saf.id AS saf_id,
                 saf.${twcSaf.Fields.PRIMARY_CONTRACTOR} AS contractor_id,
@@ -42,6 +44,7 @@ define(['N/runtime', 'N/task', '/.bundle/548734/O/core.js', '/.bundle/548734/O/c
                 ON company.id = saf.${twcSaf.Fields.PRIMARY_CONTRACTOR}
                 WHERE saf.${twcSaf.Fields.STATUS} = ${twcSaf.Status.Approved}
                 AND saf.${twcSaf.Fields.R_TYPE} = 4
+                ${skipMigrated}
                 AND (
                     SELECT MAX(tb.${twcTB.Fields.BLOCK_DATE})
                     FROM ${twcTB.Type} tb

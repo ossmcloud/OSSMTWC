@@ -141,14 +141,12 @@ define([],
             throw new RowError(`${column}: '${value}' is not a yes/no value`);
         }
 
-        // @@NOTE: dd/mm/yyyy (or yyyy-mm-dd), any time part is ignored and the date is used as is (SPEC Q8)
-        function date(value, column) {
-            value = text(value);
-            if (value === null) { return null; }
+        // @@NOTE: date part of a value: dd/mm/yyyy, dd/mm/yy (= 20yy, SAF Works End Date) or yyyy-mm-dd => { y, mo, dd }
+        function dateParts(value, column) {
             var d = value.split(/[ T]/)[0];
-            var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(d);
+            var m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(d);
             var y, mo, dd;
-            if (m) { dd = Number(m[1]); mo = Number(m[2]); y = Number(m[3]); }
+            if (m) { dd = Number(m[1]); mo = Number(m[2]); y = Number(m[3]); if (m[3].length == 2) { y += 2000; } }
             else {
                 m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(d);
                 if (!m) { throw new RowError(`${column}: '${value}' is not a valid date (dd/mm/yyyy)`); }
@@ -158,7 +156,30 @@ define([],
             if (res.getFullYear() != y || res.getMonth() != mo - 1 || res.getDate() != dd) {
                 throw new RowError(`${column}: '${value}' is not a valid date (dd/mm/yyyy)`);
             }
-            return res;
+            return { y: y, mo: mo, dd: dd };
+        }
+
+        // @@NOTE: dd/mm/yyyy (dd/mm/yy, yyyy-mm-dd), any time part is ignored and the date is used as is (SPEC Q8)
+        function date(value, column) {
+            value = text(value);
+            if (value === null) { return null; }
+            var p = dateParts(value, column);
+            return new Date(p.y, p.mo - 1, p.dd);
+        }
+
+        // @@NOTE: date + time 'dd/mm/yyyy HH:MM[:SS]' (no time = 00:00) => { y, mo, dd, h, mi } (wall clock as in the file, the caller decides the timezone)
+        function dateTime(value, column) {
+            value = text(value);
+            if (value === null) { return null; }
+            var p = dateParts(value, column);
+            var time = value.split(/[ T]/).slice(1).join(' ').trim();
+            p.h = 0; p.mi = 0;
+            if (time) {
+                var m = /^(\d{1,2}):(\d{2})(:\d{2})?$/.exec(time);
+                if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) { throw new RowError(`${column}: '${value}' is not a valid date / time (dd/mm/yyyy HH:MM)`); }
+                p.h = Number(m[1]); p.mi = Number(m[2]);
+            }
+            return p;
         }
 
         // @@NOTE: lookup key: trimmed, lower case, inner spaces collapsed (SPEC §4: exact, case-insensitive match)
@@ -200,6 +221,7 @@ define([],
             integer: integer,
             bool: bool,
             date: date,
+            dateTime: dateTime,
             key: key
         }
     });
