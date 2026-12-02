@@ -56,6 +56,14 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                     var safCode = pageData.siteAccessInfo.name;
                     if (context.request.parameters.reUse == 'T') { safCode = 'REUSE: ' + safCode; }
                     s.form.f.title += ` - ${safCode}`;
+                    // @@NOTE: SAF migrated from Radix (data_migration/oTWC_dm_saf.js): badge right by the status (same as the SRF page); not on a re-use (that is a new SAF)
+                    var radixMigrated = context.request.parameters.reUse != 'T' && (pageData.siteAccessInfo[twcSaf.Fields.RADIX_MIGRATED] === true || pageData.siteAccessInfo[twcSaf.Fields.RADIX_MIGRATED] == 'T');
+                    var radixMigratedBadge = '';
+                    if (radixMigrated) {
+                        // @@NOTE: the radix id goes in a title attribute: html special characters are stripped
+                        var radixId = String(pageData.siteAccessInfo[twcSaf.Fields.RADIX_ID] || '').replace(/[&<>"']/g, '');
+                        radixMigratedBadge = `<span style="width: 5px;"></span><span class="twc-record-status" style="padding: 0px 11px; vertical-align: middle; background-color: magenta; color: white; white-space: nowrap;" title="This SAF was migrated from Radix${radixId ? ` (Radix Id: ${radixId})` : ''}">Migrated from Radix</span>`;
+                    }
                     pageData.recordStatus = `
                         <div class="twc-div-span-table">
                             ${safIsInThePastMsg}
@@ -64,7 +72,7 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                             </span>
                             <span style="width: 5px;"></span>
                             ${pageData.recordStatus}
-                            
+                            ${radixMigratedBadge}
                         </div>
                     `
                 }

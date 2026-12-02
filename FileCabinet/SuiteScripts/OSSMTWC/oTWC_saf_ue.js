@@ -16,6 +16,15 @@ define(['N/file', 'N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'N/redire
                 form.fieldIdCount = 199;
                 
                 form.pageInitView('OSSMTWC', 'oTWC_saf');
+
+                // @@NOTE: SAF migrated from Radix (data_migration/oTWC_dm_saf.js): warning banner (same as the SRF form, oTWC_srf_ue.js; the portal shows a badge by the status, ui/oTWC_siteAccess_sl.js)
+                //         no-op until the Radix fields exist (persistent object regenerated)
+                if ((context.type == 'view' || context.type == 'edit') && twcSaf.Fields.RADIX_MIGRATED) {
+                    var radixMigrated = context.newRecord.getValue({ fieldId: twcSaf.Fields.RADIX_MIGRATED });
+                    if (radixMigrated === true || radixMigrated == 'T') {
+                        form.bannerWarn('Radix Migrated', 'This transaction was migrated from Radix');
+                    }
+                }
                 if (context.type == 'create') {
                     form.fieldHide(twcSaf.Fields.CONDITIONS_OF_ACCESS);
                 } else if (context.type == 'edit') {
