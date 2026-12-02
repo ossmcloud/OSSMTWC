@@ -52,7 +52,14 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBun
                     caseRecordNew.set(twcConfig.Fields.CASE.TKT_RECORD, newRec.id)
                     caseRecordNew.set('category', troubleTktType)
                     caseRecordNew.set('custevent_twc_on_behalf', onBehalf)
-                    caseRecordNew.set('contact', caseContact)
+                    if (caseContact) {
+                        let contactRecord = recu.lookUp('contact', caseContact, 'internalid')
+                        log.debug("contactRecord", contactRecord)
+                        if (contactRecord && contactRecord.value) {
+                            caseRecordNew.set('contact', contactRecord.value)
+                        }
+                    }
+                    // caseRecordNew.set('contact', caseContact)
 
                     caseRecordNew.set('incomingmessage', newRec.getValue(twcTroubleTicket.Fields.REPORT_ISSUE__WORKS_REQUIRED))
 
@@ -130,7 +137,13 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBun
             let loggedBy = newRec.getValue(twcTroubleTicket.Fields.AUTHOR)
             if (loggedBy) {
                 let caseContact = loggedBy ? recu.lookUp(twcProfile.Type, loggedBy, twcProfile.Fields.USERNAME)?.value : null;
-                values.contact = caseContact
+                if (caseContact) {
+                    let contactRecord = recu.lookUp('contact', caseContact, 'internalid')
+                    log.debug("contactRecord", contactRecord)
+                    if (contactRecord && contactRecord.value) {
+                        values.contact = contactRecord.value
+                    }
+                }
             }
 
 
