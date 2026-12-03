@@ -4,8 +4,8 @@
  * @NModuleScope public
  * @NAmdConfig  /SuiteBundles/Bundle 548734/O/config.json
  */
-define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', 'N/ui/serverWidget', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/client/html.styles.js', './O/oTWC_themes_ue.js', 'N/file', './data/oTWC_file.js'],
-    (runtime, core, oui, recu, ui, coreSql, htmlStyles, twcThemesUE, file, twcFile) => {
+define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', 'N/ui/serverWidget', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/client/html.styles.js', './O/oTWC_themes_ue.js', 'N/file', './data/oTWC_file.js', './largeFiles/oTWC_largeFileSvc.js'],
+    (runtime, core, oui, recu, ui, coreSql, htmlStyles, twcThemesUE, file, twcFile, largeFileSvc) => {
 
 
         function beforeLoad(context) {
@@ -110,7 +110,9 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBun
                             if (key === 'id') {
                                 value = core.url.record(twcFile.Type, row.id)
                             } else if (key === 'file') {
-                                value = file.load({ id: value }).url;
+                                // @@NOTE: a large file (> 10MB, saved in chunks) links to the page that rebuilds it (the chunk 0 url is just a JSON piece)
+                                var nsFile = file.load({ id: value });
+                                value = largeFileSvc.getLargeFileInfo(value, nsFile) ? largeFileSvc.getDownloadUrl(value) : nsFile.url;
 
                             }
                             fileList.setSublistValue({

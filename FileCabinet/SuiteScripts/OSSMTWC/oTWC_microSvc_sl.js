@@ -4,8 +4,8 @@
  *@NModuleScope public
  *@NAmdConfig  /SuiteBundles/Bundle 548734/O/config.json
  */
-define(['N/file', 'O/suitlet', '/.bundle/548734/O/core.js', '/.bundle/548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', './data/oTWC_config.js', './data/oTWC_utils.js', './data/oTWC_file.js', './data/oTWC_fileUI.js', './O/oTWC_nsFileUtils.js', './data/oTWC_equipmentUI.js'],
-    function (file, uis, core, coreSQL, recu, twcConfig, twcUtils, twcFile, twcFileUI, nsFileUtils, twcEquipmentUI) {
+define(['N/file', 'O/suitlet', '/.bundle/548734/O/core.js', '/.bundle/548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', './data/oTWC_config.js', './data/oTWC_utils.js', './data/oTWC_file.js', './data/oTWC_fileUI.js', './O/oTWC_nsFileUtils.js', './data/oTWC_equipmentUI.js', './largeFiles/oTWC_largeFileSvc.js'],
+    function (file, uis, core, coreSQL, recu, twcConfig, twcUtils, twcFile, twcFileUI, nsFileUtils, twcEquipmentUI, largeFileSvc) {
         var suiteLet = uis.new({ title: 'TL Micro Service' });
         suiteLet.get = (context, s) => {
             return { status: 'success' };
@@ -21,6 +21,14 @@ define(['N/file', 'O/suitlet', '/.bundle/548734/O/core.js', '/.bundle/548734/O/c
                     payload.file = coreSQL.first(`select custrecord_twc_file_doc as file_id from customrecord_twc_file where id = ${payload.file.twcFile}`)?.file_id;
                 }
                 var f = file.load(payload.file);
+                // @@NOTE: large file (> 10MB, saved in chunks, largeFiles/oTWC_largeFileSvc.js): the content is too big for this response,
+                //         the browser loads it chunk by chunk (ui/views/oTWC_baseView.js: previewFile / downloadFile), url = page that rebuilds the file
+                var largeFile = largeFileSvc.getLargeFileInfo(payload.file, f);
+                if (largeFile) {
+                    var largeFileUrl = largeFileSvc.getDownloadUrl(largeFile.fileId, true);
+                    if (payload.getUrl) { return { url: largeFileUrl }; }
+                    return { largeFile: { fileId: largeFile.fileId, chunks: largeFile.chunks }, name: largeFile.name, type: largeFile.fileType, url: largeFileUrl };
+                }
                 if (payload.getUrl) { return { url: f.url }; }
                 return { fileContent: f.getContents(), name: f.name, type: f.fileType }
 

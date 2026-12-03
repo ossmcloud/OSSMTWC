@@ -2,8 +2,8 @@
  * @NApiVersion 2.1
  * @NModuleScope public
  */
-define(['N/file', 'N/search', 'N/record', 'N/https', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/core.base64.js'],
-    function (file, search, record, https, core, coreSql, base64) {
+define(['N/file', 'N/search', 'N/record', 'N/https', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/core.base64.js', '../largeFiles/oTWC_largeFileSvc.js'],
+    function (file, search, record, https, core, coreSql, base64, largeFileSvc) {
 
         function readFile(fileId) {
             try {
@@ -23,6 +23,13 @@ define(['N/file', 'N/search', 'N/record', 'N/https', 'SuiteBundles/Bundle 548734
         }
 
         function writeFile(fileInfo) {
+            // @@NOTE: N/file refuses files over 10MB: bigger content is saved in chunks (largeFiles/oTWC_largeFileSvc.js), fileId = chunk 0
+            //         previewed / downloaded through oTWC_microSvc_sl.js view-file (ui/views/oTWC_baseView.js: previewFile / downloadFile)
+            if (largeFileSvc.isLargeFile(fileInfo.content)) {
+                var largeFile = largeFileSvc.save({ name: fileInfo.name, content: fileInfo.content, folder: fileInfo.folder, type: fileInfo.type, fileType: fileInfo.fileType, size: fileInfo.size });
+                return { fileId: largeFile.fileId };
+            }
+
             try {
                 var url = core.url.script('ossm_nslink_micorsvc_sl', { action: 'FILE_WRITE' })
                 var response = https.post({ url: url, body: JSON.stringify(fileInfo) });

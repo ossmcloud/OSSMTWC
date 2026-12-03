@@ -2,8 +2,8 @@
  * @NApiVersion 2.1
  * @NModuleScope public
  */
-define(['N/email', 'N/url', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.https.j.js', 'SuiteBundles/Bundle 548734/O/core.base64.js', '../../O/oTWC_themes.js', '../../data/oTWC_icons.js', '../../data/oTWC_config.js', '../../O/oTWC_dialogEx.js', '../../O/controls/oTWC_ui_ctrl.js', '../../O/controls/oTWC_ui_table.js', '../../data/oTWC_permissions.js', '../../data/oTWC_file.js', '../../O/controls/oTWC_ui_fieldPanel.js'],
-    (email, url, core, https, b64, twcThemes, twcIcons, twcConfig, dialog, twcUI, uiTable, permissions, twcFile, twcUIPanel) => {
+define(['N/email', 'N/url', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.https.j.js', 'SuiteBundles/Bundle 548734/O/core.base64.js', '../../O/oTWC_themes.js', '../../data/oTWC_icons.js', '../../data/oTWC_config.js', '../../O/oTWC_dialogEx.js', '../../O/controls/oTWC_ui_ctrl.js', '../../O/controls/oTWC_ui_table.js', '../../data/oTWC_permissions.js', '../../data/oTWC_file.js', '../../O/controls/oTWC_ui_fieldPanel.js', '../../largeFiles/oTWC_largeFileUI.js'],
+    (email, url, core, https, b64, twcThemes, twcIcons, twcConfig, dialog, twcUI, uiTable, permissions, twcFile, twcUIPanel, largeFileUI) => {
 
         function base64ToBlob(base64, mimeType) {
             const base64Data = base64.includes(',') ? base64.split(',')[1] : base64;
@@ -423,6 +423,16 @@ define(['N/email', 'N/url', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundle
                     dialog.error(res);
                     return;
                 }
+                // @@NOTE: large file (> 10MB, saved in chunks): the content is loaded chunk by chunk (ctrl+click: res.url = page that rebuilds the file)
+                if (res.largeFile && !e?.ctrlKey) {
+                    try {
+                        res.fileContent = await largeFileUI.loadContent(res.largeFile.chunks);
+                    } catch (error) {
+                        if (e) { jQuery(e.currentTarget).html(icon); }
+                        dialog.error(error.message || error);
+                        return;
+                    }
+                }
 
                 if (e?.ctrlKey) {
                     jQuery(e.currentTarget).html(icon);
@@ -502,6 +512,8 @@ define(['N/email', 'N/url', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundle
                         dialog.error(res);
                         return;
                     }
+                    // @@NOTE: large file (> 10MB, saved in chunks): the content is loaded chunk by chunk
+                    if (res.largeFile) { res.fileContent = await largeFileUI.loadContent(res.largeFile.chunks); }
 
                     var dataType = res.type.toLowerCase();
                     if (dataType.indexOf('/') < 0) { dataType = `application/${dataType}`; }
@@ -514,6 +526,8 @@ define(['N/email', 'N/url', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundle
                     link.click();
                     document.body.removeChild(link);
                     setTimeout(() => { URL.revokeObjectURL(blobUrl); }, 1000);
+                } catch (error) {
+                    dialog.error(error.message || error);
                 } finally {
                     if (e) { jQuery(e.currentTarget).html(icon); }
                 }
