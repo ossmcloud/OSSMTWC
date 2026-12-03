@@ -249,7 +249,7 @@
             </thead>
 
             <tbody class="eqBody">
-            <!-- @@NOTE: Issue 201 (client request): one flat list (tmeRows) sorted by SRF, then TME Group, then Equipment Class (TME, ATME, Feeder), then Equipment Type -->
+            <!-- @@NOTE: Issue 201 (client request): one flat list (tmeRows) sorted by TME Group (no SRF sort, client rolled it back), then Equipment Class (TME, ATME, Feeder), then Equipment Type -->
             <!--         (oTWC_sdsEngine.js: sortSdsPrintItems), row style from the class. Falls back to the old list (srfItems) if tmeRows is not there -->
             <#if requestJSON.tmeRows?? && requestJSON.tmeRows?has_content>
                 <#list requestJSON.tmeRows as eqItem>
@@ -298,7 +298,7 @@
                 </tr>
             </thead>
             <tbody class="eqBody">
-                <!-- @@NOTE: Issue 201: GIE sorted by SRF, then Equipment Type (gieRows, oTWC_sdsEngine.js: sortSdsPrintItems), Location = GIE Location field -->
+                <!-- @@NOTE: Issue 201: GIE sorted by Equipment Type (gieRows, oTWC_sdsEngine.js: sortSdsPrintItems), Location = GIE Location field -->
                 <#list (requestJSON.gieRows!requestJSON.srfItems) as srfItems>
                     <#if srfItems.equip_class == "3">
                         <tr>

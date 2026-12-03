@@ -147,7 +147,6 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         BUILTIN.DF(sdsi.custrecord_twc_sds_item_inventory_flag) as inventory_flag,
                         sdsi.custrecord_twc_sds_item_make as make, sdsi.custrecord_twc_sds_item_model as model, BUILTIN.DF(eq.custrecord_twc_equip_opt_type) as feeder_type,
                         eq.${twcEquipment.Fields.TME_GROUP} as tme_group, peq.${twcEquipment.Fields.TME_GROUP} as parent_tme_group,
-                        eqAct.custrecord_twc_eq_action_srf as srf_internal_id,
                         eq.${twcEquipment.Fields.GIE_LOCATION} as gie_location
                 from    customrecord_twc_sds_item sdsi
                 join    customrecord_twc_sds sds on sds.id = sdsi.custrecord_twc_sds_item_parent
@@ -171,7 +170,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     return idxA - idxB;
                 });
             }
-            // @@NOTE: Issue 201 (client request): the PDF tables are sorted by SRF, then TME Group, then Equipment Class (TME, ATME, Feeder), then Equipment Type
+            // @@NOTE: Issue 201 (client request): the PDF tables are sorted by TME Group, then Equipment Class (TME, ATME, Feeder), then Equipment Type
             //         (see sortSdsPrintItems), the list order above is only the tie break
             core.array.each(srfItems, (i, idx) => { i.sds_order = idx; });
 
@@ -201,17 +200,14 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         }
 
         // @@NOTE: Issue 201 (client request): order of the SDS PDF equipment tables (customer document):
-        //              1. SRF (oldest to newest by internal id, no SRF last)
-        //              2. TME Group (TMEG, the equipment's own, else its parent TME's, none last)
-        //              3. Equipment Class: TME, ATME, Feeder (GIE are in their own table)
-        //              4. Equipment Type (name)
+        //              1. TME Group (TMEG, the equipment's own, else its parent TME's, none last)
+        //              2. Equipment Class: TME, ATME, Feeder (GIE are in their own table, they have no TMEG: sorted by Equipment Type only)
+        //              3. Equipment Type (name)
         //         ties: the SDS equipment list order (sds_order, see getSrfInfo)
+        //         the client asked for SRF first and then rolled it back (it made a mess of sites with several SRFs): do NOT sort by SRF
         function sortSdsPrintItems(items) {
             const cmpText = (a, b) => { return String(a || '').localeCompare(String(b || ''), undefined, { numeric: true, sensitivity: 'base' }); };
             return items.sort((a, b) => {
-                var srfA = parseInt(a.srf_internal_id) || Number.MAX_SAFE_INTEGER;
-                var srfB = parseInt(b.srf_internal_id) || Number.MAX_SAFE_INTEGER;
-                if (srfA != srfB) { return srfA - srfB; }
                 var tmegA = a.tme_group || a.parent_tme_group || '';
                 var tmegB = b.tme_group || b.parent_tme_group || '';
                 if (tmegA && !tmegB) { return -1; }
