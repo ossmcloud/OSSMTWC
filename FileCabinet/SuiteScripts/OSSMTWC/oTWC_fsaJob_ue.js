@@ -212,6 +212,7 @@ define(['N/file', 'N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                     tktFile.recordType = twcTrblTkts.Type;
                     tktFile.recordID = ticketId;
                     tktFile.file = copied.id;
+                    tktFile.fileSize = srcFile.size;     // @@NOTE: bytes (custrecord_twc_file_size)
                     if (isImage && imageFileType) { tktFile.r_type = imageFileType; }
                     tktFile.save();
                 } catch (error) {

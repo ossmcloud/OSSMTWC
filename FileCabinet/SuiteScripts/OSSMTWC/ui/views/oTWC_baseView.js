@@ -654,10 +654,19 @@ define(['N/email', 'N/url', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundle
                                 col.sortIdx = 50;
                                 col.title = 'description';
 
-                            } else if (col.id == twcFile.Fields.UPLOADED_BY) {
+                            } else if (col.id == (twcFile.Fields.UPLOADED_BY + '_name')) {
+                                // @@NOTE: the profile name (BUILTIN.DF, data/oTWC_utils.js: getFiles), the plain field is the internal id
                                 col.styles = { width: '175px' }
                                 col.title = 'Uploaded By';
                                 col.sortIdx = 80;
+
+                            } else if (col.id == 'file_size_mb') {
+                                // @@NOTE: custrecord_twc_file_size is in bytes, data/oTWC_utils.js: getFiles returns it in MB (blank on files uploaded before the field existed)
+                                col.type = 'float';
+                                col.styles = { width: '90px', 'text-align': 'right' }
+                                col.title = 'Size (MB)';
+                                col.nullText = '';
+                                col.sortIdx = 85;
 
                             } else if (col.id == 'created') {
                                 col.type = 'datetime';

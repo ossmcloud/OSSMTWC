@@ -361,8 +361,10 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         fileType: nsFileUtils.getFileType(file.fileObject.type),
                         content: file.fileObject.content,
                         folder: tktFolder,
+                        size: parseInt(file.fileObject.size) || null,
                     });
-                    recu.submit(twcFile.Type, tktFile.id, twcFile.Fields.FILE, nsFile.fileId);
+                    // @@NOTE: bytes, taken in the browser when the file is picked (readFile: File.size), accurate for large files too (custrecord_twc_file_size)
+                    recu.submit(twcFile.Type, tktFile.id, [twcFile.Fields.FILE, twcFile.Fields.FILE_SIZE], [nsFile.fileId, parseInt(file.fileObject.size) || null]);
                 }
 
             })
@@ -394,6 +396,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     fileType: nsFileUtils.getFileType(file.type),
                     content: file.content,
                     folder: tktFolder,
+                    size: parseInt(file.size) || null,
                 });
 
                 var tktImage = twcFile.get();
@@ -402,6 +405,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 tktImage.recordID = tktInfo.id;
                 tktImage.description = file.notes || '';
                 tktImage.file = nsFile.fileId;
+                tktImage.fileSize = parseInt(file.size) || null;     // @@NOTE: bytes, taken in the browser when the file is picked (readFile: File.size), accurate for large files too (custrecord_twc_file_size)
                 tktImage.r_type = fileType
                 tktImage.save();
             })

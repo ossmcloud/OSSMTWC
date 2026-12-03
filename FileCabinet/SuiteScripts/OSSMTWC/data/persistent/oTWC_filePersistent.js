@@ -12,6 +12,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             DESCRIPTION: 'custrecord_twc_file_description',
             REVISION: 'custrecord_twc_file_revision',
             FILE: 'custrecord_twc_file_doc',
+            FILE_SIZE: 'custrecord_twc_file_size',
             R_TYPE: 'custrecord_twc_file_type',
             STATUS: 'custrecord_twc_file_status',
             UPLOADED_BY: 'custrecord_twc_file_uploaded_by',
@@ -29,6 +30,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             DESCRIPTION: { name: 'custrecord_twc_file_description', type: 'clobtext', alias: 'description', display: 'normal', mandatory: false },
             REVISION: { name: 'custrecord_twc_file_revision', type: 'integer', alias: 'revision', display: 'normal', mandatory: false },
             FILE: { name: 'custrecord_twc_file_doc', type: 'document', alias: 'file', display: 'normal', mandatory: false },
+            FILE_SIZE: { name: 'custrecord_twc_file_size', type: 'integer', alias: 'fileSize', display: 'normal', mandatory: false },
             R_TYPE: { name: 'custrecord_twc_file_type', type: 'select', alias: 'r_type', display: 'normal', mandatory: false, recordType: 'customrecord_twc_file_type' },
             STATUS: { name: 'custrecord_twc_file_status', type: 'select', alias: 'status', display: 'normal', mandatory: false, recordType: 'customrecord_twc_file_status' },
             UPLOADED_BY: { name: 'custrecord_twc_file_uploaded_by', type: 'select', alias: 'uploadedBy', display: 'normal', mandatory: false, recordType: 'customrecord_twc_prof' },
@@ -78,6 +80,12 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 return this.get(_recordFields.FILE);
             } set file(value) {
                 this.set(_recordFields.FILE, value)
+            }
+            
+            get fileSize() {
+                return this.get(_recordFields.FILE_SIZE);
+            } set fileSize(value) {
+                this.set(_recordFields.FILE_SIZE, value)
             }
             
             get r_type() {

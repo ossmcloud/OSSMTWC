@@ -942,6 +942,7 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
                 fileType: nsFileUtils.getFileType(options.photo.type),
                 content: options.photo.content,
                 folder: safFolder,
+                size: parseInt(options.photo.size) || null,
             });
 
             var safImage = twcFile.get();
@@ -950,6 +951,7 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
             safImage.recordID = options.saf;
             safImage.description = options.photo.notes || '';
             safImage.file = nsFile.fileId;
+            safImage.fileSize = parseInt(options.photo.size) || null;     // @@NOTE: bytes, taken in the browser when the file is picked (readFile: File.size), accurate for large files too (custrecord_twc_file_size) (resized photo: the resized size)
             safImage.r_type = fileType;
             safImage.save();
 

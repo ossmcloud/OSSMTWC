@@ -64,6 +64,7 @@ define(['N/file', 'O/suitlet', '/.bundle/548734/O/core.js', '/.bundle/548734/O/c
                 fileType: nsFileUtils.getFileType(fileObject.type),
                 content: fileObject.content,
                 folder: folder,
+                size: parseInt(fileObject.size) || null,
             });
             return nsFile.fileId;
         }
@@ -121,6 +122,7 @@ define(['N/file', 'O/suitlet', '/.bundle/548734/O/core.js', '/.bundle/548734/O/c
 
             var folder = nsFileUtils.createFolderIfNotExist(`${twcConfig.ROOT_FILE_FOLDER}/${folderName}`);
             f.file = saveFile(f.recordID, file.fileObject, folder);
+            f.fileSize = parseInt(file.fileObject.size) || null;     // @@NOTE: bytes, taken in the browser when the file is picked (readFile: File.size), accurate for large files too (custrecord_twc_file_size)
 
             return f.save();
 

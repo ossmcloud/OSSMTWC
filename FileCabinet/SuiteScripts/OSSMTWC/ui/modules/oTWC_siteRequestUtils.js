@@ -686,8 +686,10 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         fileType: nsFileUtils.getFileType(file.fileObject.type),
                         content: file.fileObject.content,
                         folder: srfFolder,
+                        size: parseInt(file.fileObject.size) || null,
                     });
-                    recu.submit(twcFile.Type, srfFile.id, twcFile.Fields.FILE, nsFile.fileId);
+                    // @@NOTE: bytes, taken in the browser when the file is picked (readFile: File.size), accurate for large files too (custrecord_twc_file_size)
+                    recu.submit(twcFile.Type, srfFile.id, [twcFile.Fields.FILE, twcFile.Fields.FILE_SIZE], [nsFile.fileId, parseInt(file.fileObject.size) || null]);
 
                     file.ss_saved = true;
                     delete file.fileObject;

@@ -11,6 +11,7 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 fileType: nsFileUtils.getFileType(fileObject.type),
                 content: fileObject.content,
                 folder: folder,
+                size: parseInt(fileObject.size) || null,
             });
             return nsFile.fileId;
         }
@@ -33,6 +34,7 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                     f.recordID = profileRecord.id;
                     f.description = 'kept for historical purposes';
                     f.file = currentFile;
+                    if (fileObj.fileType != 'JSON') { f.fileSize = fileObj.size; }     // @@NOTE: bytes, not for a large file (chunk 0 is only a piece of it)
                     f.metaData = certCode;
                     f.r_type = fileType?.value;
                     f.status = (fileType) ? twcUtils.FileStatus.Superseded : null;
@@ -78,7 +80,8 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 if (options.document.fileObject) {
                     var folder = nsFileUtils.createFolderIfNotExist(`${twcUtils.ROOT_FILE_FOLDER}/Companies/C${company.id.pad(7)}`);
                     var fileId = saveFile(company.id, options.document.fileObject, folder);
-                    recu.submit(twcFile.Type, response.id, twcFile.Fields.FILE, fileId);
+                    // @@NOTE: bytes, taken in the browser when the file is picked (readFile: File.size), accurate for large files too (custrecord_twc_file_size)
+                    recu.submit(twcFile.Type, response.id, [twcFile.Fields.FILE, twcFile.Fields.FILE_SIZE], [fileId, parseInt(options.document.fileObject.size) || null]);
                     response.fileId = fileId;
                 }
 
