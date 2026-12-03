@@ -276,8 +276,18 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                             form.getControl(twcFile.Fields.NAME).value = file.name;
                         })
                     });
+                    // @@NOTE: the Status list is the type's allowed statuses (custrecord_twc_file_type_statuses) pre-set with its default status
+                    //         (a new document has no type yet: the server sends an empty list, it was never filled, client issue), same as ui/js/oTWC_spaceRequest.js
                     form.getControl(twcFile.Fields.R_TYPE).on('change', e => {
-                        form.getControl(twcFile.Fields.STATUS).value = e.target.valueObj.defaultStatus;
+                        var statusCtrl = form.getControl(twcFile.Fields.STATUS);
+                        statusCtrl.setDataSource(e.target.valueObj?.allowedStatues || []);
+                        if (e.target.valueObj?.defaultStatus) {
+                            statusCtrl.value = e.target.valueObj.defaultStatus;
+                        } else if (e.target.valueObj?.allowedStatues?.length == 1) {
+                            statusCtrl.value = e.target.valueObj.allowedStatues[0].value;
+                        } else {
+                            statusCtrl.value = null;
+                        }
                     })
 
                     dialog.confirm({ title: companyFile.id ? 'manage company document' : 'new company document', message: form.ui, width: '750px', height: '410px' }, (dlg) => {

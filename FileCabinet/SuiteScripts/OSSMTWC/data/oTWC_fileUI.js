@@ -38,7 +38,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             var fileStatus = file[twcFile.Fields.STATUS];
             if (!showTypeRelatedFields) {
                 fileType = fileTypes[0].value;
-                fileStatuses == fileTypes[0]?.allowedStatues;
+                fileStatuses = fileTypes[0]?.allowedStatues || [];
                 fileStatus = fileTypes[0]?.statuses[0];
             } else {
                 if (!fileType && fileTypes.length == 1) {

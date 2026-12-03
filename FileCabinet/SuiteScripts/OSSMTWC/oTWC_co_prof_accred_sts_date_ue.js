@@ -15,7 +15,9 @@ define(['N/runtime', 'N/record', 'SuiteBundles/Bundle 548734/O/core.js', './data
             },
             customrecord_twc_prof: {
                 statusField: twcProfile.Fields.ACCREDITATION_STATUS,
-                dateField: twcProfile.Fields.ACCREDITATION_STATUS_CHANGE_DATE,
+                // @@NOTE: the profile field is ACCREDITATION_CHANGE (custrecord_twc_prof_accred_sts_date), ACCREDITATION_STATUS_CHANGE_DATE does not exist on the profile
+                //         (it was undefined: the profile change date was never set, client issue)
+                dateField: twcProfile.Fields.ACCREDITATION_CHANGE,
                 recordType: twcProfile.Type
             }
         };
@@ -46,7 +48,7 @@ define(['N/runtime', 'N/record', 'SuiteBundles/Bundle 548734/O/core.js', './data
                             // @@NOTE: the safe pass status has changed to pending, we want to change the accreditation status to pending
                             var values = {};
                             values[twcProfile.Fields.ACCREDITATION_STATUS] = twcUtils.ProfileAccreditationStatus.Pending;
-                            values[twcProfile.Fields.ACCREDITATION_STATUS_CHANGE_DATE] = new Date();
+                            values[twcProfile.Fields.ACCREDITATION_CHANGE] = new Date();
                             record.submitFields({ type: 'customrecord_twc_prof', id: newRecord.id, values: values });
                             return;
                         }

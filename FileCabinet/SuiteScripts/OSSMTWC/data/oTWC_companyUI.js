@@ -266,30 +266,27 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             }
             companyProfile.isBoth = companyProfile.isVendor && companyProfile.isCustomer;
 
-            var title = '';
-            if (companyProfile.isBoth) {
-                title = 'Associated Customers and Accredited Contractors';
-            } else if (companyProfile.isVendor) {
-                title = 'Associated Customers List';
-            } else {
-                title = 'Accredited Contractors List';
-            }
-            var fieldGroup = { id: 'company-acl', title: title, collapsed: true, controls: [] };
+            // @@NOTE: client request: every association list is labelled (it was only labelled for companies that are customer AND contractor)
+            //              contractor: Associated Customers, Associated Sub-Contractors
+            //              customer:   Associated Contractors, Associated Sub-Contractors (the sub-contractors of its contractors, with the contractor)
+            //              both:       all of the above
+            var fieldGroup = { id: 'company-acl', title: 'Associated Companies', collapsed: true, controls: [] };
 
-            if (companyProfile.isVendor || companyProfile.isBoth) {
-                var basicInfo = { id: 'company-acl-list', title: companyProfile.isBoth ? 'Customers List' : undefined, fields: [] };
-                fieldGroup.controls.push(basicInfo);
-                basicInfo.fields.push(getCompanyInfoPanels_acl_list(userInfo, companyProfile, 'customer'));
+            if (companyProfile.isVendor) {
+                var customersInfo = { id: 'company-acl-list-customers', title: 'Associated Customers', fields: [] };
+                fieldGroup.controls.push(customersInfo);
+                customersInfo.fields.push(getCompanyInfoPanels_acl_list(userInfo, companyProfile, 'customer'));
             }
             if (companyProfile.isCustomer) {
-                var basicInfo = { id: 'company-acl-list', title: companyProfile.isBoth ? 'Contractors List' : undefined, fields: [] };
-                fieldGroup.controls.push(basicInfo);
-                basicInfo.fields.push(getCompanyInfoPanels_acl_list(userInfo, companyProfile, 'vendor'));
+                var contractorsInfo = { id: 'company-acl-list-contractors', title: 'Associated Contractors', fields: [] };
+                fieldGroup.controls.push(contractorsInfo);
+                contractorsInfo.fields.push(getCompanyInfoPanels_acl_list(userInfo, companyProfile, 'vendor'));
             }
-            if (companyProfile.isVendor) {
-                var basicInfo = { id: 'company-ascl-list', title: companyProfile.isBoth ? 'Sub Contractors List' : undefined, fields: [] };
-                fieldGroup.controls.push(basicInfo);
-                basicInfo.fields.push(getCompanyInfoPanels_acl_list(userInfo, companyProfile, 'sub contractor'));
+            if (companyProfile.isVendor || companyProfile.isCustomer) {
+                var subContractorsInfo = { id: 'company-acl-list-sub-contractors', title: 'Associated Sub-Contractors', fields: [] };
+                fieldGroup.controls.push(subContractorsInfo);
+                // @@NOTE: a contractor lists its own sub-contractors, a customer the sub-contractors of its contractors (both: its own sub-contractors, as before)
+                subContractorsInfo.fields.push(getCompanyInfoPanels_acl_list(userInfo, companyProfile, companyProfile.isVendor ? 'sub contractor' : 'customer sub contractor'));
             }
             configUIFields.formatPanelFields(dataSource, fieldGroup);
             return fieldGroup;
@@ -317,6 +314,20 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                     where   custrecord_twc_acl_cust = ${companyProfile.id}
                     order by c.name
                 `)
+            } else if (listType == 'customer sub contractor') {
+                // @@NOTE: customer: the sub-contractors of the contractors on its ACL (customrecord_twc_acl), contractor_name = the contractor they work for
+                aclList = coreSQL.run(`
+                    select  ascl.id, c.name, cont.name as contractor_name,
+                            c.${twcCompany.Fields.ACCREDITATION_STATUS} as accreditation_status_id, BUILTIN.DF(c.${twcCompany.Fields.ACCREDITATION_STATUS}) as accreditation_status,
+                            c.${twcCompany.Fields.ACCREDITATION_STATUS_COMMENT} as accreditation_status_note,
+                            c.${twcCompany.Fields.ACCREDITED_CONTRACTOR_EXPIRY} as accredited_contractor_expiry
+                    from    customrecord_twc_acl acl
+                    join    customrecord_twc_ascl ascl on ascl.custrecord_twc_acl_contractor = acl.custrecord_twc_acl_cont
+                    join    ${twcCompany.Type} c on c.id = ascl.custrecord_twc_acl_sub_contractor
+                    join    ${twcCompany.Type} cont on cont.id = acl.custrecord_twc_acl_cont
+                    where   acl.custrecord_twc_acl_cust = ${companyProfile.id}
+                    order by c.name, cont.name
+                `)
             } else {
                 aclList = coreSQL.run(`
                     select  acl.id, c.name, ${twcCompany.Fields.ACCREDITATION_STATUS} as accreditation_status_id, BUILTIN.DF(c.${twcCompany.Fields.ACCREDITATION_STATUS}) as accreditation_status, 
@@ -333,6 +344,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 id: 'no-rec-acl-' + listType,
                 fields: {
                     name: { title: 'Name', styles: { width: '350px' } },
+                    contractor_name: { hide: listType != 'customer sub contractor', title: 'Contractor', nullText: '', styles: { width: '250px' } },
                     accreditation_status: { hide: !userInfo.isEmployee, title: 'Accreditation Status', styles: { width: '200px', 'padding': '3px', 'text-align': 'center' } },
                     accreditation_status_note: { hide: !userInfo.isEmployee, title: 'Accreditation Comments', nullText: '', styles: { 'padding': '3px' } },
                     accredited_contractor_expiry: { hide: !userInfo.isEmployee, title: 'Accredited Contractor Expiry', nullText: '', styles: { width: '250px', 'padding': '3px', 'text-align': 'center' } },

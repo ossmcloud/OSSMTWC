@@ -56,7 +56,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                             if (twcUtils.Certs[cert].safePass) {
                                 // @@NOTE: Accreditation Status should auto-change to SP Expired when Safe Pass certification date elapses.
                                 //         Note that the overall profile accreditation is driven by the Safe Pass state only.
-                                fields.push(twcProfile.ACCREDITATION_STATUS);
+                                fields.push(twcProfile.Fields.ACCREDITATION_STATUS);     // @@NOTE: was twcProfile.ACCREDITATION_STATUS (undefined): SP Expired was never set
                                 values.push(twcUtils.ProfileAccreditationStatus.SPExpired);
 
                             }
