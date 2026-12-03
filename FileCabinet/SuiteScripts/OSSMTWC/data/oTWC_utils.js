@@ -1635,8 +1635,13 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         function getTicketPriority() {
             return getLookUpTableValues('customrecord_twc_trbl_tkt_priority');
         }
-        function getTktProfiles() {
-            return coreSQL.run(`select id as value, name as text from customrecord_twc_prof where isinactive = 'F'`)
+        function getTktProfiles(userInfo, company) {
+            var sql = `select id as value, name as text from customrecord_twc_prof where isinactive = 'F'`
+            if (company) { sql += `and custrecord_twc_prof_company = ${company}`; }
+            // @@NOTE: TL Employees can raise tickets on behalf of anybody
+            if (!userInfo.isEmployee) { sql += `and id = ${userInfo.profile}`; }
+            sql += ' order by name';
+            return coreSQL.run(sql)
         }
         function getTktCompanyProfiles(author) {
             var compProfile = author ? coreSQL.run(`SELECT custrecord_twc_prof_company
@@ -1663,9 +1668,6 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             return getLookUpTableValues('customer');
         }
 
-        function getRaisedOnBehalf() {
-            return getLookUpTableValues('customrecord_twc_company', "and custrecord_twc_cus_flag = 1");
-        }
 
         // @@NOTE: Length / Width / Depth (mm) shown as a single 'L/W/D' column, e.g.: '600 / 300 / 150' (missing values as '-', all missing => '')
         //         used on the server and on the client (SRF step tables, SAF actions, equipment / library pick lists, site equipment)
@@ -1765,7 +1767,6 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             getTktStatusHtml: getTktStatusHtml,
             getTktProfiles: getTktProfiles,
             getTktCompanyProfiles: getTktCompanyProfiles,
-            getRaisedOnBehalf: getRaisedOnBehalf,
 
             tktPriority: TKT_PRIORITY,
             getTktPriorityName: getTktPriorityName,

@@ -18,7 +18,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 // { field: twcSite.Fields.ADDRESS_REGION },
                 { field: twcTrblTkts.Fields.ASSIGNED_TO },
                 { field: twcTrblTkts.Fields.PRIORITY },
-               // { field: twcTrblTkts.Fields.AUTHOR_PHONE_NUMBER },
+                // { field: twcTrblTkts.Fields.AUTHOR_PHONE_NUMBER },
                 { field: twcTrblTkts.Fields.CATEGORY },
                 { field: twcTrblTkts.Fields.CUSTOMER },
                 { field: twcTrblTkts.Fields.STATUS }
@@ -97,27 +97,32 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             var newDetailsInfo = { id: 'trbl-tkts-add-new', fields: [] };
             fieldGroup.controls.push(newDetailsInfo);
 
-            var customer = dataSource[twcTrblTkts.Fields.CUSTOMER];
-            var customers = twcUtils.getCustomers(userInfo);
-            if (customers.length == 1) { customer = customers[0].value; }
-            var onBehalfs =  twcUtils.getRaisedOnBehalf()
-            var onBehalf = dataSource[twcTrblTkts.Fields.ON_BEHALF];
-            var authors =  twcUtils.getTktProfiles()
+            var customers = twcUtils.getCustomers(userInfo, { srf: dataSource });
+            var raisingCompanies = [];
+            if (userInfo.isEmployee) {
+                raisingCompanies = customers;
+            } else {
+                // @@NOTE: if user is not TL employee than the raising company is the profile's company
+                raisingCompanies.push({ value: userInfo.companyProfile.id, text: userInfo.companyProfile.name, });
+            }
+
+            
+
             var author = dataSource[twcTrblTkts.Fields.AUTHOR] || userInfo.profile
-           // throw new Error(JSON.stringify(author))
-            // var profileCompany = author? coreSQL.run(`SELECT custrecord_twc_prof_company
-            //                   FROM customrecord_twc_prof WHERE id = ${author} AND isinactive = 'F'`): []
-            var profileCompany = dataSource[twcTrblTkts.Fields.CUSTOMER] || twcUtils.getTktCompanyProfiles(author)
-            //throw new Error(JSON.stringify(profileCompany))
+            var profileCompany = dataSource[twcTrblTkts.Fields.CUSTOMER] || twcUtils.getTktCompanyProfiles(author);
+            
+
+            var authors = twcUtils.getTktProfiles(userInfo, profileCompany)
 
             var statuses = twcUtils.getTicketStatus();
             newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.STATUS, label: 'Status', disabled: !userInfo.isEmployee, dataSource: statuses, value: dataSource[twcTrblTkts.Fields.STATUS] || statuses[0].value, allowAll: false })
-            // newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.PRIORITY, label: 'Priority', disabled: !userInfo.isEmployee, dataSource: statuses, value: dataSource[twcTrblTkts.Fields.STATUS] || statuses[0].value, allowAll: false })
             newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.SUBMITTED, label: 'Submitted', lineBreak: false, readOnly: true })
             newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.CATEGORY, label: 'Category', lineBreak: true, value: dataSource[twcTrblTkts.Fields.CATEGORY], readOnly: true })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.AUTHOR, label: 'Logged by', dataSource: authors, value: author })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.CUSTOMER, label: 'Raising Company', value: profileCompany })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.ON_BEHALF, label: 'Raised on Behalf', dataSource : onBehalfs, value: onBehalf })
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.CUSTOMER, label: 'Raising Company', dataSource: raisingCompanies, value: profileCompany, disabled: !userInfo.isEmployee })
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.AUTHOR, label: 'Logged by', dataSource: authors, value: author, disabled: true })
+            if (customers.length > 1) {
+                newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.ON_BEHALF, label: 'Raised on Behalf', dataSource: customers })
+            }
             newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.REPORT_ISSUE__WORKS_REQUIRED, lineBreak: true, width: '100%', rows: 5, label: 'Report Issue / Works Required', mandatory: true })
 
             configUIFields.formatPanelFields(dataSource, fieldGroup);
@@ -157,9 +162,9 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             var newDetailsInfo = { id: 'trbl-tkts-resolution-info', fields: [] };
             fieldGroup.controls.push(newDetailsInfo);
 
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.RESOLUTION_COMPLETION_DATE, label: 'Resolution Completion Date' })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.PLANNED_RESOLUTION_DATE, lineBreak: true, label: 'Planned Resolution Date', width: '175px' })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.CORRECTIVE_ACTION_TAKEN_INCL_ROOT_CAUSE, lineBreak: true, width: '100%', rows: 5, label: 'CA Taken incl Root Cause' })
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.RESOLUTION_COMPLETION_DATE, label: 'Resolution Completion Date', readOnly: !userInfo.isEmployee })
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.PLANNED_RESOLUTION_DATE, lineBreak: true, label: 'Planned Resolution Date', width: '175px', readOnly: !userInfo.isEmployee })
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.RESOLUTION_DESCRIPTION, lineBreak: true, width: '100%', rows: 5, label: 'CA Taken incl Root Cause', readOnly: !userInfo.isEmployee })
 
             configUIFields.formatPanelFields(dataSource, fieldGroup);
 
@@ -229,14 +234,6 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             return fieldGroup;
         }
 
-        function getResFilePanel(dataSource, userInfo) {
-            var fieldGroup = { id: 'trbl-tkts-add-file', collapsed: false, controls: [] };
-            var addFileField = { id: 'trbl-tkts-add-file-info', fields: [] };
-            fieldGroup.controls.push(addFileField);
-            addFileField.fields.push({ type: twcUI.CTRL_TYPE.BUTTON, id: 'tk-add-file', value: 'Add Picture' });
-            configUIFields.formatPanelFields(dataSource, fieldGroup);
-            return fieldGroup;
-        }
 
         function getTKTUIPanels(dataSource, userInfo) {
             if (!dataSource) { dataSource = {}; }
@@ -245,21 +242,18 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             var fieldGroups = [];
 
             fieldGroups.push(getTKPanelInfo(dataSource, userInfo));
-
-            // if (!dataSource.id) {
-            // fieldGroups.push(getResFilePanel(dataSource, userInfo));
-            // }
-
             fieldGroups.push(getTKOpenPictures(dataSource, userInfo))
 
             if (userInfo.isEmployee) {
-
                 fieldGroups.push(getTKPanelAssessment(dataSource, userInfo));
                 fieldGroups.push(getTKPanelResolution(dataSource, userInfo));
                 if (dataSource?.id) {
                     fieldGroups.push(getTKPanelFiles(dataSource, userInfo));
                 }
-
+            } else {
+                if (dataSource[twcTrblTkts.Fields.STATUS] == twcUtils.tktStatus.Resolved) {
+                    fieldGroups.push(getTKPanelResolution(dataSource, userInfo));
+                }
             }
 
             if (!dataSource.id) { fieldGroups.push(getTKPanelSubmit(dataSource)) }

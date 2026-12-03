@@ -432,7 +432,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
                 } else {
                     // this is a new SRF, if the logged in user is a customer then set the customer field
-                    if (pageData.userInfo.isCustomer) { tkt[twcTrblTkts.Fields.CUSTOMER] = pageData.userInfo.id; }
+                    //if (!pageData.userInfo.isEmployee) {
+                        tkt[twcTrblTkts.Fields.CUSTOMER] = pageData.userInfo.companyProfile?.id;
+                    //}
                     tkt[twcTrblTkts.Fields.SITE] = pageData.siteId;
                     // @@NOTE: we need field siteId to be populated for the UI to work
                     tkt.siteId = pageData.siteId;
