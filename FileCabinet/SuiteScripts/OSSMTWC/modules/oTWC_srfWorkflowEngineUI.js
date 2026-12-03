@@ -104,7 +104,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                                 <div class="file-table-row">
                                     <div style="width: 30px;">${f.preview_link}</div>    
                                     <div>${f.name}${desc}</div>
-                                    <div style="width: 30px;">${f.delete_link}</div>    
+                                    <div style="width: 30px;"><div style="text-align: center;"><span class="twc-clickable twc-supersede-file" title="Mark Superseded" data-twc-file="${f.id}" style="width: 100%;">${twcIcons.get('squareX', 16, 'darkorange')}</span></div></div>    
                                 </div>
                             `);
                         })
@@ -112,11 +112,12 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                             var fileId = jQuery(e.currentTarget).data('file');
                             await this.#workflowForm.page.previewFile(fileId, e)
                         })
-                        fileList.find('.twc-delete-file').click(async e => {
+                        // @@NOTE: client request (NEXUS permissions): drawing files are not deleted, they are set to Superseded (ui/oTWC_spaceRequest_sl.js: supersede-drawing-files)
+                        fileList.find('.twc-supersede-file').click(async e => {
                             var fileId = jQuery(e.currentTarget).data('twc-file');
-                            await dialog.confirmAsync('are you sure you wish to delete the file?');
+                            await dialog.confirmAsync('are you sure you wish to set the file to Superseded? It will no longer be listed');
                             container.find('#workflow-form-data-drawings').html(`<span class="twc-wait-cursor">${twcIcons.get('waitWheel', 64)}</span>`)
-                            this.#workflowForm.post('delete-drawing-files', { twcFile: fileId })
+                            this.#workflowForm.post('supersede-drawing-files', { twcFile: fileId })
                                 .then(res => {
                                     if (res.error) { throw new Error(res.error); }
                                     jQuery(e.currentTarget).closest('.file-table-row').remove();

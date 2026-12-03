@@ -328,7 +328,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 }
                 if (payload.keepSaving.stage == 2) {
                     deleteSitesSrfItem(payload.items_deleted, payload);
-                    deleteSitesSrfFile(payload);
+                    // @@NOTE: client request (NEXUS permissions): SRF files are never deleted from NEXUS (deleteSitesSrfFile no longer called), they are set to Superseded
+                    if (payload.files_deleted?.length > 0) { throw new Error('SRF files cannot be deleted from NEXUS, set them to Superseded instead'); }
+                    supersedeSitesSrfFile(payload);
                     payload.keepSaving.stage = 3;
                     payload.keepSaving.stageName = 'saving items (TME)...';
                     payload.keepSaving.errors.push(..._savingErrors);
@@ -707,6 +709,32 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
             })
         }
+        // @@NOTE: 'Mark Superseded' on the SRF attachments (ui/js/oTWC_spaceRequest.js: supersedeSRFFile): status Superseded, only files attached to this SRF
+        function supersedeSitesSrfFile(payload) {
+            if (!payload.files_superseded) { return; }
+            core.array.each(payload.files_superseded, file => {
+                if (file.ss_superseded) { return; }
+                try {
+                    var srfFile = coreSQL.first(`select id from ${twcFile.Type} where id = ${parseInt(file.id) || 0} and ${twcFile.Fields.RECORD_TYPE} = '${twcSrf.Type}' and ${twcFile.Fields.RECORD_ID} = ${parseInt(payload.id) || 0}`);
+                    if (!srfFile) { throw new Error('This file is not attached to this SRF'); }
+                    recu.submit(twcFile.Type, srfFile.id, twcFile.Fields.STATUS, twcUtils.FileStatus.Superseded);
+                    file.ss_superseded = true;
+                } catch (e) {
+                    _savingErrors.push({
+                        stage: 'Supersede SRF File',
+                        error: e.message,
+                        stack: e.stack,
+                        reference: {
+                            type: twcFile.Type,
+                            id: file.id,
+                        }
+                    })
+                }
+                saveSiteSrf_validateUnits();
+            })
+        }
+
+        // @@NOTE: no longer used (client request, NEXUS permissions: SRF files are set to Superseded, see supersedeSitesSrfFile)
         function deleteSitesSrfFile(payload) {
             if (!payload.files_deleted) { return; }
             core.array.each(payload.files_deleted, file => {

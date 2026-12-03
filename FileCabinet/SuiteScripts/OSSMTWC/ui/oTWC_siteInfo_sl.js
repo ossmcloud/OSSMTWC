@@ -21,6 +21,11 @@ define(['N/redirect', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bund
 
             s.form.f.title = pageData.siteInfo.site.name;
 
+            // @@IMPORTANT: client request (NEXUS permissions): site information can NEVER be edited from NEXUS (anyone, employees included)
+            //              no Edit / Save buttons (forceViewOnly, oTWC_baseView_ue.js), the page is always read-only and the post 'save' is rejected
+            pageData.forceViewOnly = true;
+            pageData.editMode = false;
+
             var html = twcBaseViewUE.initView(PAGE_VERSION, pageData, 'oTWC_siteInfo');
             html = html.replaceAll('{SITE_MAIN_INFO_PANEL}', `${twcSiteInfoUtils.renderInfoPanel(pageData.siteInfo)}`)
 
@@ -40,9 +45,7 @@ define(['N/redirect', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bund
                 html = html.replaceAll('<div id="custom-actions"></div>', `<div id="custom-actions">${actions}</div>`);
             }
 
-            var readOnly = context.request.parameters.edit != 'T';
-            // @@NOTE: if permission lvl is 1 it means view only so even if parameter passed force to read only
-            if (pageData.userInfo.permission.lvl == twcConfig.PERMISSION_LEVEL.VIEW) { readOnly = true; }
+            var readOnly = true;
 
             var fieldGroups = twcSiteInfoUtils.getSiteInfoPanels(pageData.siteInfo.site, pageData.userInfo);
             html = html.replaceAll('{SITE_DETAILS}', twcUIPanel.render(fieldGroups, readOnly));
@@ -55,10 +58,8 @@ define(['N/redirect', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bund
         suiteLet.post = (context, s) => {
 
             if (context.request.parameters.action == 'save') {
-                // @@NOTE: saving the site needs EDIT permission (the page is read-only below EDIT, the post must be rejected too)
-                twcConfig.requirePermissionLevel(twcConfig.userInfo(context), twcConfig.PERMISSION_LEVEL.EDIT, 'save this site');
-                var payload = JSON.parse(context.request.body);
-                twcSiteInfoUtils.saveSiteInfo(payload);
+                // @@NOTE: client request (NEXUS permissions): site information cannot be edited from NEXUS (twcSiteInfoUtils.saveSiteInfo is no longer called)
+                throw new Error('Site information cannot be edited from NEXUS');
             } else {
                 throw new Error(`Invalid post action: ${context.request.parameters.action || 'NO ACTION'}`);
             }

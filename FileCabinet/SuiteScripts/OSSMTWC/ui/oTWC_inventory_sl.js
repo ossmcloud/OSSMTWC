@@ -47,13 +47,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 var grouped = context.request.parameters.grouped != 'F';
                 actions += `<div style="white-space: nowrap; width: 36px; margin-top: -11px;">${twcUI.render({ type: twcUI.CTRL_TYPE.TOGGLE, id: 'group-equipment-toggle', label: 'Group', labelNoWrap: true, value: grouped, small: true })}</div>`;
                 
-                // @@NOTES: User can add Inventory by clicking on Add Equipment Button.
-                // @@NOTE: employees with FULL permission only
-                if (context.request.parameters.siteId && pageData.userInfo.isEmployee && twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL)) {
-                    actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Add Equipment', id: 'add-equipment-button' });
-                } else {
-                    pageData.forceViewOnly = true;
-                }
+                // @@NOTE: client request (NEXUS permissions): equipment cannot be added from NEXUS, not even by employees ('Add Equipment' button removed)
+                //         the page is view only for everyone, equipment is added on the native NetSuite equipment record
+                pageData.forceViewOnly = true;
 
 
                 html = twcBaseViewUE.initView(PAGE_VERSION, pageData, 'oTWC_inventory');

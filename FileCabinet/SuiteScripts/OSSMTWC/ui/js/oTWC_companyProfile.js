@@ -90,12 +90,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                             this.manageProfile(e.rowData, e.table);
                             editSpan.html(editIcon);
                         }, 100)
-                    } else if (e.action == 'delete') {
-                        dialog.confirm('Are you sure you wish to delete this record', () => {
-                            e.rowData.delete = true;
-                            this.manageProfile(e.rowData, e.table);
-                        })
                     }
+                    // @@NOTE: client request (NEXUS permissions): profiles cannot be deleted from NEXUS (no delete icon, rejected on the server too)
                 }
 
                 var fileTables = this.ui.controls.filter(c => { return c.id == twcFile.Type; });
@@ -111,10 +107,10 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                                 this.manageFile(e.rowData, e.table);
                                 editSpan.html(editIcon);
                             }, 100)
-                        } else if (e.action == 'delete') {
-                            dialog.confirm('Are you sure you wish to delete this record', () => {
-                                e.rowData.delete = true;
-                                this.manageFile(e.rowData, e.table);
+                        } else if (e.action == 'supersede') {
+                            // @@NOTE: client request (NEXUS permissions): files cannot be deleted, H&S / Method Statement files can be set to Superseded
+                            dialog.confirm('Are you sure you wish to set this file to Superseded? It will no longer be listed', () => {
+                                this.supersedeFile(e.rowData, e.table);
                             })
                         }
                     }
@@ -324,6 +320,17 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         }
                     })
 
+                } catch (error) {
+                    dialog.error(error);
+                }
+            }
+
+            supersedeFile(companyFile, table) {
+                try {
+                    this.postSync({ action: 'supersede-file' }, { company: { id: this.data.profileInfo.id }, file: companyFile.id });
+                    // @@NOTE: the table does not list Superseded files (data/oTWC_companyUI.js)
+                    table.data.splice(table.data.indexOf(companyFile), 1);
+                    table.render(table.data, true);
                 } catch (error) {
                     dialog.error(error);
                 }

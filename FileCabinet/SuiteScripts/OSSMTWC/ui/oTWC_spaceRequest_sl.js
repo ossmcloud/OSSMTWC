@@ -309,6 +309,7 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                 return twcSrfWorkflowEngine.updateWorkflow(userInfo, JSON.parse(context.request.body))
 
             } else if (context.request.parameters.action == 'get-drawing-files') {
+                // @@NOTE: Superseded files are not listed (client request, NEXUS permissions: files are set to Superseded instead of deleted)
                 return {
                     files: twcUtils.getFiles({
                         filters: {
@@ -316,16 +317,17 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                             [twcFile.Fields.RECORD_ID]: JSON.parse(context.request.body).srf,
                             [twcFileType.Fields.DRAWING]: 'T'
                         }
-                    })
+                    }).filter(f => { return parseInt(f[twcFile.Fields.STATUS]) != twcUtils.FileStatus.Superseded; })
                 };
-            } else if (context.request.parameters.action == 'delete-drawing-files') {
-                // @@NOTE: EDIT permission + access to the SRF the file is attached to (it used to delete any file id)
-                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'delete drawing files');
+            } else if (context.request.parameters.action == 'supersede-drawing-files') {
+                // @@NOTE: client request (NEXUS permissions): drawing files are never deleted from NEXUS (it was 'delete-drawing-files': file + record deleted)
+                //         they are set to Superseded. EDIT permission + access to the SRF the file is attached to
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'change drawing files');
                 var f = twcFile.get(JSON.parse(context.request.body).twcFile);
                 if (String(f.recordType || '').toLowerCase() != String(twcSrf.Type).toLowerCase()) { throw new Error('This file is not attached to an SRF'); }
                 checkSrfAccess(userInfo, f.recordID);
-                nsFile.delete(f.file);
-                f.del();
+                f.status = twcUtils.FileStatus.Superseded;
+                f.save();
 
                 return { status: 'success' };
 

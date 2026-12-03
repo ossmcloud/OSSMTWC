@@ -358,6 +358,8 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 orderBy: { [twcFile.Fields.CREATED]: 'desc' },
                 useNames: true
             })
+            // @@NOTE: client request (NEXUS permissions): SRF files are never deleted from NEXUS, they are set to Superseded instead and no longer listed
+            files = files.filter(f => { return parseInt(f[twcFile.Fields.STATUS]) != twcUtils.FileStatus.Superseded; });
 
             srf.files = files;
 
@@ -365,7 +367,9 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 id: `${twcFile.Type}`,
                 label: 'Drawings/GAD & Documents',
                 fields: fields,
-                dataSource: files
+                dataSource: files,
+                // @@NOTE: no delete icon, 'supersede' row action instead (ui/js/oTWC_spaceRequest.js: supersedeSRFFile, saved with the SRF: files_superseded)
+                showEditDelete: { noDelete: true, extraActions: [{ action: 'supersede', icon: 'squareX', color: 'darkorange', title: 'Mark Superseded' }] }
             }
 
         }

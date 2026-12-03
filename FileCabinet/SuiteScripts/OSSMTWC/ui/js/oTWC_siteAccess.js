@@ -1337,14 +1337,15 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 })
 
                 form.getControl('upload-photo').on('change', e => {
-                    e.target.readFile(file => {
-                        console.log(file);
+                    e.target.readFile(rawFile => {
+                      // @@NOTE: photos too big for NetSuite are resized in the browser first (fitPhotoSize)
+                      this.fitPhotoSize(rawFile).then(file => {
                         photos.push(file);
 
                         var photoListItem = jQuery(`
                             <div>
                                 <div class="photo-upload-status" style="width: 35px;"></div>
-                                <div style="width: 250px; white-space: nowrap;">${file.name}</div>
+                                <div style="width: 250px; white-space: nowrap;">${file.name}${file.resized ? ' <i>(resized)</i>' : ''}</div>
                                 <div>
                                     ${twcUI.render({ type: twcUI.CTRL_TYPE.TEXT, id: 'upload-photo-' + photos.length, width: '100%', hint: 'enter some notes if required' })}
                                 </div>
@@ -1360,6 +1361,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         })
 
                         photoList.append(photoListItem);
+                      }).catch(err => {
+                        dialog.error(this.uploadErrorMessage(err));
+                      });
                     })
                 })
 
@@ -1396,6 +1400,49 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     }
                 });
 
+            }
+
+            // @@NOTE: client request (NEXUS permissions, '10Mb per photo'): the limit is NetSuite's (N/file, 10MB per file, same on LIVE, it cannot be raised)
+            //         and the photo travels base64 encoded (+33%) in the upload request. A bigger photo is resized here, in the browser, before the upload:
+            //              JPEG re-compressed (quality 0.85 down to 0.55), then scaled down (longest side max 4000px, then 75% at a time), until it fits PHOTO_MAX_BYTES
+            //         only formats the browser can draw (JPEG / PNG / WebP / GIF / BMP), anything else too big is refused with a clear message
+            //         resolves the file object as readFile returns it ({ name, size, type, content (base64) }), resized = true if it was changed
+            fitPhotoSize(file) {
+                const PHOTO_MAX_BYTES = 7 * 1024 * 1024;
+                const MAX_SIDE = 4000;
+                return new Promise((resolve, reject) => {
+                    if ((parseInt(file.size) || 0) <= PHOTO_MAX_BYTES) { resolve(file); return; }
+                    if (!/^image\/(jpeg|jpg|png|webp|gif|bmp)$/i.test(file.type || '')) {
+                        reject(new Error(`${file.name} is larger than 7MB and cannot be resized automatically (only JPEG / PNG / WebP photos are), please reduce its size and try again`));
+                        return;
+                    }
+                    var img = new Image();
+                    img.onerror = () => { reject(new Error(`${file.name} could not be read as an image, please reduce its size and try again`)); };
+                    img.onload = () => {
+                        var canvas = document.createElement('canvas');
+                        const attempt = (scale, quality) => {
+                            canvas.width = Math.max(1, Math.round(img.width * scale));
+                            canvas.height = Math.max(1, Math.round(img.height * scale));
+                            var ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#ffffff';                    // transparent PNG => white background in the JPEG
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            var content = canvas.toDataURL('image/jpeg', quality).split(',')[1];
+                            var size = Math.floor(content.length * 3 / 4);
+                            if (size <= PHOTO_MAX_BYTES) {
+                                resolve({ name: file.name.replace(/\.[^.]+$/, '') + '.jpg', size: size, type: 'image/jpeg', content: content, resized: true, originalSize: file.size });
+                            } else if (quality > 0.6) {
+                                attempt(scale, quality - 0.15);
+                            } else if (scale > 0.2) {
+                                attempt(scale * 0.75, 0.85);
+                            } else {
+                                reject(new Error(`${file.name} is too large and could not be resized, please reduce its size and try again`));
+                            }
+                        }
+                        attempt(Math.min(1, MAX_SIDE / Math.max(img.width, img.height)), 0.85);
+                    };
+                    img.src = `data:${file.type};base64,${file.content}`;
+                });
             }
 
             uploadPhoto(photoList, photos, idx, callback) {

@@ -31,7 +31,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             if (context.request.parameters.action == 'save') {
                 twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'save this company');
                 var payload = JSON.parse(context.request.body);
-                twcCompanyProfileUtils.saveCompanyProfile(payload);
+                twcCompanyProfileUtils.saveCompanyProfile(payload, userInfo);
                 return { status: 'success' };
             } else if (context.request.parameters.action == 'child-record') {
                 var payload = JSON.parse(context.request.body);
@@ -42,6 +42,12 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.FULL, 'change the company profiles / documents');
                 var payload = JSON.parse(context.request.body);
                 return twcCompanyProfileUtils.saveCompanyChildRecord(payload, userInfo);
+
+            } else if (context.request.parameters.action == 'supersede-file') {
+                // @@NOTE: client request (NEXUS permissions): H&S / Method Statement files are set to Superseded (no delete), same FULL permission as the files table
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.FULL, 'change the company documents');
+                var payload = JSON.parse(context.request.body);
+                return twcCompanyProfileUtils.supersedeCompanyFile(payload, userInfo);
 
             } else {
                 throw new Error(`Invalid post action: ${context.request.parameters.action || 'NO ACTION'}`);

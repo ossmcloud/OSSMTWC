@@ -173,9 +173,6 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             }
 
             initInventoryMode(recId) {
-                this.ui.find('#add-equipment-button').on('click', async (e) => {
-                    await this.addEquipment();
-                });
                 this.ui.on('change', e => {
                     if (e.id == 'site-equipment-customer') { this.applyCustomerFilter(); return; }
                     if (e.id != 'group-equipment-toggle' && e.id != 'hide-inactive-equipment-toggle') { return; }
@@ -210,27 +207,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 });
             }
 
-            async addEquipment() {
-                try {
-                    this.wait();
-
-                    var siteId = window.twc.page.data.inventoryInfo[twcInventory.Fields.SITE];
-                    var eqClass = window.twc.page.data.inventoryInfo[twcInventory.Fields.EQUIPMENT_CLASS];
-
-                    siteId = siteId?.value || siteId;
-                    eqClass = eqClass?.value || eqClass;
-
-                    var recordUrl = core.url.record(twcInventory.Type, null, true) + `&${twcInventory.Fields.SITE}=${siteId}`;
-
-                    // window.location.href = recordUrl;
-                    window.open(recordUrl);
-
-                } catch (error) {
-                    await dialog.errorAsync(error);
-                } finally {
-                    this.waitClose();
-                }
-            }
+            // @@NOTE: client request (NEXUS permissions): 'Add Equipment' removed, equipment cannot be added from NEXUS (ui/oTWC_inventory_sl.js)
 
             async onSave() {
                 try {

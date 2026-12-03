@@ -9,9 +9,13 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
         const onRequest = (context) => {
             try {
                 // @@IMPORTANT: the SDS is customer information only: agent pass (contractor) users can never see / print it (oTWC_config.js: canSeeSds)
+                //              userInfo with the context: the SDS permission ('SDS Files' feature) is checked too (client request, NEXUS permissions)
+                var userInfo = twcConfig.userInfo(context);
                 if (!context.request.parameters.sdsId) {
                     var srfCustomer = coreSql.first(`select custrecord_twc_srf_cust as customer from customrecord_twc_srf where id = ${parseInt(context.request.parameters.recId) || 0}`)?.customer;
-                    if (!twcConfig.canSeeSds(twcConfig.userInfo(), srfCustomer)) { throw new Error('You do not have access to this SDS'); }
+                    if (!twcConfig.canSeeSds(userInfo, srfCustomer)) { throw new Error('You do not have access to this SDS'); }
+                } else if (twcConfig.getFeatureLevel(userInfo, 'otwc_sdsfiles_sl') < twcConfig.PERMISSION_LEVEL.VIEW) {
+                    throw new Error('You do not have access to this SDS');
                 }
 
                 var pdfFile = null;
@@ -20,7 +24,6 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                     var whereClause = `sds.${twcSds.Fields.SRF} = ${parseInt(context.request.parameters.recId) || 0}`;
                     if (context.request.parameters.sdsId) {
                         // @@IMPORTANT: TL SDS Files: only the SDS of the logged in profile's company can be opened (same rule as oTWC_sdsFilesUtils.js: getSdsFiles)
-                        var userInfo = twcConfig.userInfo(context);
                         whereClause = `sds.id = ${parseInt(context.request.parameters.sdsId) || 0} and sds.${twcSds.Fields.CUSTOMER} = ${parseInt(userInfo.companyProfile?.id) || 0}`;
                     }
                     var pdf = coreSql.first(`

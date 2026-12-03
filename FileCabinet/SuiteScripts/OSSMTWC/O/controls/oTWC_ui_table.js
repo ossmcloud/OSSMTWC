@@ -800,6 +800,10 @@ define(['SuiteBundles/Bundle 548734/O/core.j.js', 'SuiteBundles/Bundle 548734/O/
 
                 if (this.#options.showEditDelete && !this.#options.readOnly) {
                     if (!this.#unboundCols) { this.#unboundCols = []; }
+                    // @@NOTE: showEditDelete can be true or an object: { after, noDelete (no trash icon), extraActions: [{ action, icon, color, title }] }
+                    //         an extra action raises the same row action event as edit / delete (data-action = action), handled by the page
+                    var noDelete = this.#options.showEditDelete.noDelete === true;
+                    var extraActions = Array.isArray(this.#options.showEditDelete.extraActions) ? this.#options.showEditDelete.extraActions : [];
                     this.#unboundCols = [
                         {
                             id: 'action_edit_delete', title: '', unbound: true,
@@ -807,9 +811,14 @@ define(['SuiteBundles/Bundle 548734/O/core.j.js', 'SuiteBundles/Bundle 548734/O/
                             sticky: { left: '-1px' },
                             noResize: true, noSort: true, after: (this.#options.showEditDelete.after === undefined) ? true : this.#options.showEditDelete.after,
                             initValue: (d) => {
+                                var extra = '';
+                                core.array.each(extraActions, a => {
+                                    extra += `<span class="o-table-action" data-action="${a.action}" data-id="${d.id}" title="${a.title || ''}">${icons.get(a.icon, 16, a.color)}</span>`;
+                                });
                                 return `
                                     <span class="o-table-action" data-action="edit" data-id="${d.id}">${icons.get('pencil', 16)}</span>
-                                    <span class="o-table-action" data-action="delete" data-id="${d.id}">${icons.get('trash', 16, 'red')}</span>
+                                    ${noDelete ? '' : `<span class="o-table-action" data-action="delete" data-id="${d.id}">${icons.get('trash', 16, 'red')}</span>`}
+                                    ${extra}
                                 `;
                             }
                         },

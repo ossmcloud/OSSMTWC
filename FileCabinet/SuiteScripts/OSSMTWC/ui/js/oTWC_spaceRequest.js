@@ -1388,6 +1388,12 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                                         this[manageMethod](e.rowData, e.table);
                                     })
 
+                                } else if (e.action == 'supersede' && e.table.id == twcFile.Type) {
+                                    // @@NOTE: client request (NEXUS permissions): SRF files are not deleted, they are set to Superseded (when the SRF is saved)
+                                    dialog.confirm('Are you sure you wish to set this file to Superseded? It will no longer be listed', () => {
+                                        this.supersedeSRFFile(e.rowData, e.table);
+                                    })
+
                                 }
                             }
                         })
@@ -1627,6 +1633,17 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 }
 
                 table.render(rows, true);
+            }
+
+            // @@NOTE: the file is set to Superseded on save (ui/modules/oTWC_siteRequestUtils.js: supersedeSitesSrfFile), a new file (not saved yet) is just removed
+            supersedeSRFFile(srfFile, table) {
+                if (srfFile.id) {
+                    if (!this.data.siteRequestInfo.files_superseded) { this.data.siteRequestInfo.files_superseded = []; }
+                    this.data.siteRequestInfo.files_superseded.push({ id: srfFile.id });
+                }
+                table.data.splice(table.data.indexOf(srfFile), 1);
+                table.render(table.data, true);
+                this.dirty = true;
             }
 
             deleteRecord(srfRecord, table) {

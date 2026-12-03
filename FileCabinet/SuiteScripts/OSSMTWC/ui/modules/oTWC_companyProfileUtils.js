@@ -47,9 +47,10 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
         function saveCompanyChildRecord(company, childRecord, options, userInfo) {
             var response = {};
 
+            // @@NOTE: client request (NEXUS permissions): NO ONE (employees included) can delete a profile or a file from NEXUS
+            //         (the delete icon is not shown, data/oTWC_companyUI.js), H&S / Method Statement files can be set to Superseded instead (supersedeCompanyFile)
             if (childRecord.delete) {
-                recu.submit(childRecord.type, childRecord.id, 'isinactive', true);
-                return response;
+                throw new Error('Profiles and files cannot be deleted from NEXUS');
             }
 
             if (childRecord.type == twcFile.Type) {
@@ -108,6 +109,32 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
             return response
         }
 
+        // @@NOTE: client request (NEXUS permissions): a NEXUS user can set one of their company H&S / Method Statement files to Superseded (instead of deleting it)
+        //         'supersede' row action on the Contractor Files table (data/oTWC_companyUI.js), the table hides Superseded files
+        //         the file must be an active company file of the given company (non employees: their own company) with an H&S or Method Statement file type
+        function supersedeCompanyFile(options, userInfo) {
+            var companyId = parseInt(options.company?.id) || 0;
+            var fileId = parseInt(options.file) || 0;
+            if (!companyId || !fileId) { throw new Error('invalid parameters passed'); }
+            if (!userInfo.isEmployee && companyId != userInfo.companyProfile?.id) { throw new Error('You can only change the files of your own company'); }
+
+            var companyFile = coreSQL.first(`
+                select  f.id, f.${twcFile.Fields.STATUS} as status
+                from    ${twcFile.Type} f
+                join    customrecord_twc_file_type t on t.id = f.${twcFile.Fields.R_TYPE}
+                where   f.id = ${fileId}
+                and     f.isinactive = 'F'
+                and     f.${twcFile.Fields.RECORD_TYPE} = '${twcCompany.Type}'
+                and     f.${twcFile.Fields.RECORD_ID} = ${companyId}
+                and     (t.custrecord_twc_file_type_hs = 'T' or t.custrecord_twc_file_type_method = 'T')
+            `);
+            if (!companyFile) { throw new Error('Only the H&S / Method Statement files of the company can be set to Superseded'); }
+            if (companyFile.status == twcUtils.FileStatus.Superseded) { return { status: 'success' }; }
+
+            recu.submit(twcFile.Type, fileId, twcFile.Fields.STATUS, twcUtils.FileStatus.Superseded);
+            return { status: 'success' };
+        }
+
         function getCompanyChildRecord(options, userInfo) {
             var childRecord = null;
             if (options.profile) {
@@ -157,17 +184,18 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 return twcCompanyUI.getCompanyChildRecord(company, childRecord, userInfo, options.isInsurance);
             },
 
-            saveCompanyProfile(payload) {
-                var submitInfo = {};
-                submitInfo[twcCompany.Type] = { id: payload.id, fields: [], values: [] };
-                for (var k in payload) {
-                    if (k == 'id') { continue; }
-                    submitInfo[twcCompany.Type].fields.push(k);
-                    submitInfo[twcCompany.Type].values.push(payload[k])
-                }
+            supersedeCompanyFile: supersedeCompanyFile,
 
-                recu.submit(twcCompany.Type, payload.id, submitInfo[twcCompany.Type].fields, submitInfo[twcCompany.Type].values);
+            // @@IMPORTANT: client request (NEXUS permissions): Company Address is the ONLY company field that can be changed from NEXUS (by anyone, employees included)
+            //              any other field in the payload is ignored (the page shows them read-only, data/oTWC_companyUI.js)
+            //              non employees can only save their own company
+            saveCompanyProfile(payload, userInfo) {
+                var companyId = parseInt(payload?.id) || 0;
+                if (!companyId) { throw new Error('invalid parameters passed'); }
+                if (!userInfo?.isEmployee && companyId != userInfo?.companyProfile?.id) { throw new Error('You can only change your own company'); }
+                if (payload[twcCompany.Fields.COMPANY_ADDRESS] === undefined) { throw new Error('Only the Company Address can be changed'); }
 
+                recu.submit(twcCompany.Type, companyId, [twcCompany.Fields.COMPANY_ADDRESS], [payload[twcCompany.Fields.COMPANY_ADDRESS]]);
             }
         }
     });

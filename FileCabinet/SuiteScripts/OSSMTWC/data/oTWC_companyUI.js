@@ -33,11 +33,13 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             basicInfo.fields.push({ id: twcCompany.Fields.NAME, width: 'calc(100% - 80px)', label: 'Name', readOnly: true, lineBreak: true })
             // basicInfo.fields.push({ id: twcCompany.Fields.COMPANY_TYPE, width: '150px', label: 'Company Type', readOnly: true })
             basicInfo.fields.push({ id: twcCompany.Fields.COMPANY_NUMBER, width: '150px', label: 'Company Number', readOnly: true })
-            basicInfo.fields.push({ id: twcCompany.Fields.REGISTERED_OFFICE, width: 'calc(100% - 310px)', label: 'Registered Office', lineBreak: true })
+            basicInfo.fields.push({ id: twcCompany.Fields.REGISTERED_OFFICE, width: 'calc(100% - 310px)', label: 'Registered Office', readOnly: true, lineBreak: true })
 
             // basicInfo.fields.push({ id: twcCompany.Fields.SAF_AUTO_APPROVE, label: 'SAF Auto Approve', readOnly: true })
             // basicInfo.fields.push({ id: twcCompany.Fields.ON_LINE_LICENCING, label: 'On-Line Licensing', readOnly: true, lineBreak: true })
 
+            // @@NOTE: client request (NEXUS permissions): Company Address is the ONLY company field that can be edited in NEXUS (by anyone, employees included)
+            //         every other field is read-only here and saveCompanyProfile (ui/modules/oTWC_companyProfileUtils.js) only writes the Company Address
             var accountingInfo = { id: 'company-main-info-accounting', fields: [] };
             accountingInfo.fields.push({ id: twcCompany.Fields.COMPANY_ADDRESS, width: '100%', rows: 5, label: 'Company Address', lineBreak: true })
             fieldGroup.controls.push(accountingInfo);
@@ -59,29 +61,29 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
 
             var basicInfo = { id: 'company-insurance-info', fields: [] };
             fieldGroup.controls.push(basicInfo);
-            basicInfo.fields.push({ id: twcCompany.Fields.INSURER, label: 'Insurer', width: '100%', lineBreak: true })
+            basicInfo.fields.push({ id: twcCompany.Fields.INSURER, readOnly: true, label: 'Insurer', width: '100%', lineBreak: true })
 
             basicInfo.fields.push({ id: twcCompany.Fields.EL_STATUS, label: 'Status', width: '150px', readOnly: true })
-            basicInfo.fields.push({ id: twcCompany.Fields.EL_AVAILABLETYPE, width: '100px', label: 'EL Available/Type' })
-            basicInfo.fields.push({ id: twcCompany.Fields.EL_LIMIT, width: '100px', label: 'EL Limit' })
-            basicInfo.fields.push({ id: twcCompany.Fields.EL_LIMIT_CURRENCY, width: '100px', label: 'EL Currency', value: dataSource[twcCompany.Fields.EL_LIMIT_CURRENCY] })
-            basicInfo.fields.push({ id: twcCompany.Fields.EL_EXPIRY, label: 'EL Expiry', lineBreak: true, ...(dataSource[twcCompany.Fields.EL_STATUS] === 2 ? { mandatory: true } : {}) })
+            basicInfo.fields.push({ id: twcCompany.Fields.EL_AVAILABLETYPE, readOnly: true, width: '100px', label: 'EL Available/Type' })
+            basicInfo.fields.push({ id: twcCompany.Fields.EL_LIMIT, readOnly: true, width: '100px', label: 'EL Limit' })
+            basicInfo.fields.push({ id: twcCompany.Fields.EL_LIMIT_CURRENCY, readOnly: true, width: '100px', label: 'EL Currency', value: dataSource[twcCompany.Fields.EL_LIMIT_CURRENCY] })
+            basicInfo.fields.push({ id: twcCompany.Fields.EL_EXPIRY, readOnly: true, label: 'EL Expiry', lineBreak: true, ...(dataSource[twcCompany.Fields.EL_STATUS] === 2 ? { mandatory: true } : {}) })
 
             basicInfo.fields.push({ id: twcCompany.Fields.PL_STATUS, label: 'Status', width: '150px', readOnly: true })
-            basicInfo.fields.push({ id: twcCompany.Fields.PL_AVAILABLETYPE, width: '100px', label: 'PL Available/Type' })
-            basicInfo.fields.push({ id: twcCompany.Fields.PL_LIMIT, width: '100px', label: 'PL Limit' })
-            basicInfo.fields.push({ id: twcCompany.Fields.PL_LIMIT_CURRENCY, width: '100px', label: 'PL Currency', value: dataSource[twcCompany.Fields.PL_LIMIT_CURRENCY] })
-            basicInfo.fields.push({ id: twcCompany.Fields.PL_EXPIRY, label: 'PL Expiry', lineBreak: true, ...(dataSource[twcCompany.Fields.PL_STATUS] === 2 ? { mandatory: true } : {}) })
+            basicInfo.fields.push({ id: twcCompany.Fields.PL_AVAILABLETYPE, readOnly: true, width: '100px', label: 'PL Available/Type' })
+            basicInfo.fields.push({ id: twcCompany.Fields.PL_LIMIT, readOnly: true, width: '100px', label: 'PL Limit' })
+            basicInfo.fields.push({ id: twcCompany.Fields.PL_LIMIT_CURRENCY, readOnly: true, width: '100px', label: 'PL Currency', value: dataSource[twcCompany.Fields.PL_LIMIT_CURRENCY] })
+            basicInfo.fields.push({ id: twcCompany.Fields.PL_EXPIRY, readOnly: true, label: 'PL Expiry', lineBreak: true, ...(dataSource[twcCompany.Fields.PL_STATUS] === 2 ? { mandatory: true } : {}) })
 
             basicInfo.fields.push({ id: twcCompany.Fields.PI_STATUS, label: 'Status', width: '150px', readOnly: true })
-            basicInfo.fields.push({ id: twcCompany.Fields.PI_AVAILABLETYPE, width: '100px', label: 'PI Available/Type' })
-            basicInfo.fields.push({ id: twcCompany.Fields.PI_LIMIT, width: '100px', label: 'PI Limit' })
-            basicInfo.fields.push({ id: twcCompany.Fields.PI_LIMIT_CURRENCY, width: '100px', label: 'PI Currency', value: dataSource[twcCompany.Fields.PI_LIMIT_CURRENCY] })
-            basicInfo.fields.push({ id: twcCompany.Fields.PI_EXPIRY, label: 'PI Expiry', lineBreak: true, ...(dataSource[twcCompany.Fields.PI_STATUS] === 2 ? { mandatory: true } : {}) })
+            basicInfo.fields.push({ id: twcCompany.Fields.PI_AVAILABLETYPE, readOnly: true, width: '100px', label: 'PI Available/Type' })
+            basicInfo.fields.push({ id: twcCompany.Fields.PI_LIMIT, readOnly: true, width: '100px', label: 'PI Limit' })
+            basicInfo.fields.push({ id: twcCompany.Fields.PI_LIMIT_CURRENCY, readOnly: true, width: '100px', label: 'PI Currency', value: dataSource[twcCompany.Fields.PI_LIMIT_CURRENCY] })
+            basicInfo.fields.push({ id: twcCompany.Fields.PI_EXPIRY, readOnly: true, label: 'PI Expiry', lineBreak: true, ...(dataSource[twcCompany.Fields.PI_STATUS] === 2 ? { mandatory: true } : {}) })
 
             var basicInfo2 = { id: 'company-insurance-info-2', fields: [] };
             fieldGroup.controls.push(basicInfo2);
-            basicInfo2.fields.push({ id: twcCompany.Fields.RESTRICTIONS, label: 'Restriction', width: '100%', rows: 7, lineBreak: true })
+            basicInfo2.fields.push({ id: twcCompany.Fields.RESTRICTIONS, readOnly: true, label: 'Restriction', width: '100%', rows: 7, lineBreak: true })
 
             var basicInfo3 = { id: 'company-insurance-info-3', fields: [] };
             fieldGroup.controls.push(basicInfo3);
@@ -132,7 +134,10 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                         'custrecord_twc_file_recid': dataSource.id,
                         'custrecord_twc_file_type_insurance': 'F',
                         'custrecord_twc_file_status': { op: '!=', value: twcUtils.FileStatus.Superseded }
-                    }
+                    },
+                    // @@NOTE: client request (NEXUS permissions): H&S / Method Statement files can be set to Superseded ('supersede' row action,
+                    //         ui/js/oTWC_companyProfile.js -> post 'supersede-file', ui/modules/oTWC_companyProfileUtils.js: supersedeCompanyFile)
+                    supersede: true
                 }, userInfo, editMode)
             );
             // basicInfo.fields.push({
@@ -217,7 +222,9 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                     : `and ${twcProfileCompany.getProfileCompanyWhere(dataSource.id)} and NVL(${twcProfile.Fields.ACCREDITATION_STATUS}, 0) != ${twcUtils.ProfileAccreditationStatus.Inactive}`,
                 FieldsInfo: twcProfile.FieldsInfo,
                 showToolbar: true,
-                readOnly: editMode || !twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL),   // @@NOTE: FULL permission to add / edit / delete (also enforced on post save-child-record)
+                readOnly: editMode || !twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL),   // @@NOTE: FULL permission to add / edit (also enforced on post save-child-record)
+                // @@NOTE: client request (NEXUS permissions): NO ONE can delete a profile from NEXUS (employees included), see saveCompanyChildRecord
+                showEditDelete: { noDelete: true },
                 onColumnInit: (tbl, col) => { // @@NOTE: Commented this code as we don't have the Status columns on the Profile View. 
                     if (col.id == (twcProfile.Fields.CLIMBER_CERTIFIED_STATUS + '_name') ||
                         col.id == (twcProfile.Fields.RESCUE_CERTIFIED_STATUS + '_name') ||
@@ -371,7 +378,9 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 dataSource: twcUtils.getFiles({ filters: options.filters }),
                 FieldsInfo: twcFile.FieldsInfo,
                 showToolbar: true,
-                readOnly: editMode || !twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL),   // @@NOTE: FULL permission to add / edit / delete (also enforced on post save-child-record)
+                readOnly: editMode || !twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL),   // @@NOTE: FULL permission to add / edit (also enforced on post save-child-record)
+                // @@NOTE: client request (NEXUS permissions): NO ONE can delete a file from NEXUS (employees included), see saveCompanyChildRecord
+                showEditDelete: { noDelete: true, extraActions: options.supersede ? [{ action: 'supersede', icon: 'squareX', color: 'darkorange', title: 'Mark Superseded' }] : [] },
                 onColumnInit: (tbl, col) => {
                     if (col.id == (twcFile.Fields.STATUS + '_name')) {
                         col.formatValue = (v, fv, d) => {

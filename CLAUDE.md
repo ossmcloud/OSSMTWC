@@ -29,7 +29,7 @@ OSSMTWC is a **NetSuite SuiteScript 2.1 customization** for TWC (tower/site infr
 - **SDS** — Site Data Sheet (`modules/oTWC_sds*.js`, `data/oTWC_sds*.js`) — the final output of the SRF workflow: essentially the licence agreement. For most purposes the generated **PDF** is what matters.
 - **SAF** — Site Access / Access Request (`ui/oTWC_siteAccess_*`, `data/oTWC_saf*.js`) — how customers or contractors request access to a site to perform surveys, install / remove / swap equipment and other tasks. **A site cannot be accessed without an approved SAF.**
 - **Trouble Tickets** (`ui/oTWC_troubleTicket_*`, `data/oTWC_troubleTickets*.js`) — open and track issues related to sites / equipment. Each ticket creates and maintains a NetSuite **support case** record (`oTWC_trouble_tkt_ue.js`, `oTWC_support_case_ue.js`).
-- **Inventory** (`ui/oTWC_inventory_*`) — the equipment list. **View only**: equipment cannot be edited here. Exception: when opened for a site (`siteId`), **employees** see an **"Add Equipment"** button (`add-equipment-button`, rendered in `ui/oTWC_inventory_sl.js`, handled by `addEquipment()` in `ui/js/oTWC_inventory.js`) that opens the native NetSuite equipment record in a new tab, pre-filled with the site. Non-employees never get the button and the page is forced view-only (`pageData.forceViewOnly`).
+- **Inventory** (`ui/oTWC_inventory_*`) — the equipment list. **View only for everyone**, employees included: equipment cannot be created or edited here (`pageData.forceViewOnly`). The old employee "Add Equipment" button was removed at the client's request (equipment is added on the native NetSuite record).
 
 Other features:
 
@@ -48,7 +48,7 @@ Every main functionality has a **locator** page: a map of the sites plus a list 
 
 - Clicking an **item in the list** opens the record page in **view** mode: `core.url.script('<suitelet>', { recId: <id> })`.
 - Clicking a **link on the map** (site pop-up links in `oTWC_googleMap.js`) opens the relevant page in **new** mode: `{ siteId: <site id>, edit: 'T' }` with no `recId`.
-  - **Exception — Equipment:** equipment cannot be created or edited from these pages, only viewed. The map's `[Eq.]` link passes `siteId` without `edit=T` and opens the site's equipment in view mode. Don't add new/edit paths for equipment. (The only exception is internal: employees get an "Add Equipment" button on the inventory page when a `siteId` is given, which opens the native NetSuite equipment record — `ui/oTWC_inventory_sl.js`. Everyone else gets `forceViewOnly`.)
+  - **Exception — Equipment:** equipment cannot be created or edited from these pages, only viewed. The map's `[Eq.]` link passes `siteId` without `edit=T` and opens the site's equipment in view mode. Don't add new/edit paths for equipment. (Employees included: the old "Add Equipment" button was removed.)
 - On record pages, `edit=T` requests edit mode, but a view-only permission level always forces read-only.
 
 ## Two user interfaces

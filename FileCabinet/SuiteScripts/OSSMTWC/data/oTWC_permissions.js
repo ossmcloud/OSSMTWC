@@ -95,6 +95,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             var menuRestricted = permission.permissions.filter(p => { return isMenuRestricted(p); });
             if (restricted.length == 0 && menuRestricted.length == 0) { return permission; }
 
+            // @@NOTE: the unrestricted list is kept (allPermissions) for the checks of a feature that is not the current page (oTWC_config.js: getFeatureLevel)
+            //         e.g. the SDS permission ('SDS Files' feature, customer only) of an employee on the SRF page
+            permission.allPermissions = permission.permissions;
             permission.permissions = permission.permissions.filter(p => { return !isRestricted(p); });
             permission.menuItems = getMenuItems(permission.permissions.filter(p => { return !isMenuRestricted(p); }));
 

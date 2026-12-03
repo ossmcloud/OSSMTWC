@@ -457,7 +457,10 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
         //                  contractor:         tickets for a customer on their agent passes that is also on their company ACL
         //                  customer company:   tickets of their own company
         //                  contractor only:    in addition, only the tickets raised (author) by a profile of their own company
+        //                  contractor:         also the tickets raised for their OWN company (a contractor raising a ticket saves its own company as the
+        //                                      ticket customer, ui/modules/oTWC_troubleTicketUtils.js), they could not see them in the list (client issue, RED FM)
         //              returns a sql fragment starting with ' and ' ('' for employees), alias is the ticket table alias (optional)
+        //              @@IMPORTANT: also used by the Trouble Ticket page / Site Info 'Existing Trouble Tickets' panel (data/oTWC_troubleTicketsUI.js)
         //              @@NOTE: field ids are literals (custrecord_twc_trbl_tkt_customer / custrecord_twc_trbl_tkt_author), oTWC_troubleTickets.js is not loaded here
         function getTktAccessFilter(userInfo, alias) {
             if (userInfo.isEmployee) { return ''; }
@@ -470,14 +473,12 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 agentPasses = agentPasses.split(',').map(i => { return parseInt(i.trim()); })
 
                 // @@NOTE: this filter will ensure that even if a customer was not removed from the agent passes field for a profile but was removed from the ACL list the profile will still not see it
-                var aclList = coreSQL.run(`select custrecord_twc_acl_cust as cust from customrecord_twc_acl where custrecord_twc_acl_cont = ${userInfo.companyProfile.id}`)
+                var aclList = coreSQL.run(`select custrecord_twc_acl_cust as cust from customrecord_twc_acl where isinactive = 'F' and custrecord_twc_acl_cont = ${userInfo.companyProfile.id}`)
                 allowedCustomers = agentPasses.filter(ap => { return aclList.find(acl => { return acl.cust == ap; }) })
             }
 
-            if (userInfo.companyProfile?.isCustomer || userInfo.companyProfile?.isBoth) {
-                // in case we have a customer or a vendor that is also a customer we include the customer into the customer list
-                allowedCustomers.push(userInfo.companyProfile.id || 0)
-            }
+            // @@NOTE: customers (or vendors that are also customers) see their company tickets, contractors their own company tickets (raised by them, see author filter below)
+            if (userInfo.companyProfile?.id) { allowedCustomers.push(userInfo.companyProfile.id); }
 
             // @@NOTE: this is to ensure nothing is shown if no customers on the agent passes field
             if (allowedCustomers.length == 0) { allowedCustomers.push('0'); }
@@ -524,9 +525,24 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             return !!coreSQL.first(`select s.id from customrecord_twc_srf s where s.id = ${parseInt(srfId) || 0} ${getSrfAccessFilter(userInfo, 's')}`);
         }
 
+        // @@NOTE: permission level of a feature that is not the current page's one (userInfo.permission.lvl is the current page's)
+        //         scriptId = the feature Suitelet script id without 'customscript_' (e.g. 'otwc_sdsfiles_sl'), 0 = no permission row (or no permissions loaded:
+        //         userInfo must be loaded with the request context, twcConfig.userInfo(context)). Administrator: FULL (oTWC_permissions.js: loadPermissions)
+        function getFeatureLevel(userInfo, scriptId) {
+            var list = userInfo?.permission?.allPermissions || userInfo?.permission?.permissions;
+            if (!list) { return permissions.LEVEL.NONE; }
+            var scriptInternalId = getScriptId(scriptId);
+            var p = list.find(p => { return p.value == scriptInternalId; });
+            return parseInt(p?.lvl) || permissions.LEVEL.NONE;
+        }
+
         // @@IMPORTANT: the SDS (licence agreement) is customer information only: agent pass (contractor) users can never see / print / sign it
         //              only employees or users of the SRF customer company
+        //              client request (NEXUS permissions): viewing / printing an SDS is controlled ONLY by the SDS permission ('SDS Files' feature on the
+        //              'OSSMTWC - Role Feature List', at least VIEW), for everybody (employees included), not by the Space Request permission
+        // @@HARDCODED :: SDS Files Suitelet script id (customscript_otwc_sdsfiles_sl)
         function canSeeSds(userInfo, srfCustomer) {
+            if (getFeatureLevel(userInfo, 'otwc_sdsfiles_sl') < permissions.LEVEL.VIEW) { return false; }
             if (userInfo.isEmployee) { return true; }
             return !!userInfo.companyProfile?.isCustomer && !!srfCustomer && srfCustomer == userInfo.companyProfile.id;
         }
@@ -609,6 +625,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             getSafRaisedByUserCompanyFilter: getSafRaisedByUserCompanyFilter,
             getTktAccessFilter: getTktAccessFilter,
             canSeeSds: canSeeSds,
+            getFeatureLevel: getFeatureLevel,
             cfg: getConfig,
             getNsTable: getNsTable,
             getFields: getCustomTableFields,
