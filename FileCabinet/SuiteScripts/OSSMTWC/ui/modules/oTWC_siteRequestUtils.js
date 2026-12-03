@@ -365,10 +365,12 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     return payload;
                 }
                 if (payload.keepSaving.stage == 7) {
-                    // @@NOTE: this will throw unless it is the 1st step to run on the session
-                    //         we need to make sure functions here have max units allowed
-                    core.logDebug('TEMP-STAGE-7', core.env.units())
-                    saveSiteSrf_validateUnits(930);
+                    // @@NOTE: client issue (SRF submit spinning for minutes, SRF left in Draft): this stage required 930 units (saveSiteSrf_validateUnits(930), the worst case:
+                    //         150 equipment actions) but it always runs alone in its own request and every request first spends units on the user info / access checks
+                    //         (suiteLet.post): with less than 930 left it threw KEEP_SAVING, the page posted the same stage again and again, forever (the SRF stayed in Draft)
+                    //         retrying can never give more units, so no unit check here: initEquipment checks the units it needs against the units left
+                    //         (modules/oTWC_srfWorkflowEngine.js) and throws a clear error before saving anything if the SRF is too big
+                    core.logDebug('SAVE-SRF-STAGE-7', `units: ${core.env.units()}`);
 
                     if (payload.submitOnSave) {
                         submitSiteSrf(userInfo, { srf: payload.id, submitComment: payload.submitComment });

@@ -1804,6 +1804,10 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             }
 
             async onSave(e) {
+                // @@NOTE: id of the SRF once created (1st save call creates it in Draft), so on an error the user is taken to it instead of a blank form
+                //         (client issue: after a stuck save the user refreshed, got a blank form and the SRF was already there in Draft)
+                var savedSrfId = this.data.siteRequestInfo.id;
+                var isNewSrf = !savedSrfId;
                 try {
                     if (!this.dirty) { if (!confirm('The record has not changed, are you sure you want to submit it anyway?')) { return; } }
 
@@ -1833,8 +1837,19 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     this.waitMessage('saving SRF, this may take few moments...', 0);
 
                     var res = await this.post({ action: 'save' }, this.data.siteRequestInfo);
+                    // @@NOTE: the server saves in stages (ui/modules/oTWC_siteRequestUtils.js: saveSiteSrf), a stage is posted again when it runs out of units (it carries on where it stopped)
+                    //         guard: a stage returned too many times in a row is stuck, stop instead of spinning forever
+                    const MAX_STAGE_REPEATS = 25;
+                    var lastStage = null; var stageRepeats = 0;
                     while (res.keepSaving) {
+                        if (res.id) { savedSrfId = res.id; }
                         console.log(res.keepSaving);
+                        if (res.keepSaving.stage == lastStage) {
+                            stageRepeats++;
+                            if (stageRepeats >= MAX_STAGE_REPEATS) { throw new Error(`The SRF could not be saved, the save did not progress (${res.keepSaving.stageName}). Please contact Towercom.`); }
+                        } else {
+                            lastStage = res.keepSaving.stage; stageRepeats = 0;
+                        }
                         this.waitMessage(res.keepSaving.stageName, res.keepSaving.stage.percentOf(res.keepSaving.stageCount));
                         res = await this.post({ action: 'save' }, res);
                     }
@@ -1853,6 +1868,13 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     location.href = core.url.script('otwc_spacerequest_sl', { recId: res.id });
 
                 } catch (error) {
+                    if (isNewSrf && savedSrfId) {
+                        // @@NOTE: the SRF was created (Draft) before the error: open it, so it can be checked and submitted (no duplicate SRF from saving the blank form again)
+                        await dialog.errorAsync(`${error.message || error.error || error}<br><br>The SRF has been saved as <b>Draft</b>, it will now be opened: check it and submit it again.`);
+                        this.dirty = false;
+                        location.href = core.url.script('otwc_spacerequest_sl', { recId: savedSrfId });
+                        return;
+                    }
                     await dialog.errorAsync(error);
                 } finally {
                     this.waitClose();

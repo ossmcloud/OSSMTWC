@@ -90,7 +90,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
             // @@NOTE: governance - a new TME (no equipment yet) needs one extra submit (2 units) for its TME Group, see MAX_UNITS_TO_INIT
             var newTmeCount = actions.filter(a => { return isTmeLicenceRow(a) && !a.eq_id; }).length;
-            if (actions.length * 6 + newTmeCount * 2 > MAX_UNITS_TO_INIT) { throw new Error(`Too many actions to save: ${actions.length} actions, ${newTmeCount} new TMEs (max ${MAX_UNITS_TO_INIT} units)`); }
+            // @@NOTE: checked against the units actually left (the request may have spent some before, e.g. user info / access checks), 58 are kept for after initEquipment
+            var unitsToInit = Math.min(MAX_UNITS_TO_INIT, core.env.units() - 58);
+            if (actions.length * 6 + newTmeCount * 2 > unitsToInit) { throw new Error(`Too many actions to save: ${actions.length} actions, ${newTmeCount} new TMEs (max ${unitsToInit} units)`); }
 
             // @@NOTE: TME pre-pass (ATME parent fix): the TME Licence / Swap Licence rows are processed BEFORE all the other rows
             //         so a child (ATME / Feeder) whose parent is a TME line of this SRF (TMI_ID_SRF) finds the parent equipment already created (eq_id)
