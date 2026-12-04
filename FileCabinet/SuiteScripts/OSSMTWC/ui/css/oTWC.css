@@ -2776,9 +2776,9 @@ div.twc-dashboards {
 }
 
 div.twc-dashboard {
-    width: 300px;
-    min-width: 300px;
-    max-width: 300px;
+    width: 250px;
+    min-width: 250px;
+    max-width: 250px;
     text-align: center;
     margin: 7px;
     cursor: pointer;

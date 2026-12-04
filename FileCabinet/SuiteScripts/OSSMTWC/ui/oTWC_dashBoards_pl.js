@@ -18,7 +18,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             var userInfo = pageData.userInfo;
 
             var html = twcBaseViewUE.initView(PAGE_VERSION, pageData, core.me() ? 'oTWC_dashBoards_temp' : 'oTWC_dashBoards_temp');
-            html = html.replaceAll('{DASHBOARD_STYLE}', "margin-top: 45px; display: grid; justify-content: center;");
+            html = html.replaceAll('{DASHBOARD_STYLE}', "margin-top: 7px; display: grid; justify-content: center;");
             html = html.replaceAll('{DASHBOARDS}', twcDashBoardsUtils.buildDashboardsHtml(userInfo))
 
             var newField = params.portlet.addField({ id: 'htmlfield', type: 'INLINEHTML', label: 'html' });
