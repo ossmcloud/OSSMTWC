@@ -174,15 +174,17 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 return company;
             },
 
+            // @@NOTE: the company is only used for its id (the company record is never saved here): the page's company fields are NOT copied onto it anymore,
+            //         copyFromObject set every company field on the loaded record and threw on a select value NetSuite rejects (Issue 327, client RED FM:
+            //         'custrecord_twc_co_pl_inc_file [4885]: You have entered an Invalid Field Value' when uploading an insurance / H&S / Method Statement file)
             saveCompanyChildRecord: (options, userInfo) => {
                 var company = twcCompany.get(options.company.id);
-                company.copyFromObject(options.company);
                 var childRecord = getCompanyChildRecord(options, userInfo);
                 return saveCompanyChildRecord(company, childRecord, options, userInfo)
             },
             getCompanyChildRecord: (options, userInfo) => {
+                // @@NOTE: same as saveCompanyChildRecord: the page's company fields are not copied onto the record (only its id is used)
                 var company = twcCompany.get(options.company.id);
-                company.copyFromObject(options.company);
                 var childRecord = getCompanyChildRecord(options, userInfo);
                 return twcCompanyUI.getCompanyChildRecord(company, childRecord, userInfo, options.isInsurance);
             },
