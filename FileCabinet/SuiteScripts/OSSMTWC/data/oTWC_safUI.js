@@ -533,6 +533,44 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
 
 
 
+        // @@NOTE: client request: SAF lists show the SRF(s) each SAF relates to (a SAF can cover several SRFs)
+        //         there is no SAF -> SRF field: SAF action -> equipment action -> SRF item -> SRF (same join as twcUtils.getSafActions)
+        //         sets on each row: saf_srfs (names, comma separated: plain text, sortable) and saf_srfs_html (TL employees: each SRF links to the SRF page,
+        //         same rule as the SRF link on the SAF equipment actions table, getSafEqActionSrfLink; everybody else: plain text)
+        //         SAFs with no equipment actions (e.g. surveys) get null
+        function addSafSrfs(safs, userInfo) {
+            if (!safs || safs.length == 0) { return safs; }
+            var srfUrl = userInfo?.isEmployee ? core.url.script('otwc_spacerequest_sl') : null;
+
+            var safIds = safs.map(s => { return parseInt(s.id); }).filter(id => { return id > 0; });
+            var srfsBySaf = {};
+            // @@NOTE: chunks of 900 ids (SuiteQL 'in' list limit is 1000)
+            for (var i = 0; i < safIds.length; i += 900) {
+                coreSQL.each(`
+                    select  distinct sa.custrecord_twc_saf_a_saf as saf_id, srfi.custrecord_twc_srf_itm_srf as srf_id,
+                            BUILTIN.DF(srfi.custrecord_twc_srf_itm_srf) as srf_name
+                    from    customrecord_twc_saf_action sa
+                    join    customrecord_twc_eq_action a on a.id = sa.custrecord_twc_saf_a_ea
+                    join    customrecord_twc_srf_itm srfi on srfi.id = a.custrecord_twc_eq_action_srf_item
+                    where   sa.custrecord_twc_saf_a_saf in (${safIds.slice(i, i + 900).join(',')})
+                    and     srfi.custrecord_twc_srf_itm_srf is not null
+                    order by srf_name
+                `, r => {
+                    if (!srfsBySaf[r.saf_id]) { srfsBySaf[r.saf_id] = []; }
+                    srfsBySaf[r.saf_id].push(r);
+                });
+            }
+
+            core.array.each(safs, s => {
+                var srfs = srfsBySaf[s.id] || [];
+                s.saf_srfs = srfs.length ? srfs.map(r => { return r.srf_name; }).join(', ') : null;
+                s.saf_srfs_html = srfs.length ? srfs.map(r => {
+                    return srfUrl ? `<a class="o-table-link" href="${srfUrl}&recId=${r.srf_id}" target="_blank">${r.srf_name}</a>` : r.srf_name;
+                }).join('<br />') : null;
+            });
+            return safs;
+        }
+
         function getSAFInfoPanels_Existing(dataSource, userInfo) {
             var safLink = core.url.script('otwc_siteaccess_sl');
 
@@ -553,6 +591,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             }
 
             var safList = twcSaf.select({ where: whereClause, orderBy: orderBy, useNames: true })
+            addSafSrfs(safList, userInfo);
 
             var safDetails = { id: 'site-access-existing-safs', title: 'Existing SAFs', collapsed: true, fields: [] };
             safDetails.fields.push({
@@ -560,6 +599,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 fields: {
                     [twcSaf.Fields.NAME]: { title: 'SAF ID', link: { url: safLink + '&recId=${id}', valueField: 'id' } },
                     [twcSaf.Fields.R_TYPE]: 'Type',
+                    ['saf_srfs']: { title: 'SRF(s)', nullText: '' },     // @@NOTE: see addSafSrfs
                     [twcSaf.Fields.CUSTOMER]: 'Customer',
                     [twcSaf.Fields.PRIMARY_CONTRACTOR]: 'Contractor',
                     [twcSaf.Fields.PICW]: 'PICW',
@@ -973,6 +1013,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             getSafActionRecord: getSafActionRecord,
             getSafActionList: getSafActionList,
             getSafTableFields: getSafTableFields,
+            addSafSrfs: addSafSrfs,
             getSAFInfoPanels: getSAFInfoPanels,
             renderTimeBlocks: renderTimeBlocks,
             getCalendarDayCss: getCalendarDayCss,

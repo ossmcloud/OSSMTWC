@@ -91,6 +91,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 if (col.id == 'record_id') { return false; }
                 if (col.id == 'site_id') { return false; }
                 if (col.id == 'can_reuse') { return false; }
+                if (col.id == 'saf_srfs_html') { return false; }
                 if (col.id == twcSite.Fields.ADDRESS_COUNTY || col.id == twcSite.Fields.SITE_TYPE || col.id == twcSite.Fields.SITE_PORTFOLIO) { return false; }
                 if (col.id == 'name') {
                     col.title = 'SAF ID';
@@ -121,6 +122,19 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     col.formatValue = (v) => {
                         return twcSaf.getSafStatusHtml(v, 'twc-record-status-row');
                     }
+                }
+
+                // @@NOTE: SRF(s) the SAF relates to (a SAF can cover several SRFs), oTWC_siteLocatorUtils.js: getSiteSaf / data/oTWC_safUI.js: addSafSrfs
+                //         the value (plain text) is used to sort / filter, the cell shows saf_srfs_html (links to the SRFs for TL employees)
+                if (col.id == 'saf_srfs') {
+                    col.title = 'SRF(s)';
+                    col.nullText = '';
+                    col.formatValue = (v, formatted, data) => {
+                        return data?.saf_srfs_html || formatted;
+                    }
+                    // @@NOTE: show it right after the SAF Type column (columns are sorted by sortIdx, same as works_permitted on oTWC_spaceRequest.js)
+                    var typeCol = tbl.columns.find(c => { return c.id == `${twcSaf.Fields.R_TYPE}_text`; });
+                    if (typeCol && typeCol.sortIdx != null) { col.sortIdx = typeCol.sortIdx + 5; }
                 }
 
                 if (col.id == twcSite.Fields.SITE_LATITUDE || col.id == twcSite.Fields.SITE_LONGITUDE) { col.styles = { 'text-align': 'right' }; }

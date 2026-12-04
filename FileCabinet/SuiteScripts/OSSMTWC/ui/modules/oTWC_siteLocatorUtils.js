@@ -92,6 +92,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 ${orderBy}
             `)
 
+            // @@NOTE: SRF(s) column (saf_srfs / saf_srfs_html), see data/oTWC_safUI.js: addSafSrfs and ui/js/oTWC_siteAccess.js: TWCSiteTable.colInit
+            twcSafUI.addSafSrfs(safs, userInfo);
+
             // @@NOTE: 're-use' link (ui/js/oTWC_siteAccess.js: TWCSiteTable) only on the SAFs raised by the user's company (Issue 123), always for employees
             if (userInfo.isEmployee) {
                 core.array.each(safs, s => { s.can_reuse = true; });
