@@ -926,6 +926,7 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
         }
 
         function saveSafImage(options) {
+            nsFileUtils.checkUploadSize(options.photo);
 
             var fileType = coreSQL.first(`select id from customrecord_twc_file_type where custrecord_twc_file_type_image = 'T' order by created`)?.id;
 

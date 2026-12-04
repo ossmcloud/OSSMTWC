@@ -2,8 +2,8 @@
  * @NApiVersion 2.1
  * @NModuleScope public
  */
-define(['N/email', 'N/url', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.https.j.js', 'SuiteBundles/Bundle 548734/O/core.base64.js', '../../O/oTWC_themes.js', '../../data/oTWC_icons.js', '../../data/oTWC_config.js', '../../O/oTWC_dialogEx.js', '../../O/controls/oTWC_ui_ctrl.js', '../../O/controls/oTWC_ui_table.js', '../../data/oTWC_permissions.js', '../../data/oTWC_file.js', '../../O/controls/oTWC_ui_fieldPanel.js', '../../largeFiles/oTWC_largeFileUI.js'],
-    (email, url, core, https, b64, twcThemes, twcIcons, twcConfig, dialog, twcUI, uiTable, permissions, twcFile, twcUIPanel, largeFileUI) => {
+define(['N/email', 'N/url', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.https.j.js', 'SuiteBundles/Bundle 548734/O/core.base64.js', '../../O/oTWC_themes.js', '../../data/oTWC_icons.js', '../../data/oTWC_config.js', '../../O/oTWC_dialogEx.js', '../../O/controls/oTWC_ui_ctrl.js', '../../O/controls/oTWC_ui_table.js', '../../data/oTWC_permissions.js', '../../data/oTWC_file.js', '../../O/controls/oTWC_ui_fieldPanel.js', '../../largeFiles/oTWC_largeFileUI.js', '../../O/controls/oTWC_ui_input.js'],
+    (email, url, core, https, b64, twcThemes, twcIcons, twcConfig, dialog, twcUI, uiTable, permissions, twcFile, twcUIPanel, largeFileUI, uiInput) => {
 
         function base64ToBlob(base64, mimeType) {
             const base64Data = base64.includes(',') ? base64.split(',')[1] : base64;
@@ -31,6 +31,11 @@ define(['N/email', 'N/url', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundle
                 if (pageData) { pageData = b64.decode(pageData); }
                 if (pageData) { this.#data = JSON.parse(pageData || '{}'); }
                 console.log(this.#data)
+
+                // @@NOTE: non TL users cannot upload files bigger than twcConfig.MAX_UPLOAD_SIZE_MB_NON_TL (also checked on the server, O/oTWC_nsFileUtils.js: checkUploadSize)
+                if (this.#data?.userInfo && !this.#data.userInfo.isEmployee) {
+                    uiInput.setMaxFileSize(twcConfig.MAX_UPLOAD_SIZE_MB_NON_TL * 1024 * 1024, msg => { dialog.error(msg); });
+                }
 
 
 

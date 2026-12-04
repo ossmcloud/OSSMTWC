@@ -74,6 +74,7 @@ define(['N/file', 'O/suitlet', '/.bundle/548734/O/core.js', '/.bundle/548734/O/c
             f.uploadedBy = twcConfig.userInfo(context).profile;
 
             if (!f.recordType || !f.recordID) { throw new Error(`Cannot save file without both record type and id`); }
+            nsFileUtils.checkUploadSize(file.fileObject);
 
             // @@NOTE: we cannot add twcSrf or twcSaf in define as we have a conflict with the twc_utils.js module
             //          once the twcUtils reference is gone form these than we can reference them here

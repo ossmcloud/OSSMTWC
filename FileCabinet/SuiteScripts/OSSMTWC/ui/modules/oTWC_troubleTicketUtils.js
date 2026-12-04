@@ -345,6 +345,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             
             core.array.each(payload.files, file => {
                 if (!file.dirty) { return; }
+                nsFileUtils.checkUploadSize(file.fileObject);
                 var tktFile = twcFile.get(file.id);
                 tktFile.recordType = twcTrblTkts.Type;
                 tktFile.recordID = payload.id;
@@ -390,6 +391,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
             var tktFolder = nsFileUtils.createFolderIfNotExist(`${twcUtils.ROOT_FILE_FOLDER}/${tktInfo.site_id}/TTK/${tktInfo.id}`);
             var pictures = options.newFiles || [options.photo];
+            core.array.each(pictures, file => { nsFileUtils.checkUploadSize(file); });
             core.array.each(pictures, file => {
                 var nsFile = nsFileUtils.writeFile({
                     name: `${options.id}_${file.name}`,

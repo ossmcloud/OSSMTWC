@@ -663,6 +663,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 try {
                     if (!file.dirty) { return; }
                     if (file.ss_saved) { return; }
+                    nsFileUtils.checkUploadSize(file.fileObject);
 
                     if (!file[twcFile.Fields.R_TYPE]) {
                         file[twcFile.Fields.R_TYPE] = twcUtils.SrfDeafultFileType.id;

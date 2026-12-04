@@ -13,6 +13,12 @@ define(['SuiteBundles/Bundle 548734/O/core.j.js', 'SuiteBundles/Bundle 548734/O/
         }
 
 
+        // @@NOTE: max size (bytes) of a file picked on a file control (readFile), null = no limit
+        //         set by the page for non TL users (ui/views/oTWC_baseView.js: TWCPageBase constructor, twcConfig.MAX_UPLOAD_SIZE_MB_NON_TL), also checked on the server (O/oTWC_nsFileUtils.js: checkUploadSize)
+        //         _onFileTooBig(message) shows the error (the page dialog), alert if not set
+        var _maxFileSize = null;
+        var _onFileTooBig = null;
+
         class InputControl {
             #options = null;
             #ui = null;
@@ -301,7 +307,16 @@ define(['SuiteBundles/Bundle 548734/O/core.j.js', 'SuiteBundles/Bundle 548734/O/
                 })
             }
 
-            readFile(callBack) {
+            // @@NOTE: options.noSizeLimit skips the upload size limit (setMaxFileSize), e.g.: SAF completion photos are resized in the browser to fit (ui/js/oTWC_siteAccess.js: fitPhotoSize)
+            readFile(callBack, options) {
+                var pickedFile = this.#input[0].files[0];
+                if (!pickedFile) { return; }
+                if (_maxFileSize && !options?.noSizeLimit && pickedFile.size > _maxFileSize) {
+                    this.#input.val('');
+                    var msg = `The file "${pickedFile.name}" is too big (${(pickedFile.size / 1024 / 1024).toFixed(1)}MB), the maximum upload size is ${(_maxFileSize / 1024 / 1024).toFixed(0)}MB`;
+                    if (_onFileTooBig) { _onFileTooBig(msg); } else { alert(msg); }
+                    return;
+                }
                 var reader = new FileReader();
                 reader.onload = (e) => {
                     var fileInfo = reader.result.split(',');
@@ -321,6 +336,10 @@ define(['SuiteBundles/Bundle 548734/O/core.j.js', 'SuiteBundles/Bundle 548734/O/
             },
             ui: (element) => {
                 return new InputControl(element);
+            },
+            setMaxFileSize: (bytes, onFileTooBig) => {
+                _maxFileSize = bytes || null;
+                _onFileTooBig = onFileTooBig || null;
             },
 
         }

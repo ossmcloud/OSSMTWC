@@ -608,6 +608,9 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             NO_REPLY: NO_REPLY,
             SAF_AWAIT_PHOTOS_MAIL_TEMPLATE: SAF_AWAIT_PHOTOS_MAIL_TEMPLATE,
             SAF_PHOTO_REQ_DELAY_DEFAULT: SAF_PHOTO_REQ_DELAY_DEFAULT,
+            // @@NOTE: max size (MB) of a file uploaded by a non TL user (customers / contractors), TL employees have no limit (> 10MB files are saved in chunks, largeFiles/oTWC_largeFileSvc.js)
+            //         checked in the browser when the file is picked (O/controls/oTWC_ui_input.js: readFile, set by ui/views/oTWC_baseView.js) and on the server (O/oTWC_nsFileUtils.js: checkUploadSize)
+            MAX_UPLOAD_SIZE_MB_NON_TL: 10,
 
             userInfo: getUserInfo,
             getLoginProfile: getLoginProfile,

@@ -2,8 +2,26 @@
  * @NApiVersion 2.1
  * @NModuleScope public
  */
-define(['N/file', 'N/search', 'N/record', 'N/https', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/core.base64.js', '../largeFiles/oTWC_largeFileSvc.js'],
-    function (file, search, record, https, core, coreSql, base64, largeFileSvc) {
+define(['N/file', 'N/search', 'N/record', 'N/https', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/core.base64.js', '../largeFiles/oTWC_largeFileSvc.js', '../data/oTWC_config.js'],
+    function (file, search, record, https, core, coreSql, base64, largeFileSvc, twcConfig) {
+
+        // @@NOTE: non TL users (customers / contractors) cannot upload files bigger than twcConfig.MAX_UPLOAD_SIZE_MB_NON_TL, TL employees have no limit
+        //         the browser already refuses them when the file is picked (O/controls/oTWC_ui_input.js: readFile), this is the server side check
+        //         call it before writeFile on every portal upload (fileObject as readFile returns it: { name, size, type, content (base64) })
+        //         the size is taken from the base64 content (the size sent by the browser could be anything), system / scheduled context (no user) is not checked
+        function checkUploadSize(fileObject) {
+            if (!fileObject?.content) { return; }
+            var userId = parseInt(core.env.user()) || 0;
+            if (userId <= 0) { return; }
+            var entityType = coreSql.first({ query: `select type from entity where id = ?`, params: [userId] })?.type;
+            if (!entityType || entityType == 'Employee') { return; }
+
+            var maxBytes = twcConfig.MAX_UPLOAD_SIZE_MB_NON_TL * 1024 * 1024;
+            var size = Math.floor(fileObject.content.length * 3 / 4);
+            if (size > maxBytes) {
+                throw new Error(`The file "${fileObject.name}" is too big (${(size / 1024 / 1024).toFixed(1)}MB), the maximum upload size is ${twcConfig.MAX_UPLOAD_SIZE_MB_NON_TL}MB`);
+            }
+        }
 
         function readFile(fileId) {
             try {
@@ -176,6 +194,7 @@ define(['N/file', 'N/search', 'N/record', 'N/https', 'SuiteBundles/Bundle 548734
             getFileTypeFromExt: getFileTypeFromExt,
             readFile: readFile,
             writeFile: writeFile,
+            checkUploadSize: checkUploadSize,
             createFolderIfNotExist: createFolderIfNotExist
         }
     });

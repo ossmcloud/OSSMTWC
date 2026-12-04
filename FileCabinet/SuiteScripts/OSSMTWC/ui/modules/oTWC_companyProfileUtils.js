@@ -6,6 +6,7 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
     (file, core, coreSQL, recu, twcCompany, twcCompanyUI, twcProfile, twcFile, nsFileUtils, twcUtils) => {
 
         function saveFile(recordId, fileObject, folder) {
+            nsFileUtils.checkUploadSize(fileObject);
             var nsFile = nsFileUtils.writeFile({
                 name: `${recordId}_${fileObject.name}`,
                 fileType: nsFileUtils.getFileType(fileObject.type),

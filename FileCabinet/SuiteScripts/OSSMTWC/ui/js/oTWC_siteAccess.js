@@ -1351,6 +1351,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 })
 
                 form.getControl('upload-photo').on('change', e => {
+                    // @@NOTE: noSizeLimit: the non TL upload size limit does not apply here, photos are resized to fit (max 7MB) before the upload
                     e.target.readFile(rawFile => {
                       // @@NOTE: photos too big for NetSuite are resized in the browser first (fitPhotoSize)
                       this.fitPhotoSize(rawFile).then(file => {
@@ -1378,7 +1379,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                       }).catch(err => {
                         dialog.error(this.uploadErrorMessage(err));
                       });
-                    })
+                    }, { noSizeLimit: true })
                 })
 
                 dialog.open({
