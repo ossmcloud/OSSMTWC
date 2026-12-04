@@ -74,7 +74,9 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             var customers = twcUtils.getCustomers(userInfo, { srf: dataSource });
             var raisingCompanies = [];
             if (userInfo.isEmployee) {
-                raisingCompanies = customers;
+                // @@NOTE: a ticket can be raised by a customer OR a contractor (e.g. contractor only companies like RED FM): the customers only list left
+                //         the field blank for TL when the ticket was raised by a contractor (and saving the ticket would then clear it, see oTWC_troubleTicket.js: onSave)
+                raisingCompanies = twcUtils.getCompaniesSrf(userInfo);
             } else {
                 // @@NOTE: if user is not TL employee than the raising company is the profile's company
                 raisingCompanies.push({ value: userInfo.companyProfile.id, text: userInfo.companyProfile.name, });
@@ -84,7 +86,11 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
 
             var author = dataSource[twcTrblTkts.Fields.AUTHOR] || userInfo.profile
             var profileCompany = dataSource[twcTrblTkts.Fields.CUSTOMER] || twcUtils.getTktCompanyProfiles(author);
-            
+            // @@NOTE: always keep the saved raising company in the drop down (e.g. company since made inactive), otherwise it shows blank and is cleared on save
+            if (dataSource.id && profileCompany && !raisingCompanies.find(c => { return c.value == profileCompany; })) {
+                raisingCompanies.unshift({ value: profileCompany, text: dataSource[twcTrblTkts.Fields.CUSTOMER + '_name'] || '???' });
+            }
+
 
             var authors = twcUtils.getTktProfiles(userInfo, profileCompany)
 
@@ -225,7 +231,9 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                     fieldGroups.push(getTKPanelFiles(dataSource, userInfo));
                 }
             } else {
-                if (dataSource[twcTrblTkts.Fields.STATUS] == twcUtils.tktStatus.Resolved) {
+                // @@NOTE: external users see the Resolution panel (read only) on any existing ticket, whatever its status (client request: they need to see
+                //         the Planned Resolution Date before the ticket is resolved); it was only shown once Resolved. Not shown while creating a new ticket (nothing to show)
+                if (dataSource.id) {
                     fieldGroups.push(getTKPanelResolution(dataSource, userInfo));
                 }
             }
