@@ -106,6 +106,10 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 var relatedEqPanel = { id: 'srf-related-eq', title: 'Related Equipment', hide: isNewRecord, fields: [] };
                 fieldGroup.controls.push(relatedEqPanel);
 
+                // @@NOTE: client request: Radix users added the TME in step 1, its ATME in step 2 and its Feeders in step 3, in Nexus the ATME / Feeders of a new TME are added here
+                //         reminder shown for TME installs only (text and visibility set in the browser, ui/js/oTWC_spaceRequest.js: highlightRelatedEqButtons)
+                relatedEqPanel.fields.push({ type: twcUI.CTRL_TYPE.PANEL, id: 'srf-related-eq-msg', styles: { color: 'var(--accent-fore-color)', padding: '7px' } })
+
                 var relatedEqTableControl = {
                     id: `srf-related-eq-table`,
                     type: twcUI.CTRL_TYPE.TABLE,

@@ -158,6 +158,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             #isCopy = false;
             #relatedEqTable = null;
             #addAndCopyButton = null;
+            #noFeederAck = false;
 
             constructor(page, srfItem, mode) {
                 this.#page = page;
@@ -239,9 +240,31 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     })
                     var reqType = this.#form.getControl(twcSrfItem.Fields.REQUEST_TYPE).value;
                     this.#relatedEqTable.ui.find('.o-table-action[data-action="delete"]').css('display', (reqType == twcSrfItem.RequestType.SWAP) ? 'none' : 'inline');
+                    this.highlightRelatedEqButtons();
                 }
 
 
+            }
+
+            // @@NOTE: client request: Radix users added the TME in step 1, its ATME in step 2 and its Feeders in step 3, in Nexus the ATME / Feeders of a new TME are added in the TME dialog
+            //         TME install only: shows a reminder above the related equipment table and highlights ADD ATME / ADD FEEDER until at least one of each was added
+            //         every TME should have a Feeder but not all have ATME, so nothing is mandatory (see also the no Feeder reminder on OK, render)
+            isTmeInstall() {
+                return this.#srfItem[twcSrfItem.Fields.STEP_TYPE] == twcSrfItem.StepType.TME && this.#form?.getControl(twcSrfItem.Fields.REQUEST_TYPE)?.value == twcSrfItem.RequestType.INSTALL;
+            }
+            hasRelatedItem(stepType) {
+                return !!(this.#srfItem.relatedItems || []).find(ri => { return ri[twcSrfItem.Fields.STEP_TYPE] == stepType; });
+            }
+            highlightRelatedEqButtons() {
+                if (!this.#form || this.#srfItem[twcSrfItem.Fields.STEP_TYPE] != twcSrfItem.StepType.TME) { return; }
+                var isTmeInstall = this.isTmeInstall();
+
+                var msg = this.#form.ui.find('#srf-related-eq-msg');
+                msg.html(isTmeInstall ? `${twcIcons.get('info', 16)} Please add any associated <b>ATME</b> and <b>Feeders</b> for this TME here, using the <b>ADD ATME</b> / <b>ADD FEEDER</b> buttons below (ATME and Feeders of a new TME are not added in the ATME / Feeder steps). Every TME should have at least one Feeder.` : '');
+                msg.parent().css('display', isTmeInstall ? 'block' : 'none');
+
+                this.#form.ui.find(`.twc-table-toolbar-button[data-eq-class="${twcSrfItem.StepType.ATME}"]`).toggleClass('twc-srf-btn-attention', isTmeInstall && !this.hasRelatedItem(twcSrfItem.StepType.ATME));
+                this.#form.ui.find(`.twc-table-toolbar-button[data-eq-class="${twcSrfItem.StepType.FEEDER}"]`).toggleClass('twc-srf-btn-attention', isTmeInstall && !this.hasRelatedItem(twcSrfItem.StepType.FEEDER));
             }
 
 
@@ -342,6 +365,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     //         this is because, for an exiting SRF, the 1st time this pop-up is loaded the table is rendered on the server so the 'table.data' collection is not the same s what's in memory
                     this.#relatedEqTable.render(this.#srfItem.relatedItems, true);
                 }
+                this.highlightRelatedEqButtons();
 
                 var dlgTitle = 'Add new SRF Item';
                 if (this.#mode == 'edit') { dlgTitle = 'Edit SRF Item'; }
@@ -355,6 +379,21 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
 
                         var reqType = this.#form.getControl(twcSrfItem.Fields.REQUEST_TYPE).value;
+
+                        // @@NOTE: client request: every TME should have a Feeder, a TME install without one gets a reminder (not mandatory, OK saves it anyway)
+                        //         the reminder's OK re-clicks this OK (add and duplicate flag restored), closing it leaves the user on the TME dialog to add the Feeder
+                        if (this.isTmeInstall() && !this.hasRelatedItem(twcSrfItem.StepType.FEEDER) && !this.#noFeederAck) {
+                            dialog.confirm({
+                                title: 'no feeder',
+                                message: `<div style="padding: 7px;">This TME has no <b>Feeder</b>.<br /><br />Every TME should have a Feeder (and any associated ATME), please add them using the <b>ADD FEEDER</b> / <b>ADD ATME</b> buttons in the Related Equipment section.<br /><br />Click OK to save the TME without a Feeder anyway.</div>`,
+                                width: '550px', height: '320px'
+                            }, () => {
+                                this.#noFeederAck = true;
+                                if (addAndCopy) { dlg.dialog.find('#o-dialog_ok').data('add-and-copy', true); }
+                                window.setTimeout(() => { dlg.dialog.find('#o-dialog_ok').click(); }, 0);
+                            });
+                            return false;
+                        }
 
                         if (this.getLLibCfg(this.#srfItem[twcSrfItem.Fields.STEP_TYPE], this.#form.getControl(twcSrfItem.Fields.ITEM_TYPE).value)?.pick_from_library == 'T') {
                             if (!this.#form.getControl(twcSrfItem.Fields.EQUIPMENT_LIBRARY).value) {
@@ -497,6 +536,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     this.setFormTmeEqState();
                     this.setFormEqLibState();
                 }
+
+                if (e === undefined || e?.id == twcSrfItem.Fields.REQUEST_TYPE) { this.highlightRelatedEqButtons(); }
             }
 
             setFormEqLibState(pickedEqLib) {

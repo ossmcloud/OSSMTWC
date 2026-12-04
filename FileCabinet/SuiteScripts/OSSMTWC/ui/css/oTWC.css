@@ -2713,6 +2713,29 @@ div.twc-table-toolbar-button:hover {
     background-color: var(--bkgd-color-1);
 }
 
+/* @@NOTE: SRF TME dialog, ADD ATME / ADD FEEDER highlighted until one was added (ui/js/oTWC_spaceRequest.js: highlightRelatedEqButtons) */
+div.twc-table-toolbar-button.twc-srf-btn-attention {
+    border-width: 2px;
+    font-weight: bold;
+    color: var(--accent-fore-color);
+    background-color: var(--accent-bkgd-color);
+    animation: twc-srf-btn-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes twc-srf-btn-pulse {
+    0% {
+        box-shadow: 0 0 0 0 var(--accent-fore-color);
+    }
+
+    70% {
+        box-shadow: 0 0 0 6px transparent;
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+}
+
 
 div.omt-ui-flex-panel {
     display: flex;
