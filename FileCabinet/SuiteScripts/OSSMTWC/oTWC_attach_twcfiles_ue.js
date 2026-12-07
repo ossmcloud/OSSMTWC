@@ -23,6 +23,12 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBun
                     if (context.newRecord.type != 'supportcase') {
                         form.buttonAdd('View Files', 'viewFiles');
                         form.buttonAdd('Upload File', 'uploadFile');
+                    } else if (context.newRecord.getValue('custevent_twc_trbl_tkt')) {
+                        // @@NOTE: Issue 209: resolution photos of the linked trouble ticket, as the portal ticket page 'Upload Resolution Photos' (same dialog: ui/js/oTWC_tktPhotoUpload.js)
+                        //         the photos are saved on the ticket and attached to this case (ui/modules/oTWC_troubleTicketUtils.js: saveTktImage)
+                        //         the ticket id is passed to the client function (currentRecord field values are not reliable in view mode)
+                        var tktId = parseInt(context.newRecord.getValue('custevent_twc_trbl_tkt')) || 0;
+                        form.f.addButton({ id: 'custpage_twc_tkt_res_photos', label: 'Upload Resolution Photos', functionName: `uploadTktResolutionPhotos(${tktId})` });
                     }
                 }
 

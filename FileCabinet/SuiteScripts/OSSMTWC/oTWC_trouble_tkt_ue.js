@@ -48,6 +48,8 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBun
                     caseRecordNew.set('company', customer || twcConfig.TOWERCOM_ENTITY)
                     caseRecordNew.set('profile', twcConfig.TKT_CASE_PROFILE)
                     caseRecordNew.set('status', twcConfig.TKT_CASE_STATUS)
+                    // @@NOTE: Issue 209: initial assignee of the case (also set by oTWC_fsaJob_ue.js)
+                    if (twcConfig.TKT_CASE_ASSIGNEE) { caseRecordNew.set('assigned', twcConfig.TKT_CASE_ASSIGNEE) }
                     caseRecordNew.set('startdate', dateTimeObj)
                     caseRecordNew.set(twcConfig.Fields.CASE.TKT_RECORD, newRec.id)
                     caseRecordNew.set('category', troubleTktType)

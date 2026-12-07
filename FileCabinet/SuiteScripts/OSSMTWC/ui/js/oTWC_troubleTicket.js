@@ -3,8 +3,8 @@
  * @NModuleScope public
  * @NAmdConfig  /SuiteBundles/Bundle 548734/O/config.json
  */
-define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', './oTWC_pageBase.js', '../../O/oTWC_dialogEx.js', '../../data/oTWC_icons.js', '../../data/oTWC_config.js', '../../data/oTWC_troubleTickets.js', '../../O/controls/oTWC_ui_table.js', './oTWC_siteLocatorPanel.js', './oTWC_siteInfoPanel.js', '../../O/controls/oTWC_ui_ctrl.js', '../../O/controls/oTWC_ui_fieldPanel.js', 'SuiteBundles/Bundle 548734/O/core.base64.js', '../../data/oTWC_file.js', '../../data/oTWC_troubleTicketsUI.js'],
-    (core, coreSql, twcPageBase, dialog, twcIcons, twcConfig, twcTkt, uiTable, twcSiteLocatorPanel, twcSiteInfoPanel, twcUI, twcUIPanel, b64, twcFile, twcTroubleTicketsUI) => {
+define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', './oTWC_pageBase.js', '../../O/oTWC_dialogEx.js', '../../data/oTWC_icons.js', '../../data/oTWC_config.js', '../../data/oTWC_troubleTickets.js', '../../O/controls/oTWC_ui_table.js', './oTWC_siteLocatorPanel.js', './oTWC_siteInfoPanel.js', '../../O/controls/oTWC_ui_ctrl.js', '../../O/controls/oTWC_ui_fieldPanel.js', 'SuiteBundles/Bundle 548734/O/core.base64.js', '../../data/oTWC_file.js', '../../data/oTWC_troubleTicketsUI.js', './oTWC_tktPhotoUpload.js'],
+    (core, coreSql, twcPageBase, dialog, twcIcons, twcConfig, twcTkt, uiTable, twcSiteLocatorPanel, twcSiteInfoPanel, twcUI, twcUIPanel, b64, twcFile, twcTroubleTicketsUI, twcTktPhotoUpload) => {
 
         var _tktLink = null;
         var _isRes = ''
@@ -409,116 +409,15 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 }
             }
 
+            // @@NOTE: ticket files / resolution photos (_isRes) upload dialog, shared with the NetSuite support case form (oTWC_tktPhotoUpload.js, Issue 209)
+            //         view mode: the page is reloaded to show the new files
             uploadPhotos() {
-
-                var html = jQuery(`
-                    <div>
-                        ${twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, id: 'upload-photo-button', value: 'Upload Photo' })}
-                        ${twcUI.render({ type: twcUI.CTRL_TYPE.FILE, id: 'upload-photo', accept: '.jpg, .jpeg, .png', hide: true })}
-                        <div id="upload-photo-list" class="twc-div-table-r">
-                        </div>
-                    </div>
-                `)
-
-                var photos = [];
-                var photoList = html.find('#upload-photo-list');
-
-                var form = twcUI.init({}, html);
-                form.getControl('upload-photo-button').on('click', e => {
-                    form.getControl('upload-photo').input.click()
-                })
-
-                form.getControl('upload-photo').on('change', e => {
-                    e.target.readFile(file => {
-                        photos.push(file);
-
-                        var photoListItem = jQuery(`
-                            <div>
-                                <div class="photo-upload-status" style="width: 35px;"></div>
-                                <div style="width: 250px; white-space: nowrap;">${file.name}</div>
-                                <div>
-                                    ${twcUI.render({ type: twcUI.CTRL_TYPE.TEXT, id: 'upload-photo-' + photos.length, width: '100%', hint: 'enter some notes if required' })}
-                                </div>
-                                <div class="twc-clickable" style="width: 35px; text-align: center;">${twcIcons.get('trash', 20, 'red')}</div>
-                            </div>
-                        `);
-                        photoListItem.find('.twc-clickable').click(e => {
-                            photoListItem.remove();
-                            file.deleted = true;
-                        })
-                        photoListItem.find('input').change(e => {
-                            file.notes = jQuery(e.currentTarget).val().trim();
-                        })
-
-                        console.log('Photolist', photoListItem)
-                        photoList.append(photoListItem);
-                    })
-                })
-                var dlgTitle = _isRes ? 'Upload Resolution Photos' : 'Upload Ticket Files';
-
-                dialog.open({
-                    title: dlgTitle,
-                    content: form.ui,
-                    size: { width: '1000px', height: '500px' },
-                    ok: (dlg) => {
-                        this.uploadPhoto(photoList, photos, 0, () => {
-                            var errors = photos.filter(p => { return p.error !== undefined; })
-                            if (errors.length > 0) {
-                                var errorHtml = '';
-                                core.array.each(errors, e => { errorHtml += `<b>${e.name}</b>: ${e.error.error}<hr />`; });
-                                dialog.error(errorHtml, () => { location.reload(); });
-                                return;
-                            }
-                            dlg.close();
-
-                            if (!this.data.editMode) {
-                                location.reload();
-                            }
-
-                            // var html = `<html><body><h2 id="msg">Image(s) Uploaded Successfully</h2><script>var count=0;var interval=setInterval(function(){count++;document.getElementById("msg").innerHTML="Image(s) Uploaded Successfully"+".".repeat(count);if(count===3){clearInterval(interval);}},500);</script></body></html>`;
-                            // dialog.message({
-                            //     title: 'Resolution Image',
-                            //     message: html,
-                            //     size: { width: '450px', height: '20vh' }
-                            // })
-                        });
-
-
-                        return false;
+                twcTktPhotoUpload.open({
+                    tktId: this.data.trblTktInfo.id,
+                    isRes: !!_isRes,
+                    onDone: () => {
+                        if (!this.data.editMode) { location.reload(); }
                     }
-                });
-
-            }
-
-            uploadPhoto(photoList, photos, idx, callback) {
-                if (photos[idx] === undefined) {
-                    callback();
-                    return;
-                }
-
-                var photoListItem = photoList.find('.photo-upload-status').eq(idx);
-                photoListItem.html(`<span class="twc-wait-cursor">${twcIcons.get('waitWheel', 16)}</span>`);
-
-                if (photos[idx].deleted) {
-                    this.uploadPhoto(photoList, photos, idx + 1, callback);
-                    return;
-                }
-
-                this.post({ action: 'upload-tkt-photo' }, { tkt: this.data.trblTktInfo.id, _isRes, photo: photos[idx] }).then(resp => {
-                    if (resp.error) {
-                        photoListItem.html(twcIcons.get('exclamation', 16, 'red'));
-                        photos[idx].error = resp;
-                    } else {
-                        photoListItem.html(twcIcons.get('shieldCheck', 16, 'lime'));
-                    }
-
-                    this.uploadPhoto(photoList, photos, idx + 1, callback);
-
-
-                }).catch(err => {
-                    photoListItem.html(twcIcons.get('exclamation', 16, 'red'));
-                    photos[idx].error = err;
-                    this.uploadPhoto(photoList, photos, idx + 1, callback);
                 });
             }
 

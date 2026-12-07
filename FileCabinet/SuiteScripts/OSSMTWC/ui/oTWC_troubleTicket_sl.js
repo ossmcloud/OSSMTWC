@@ -55,7 +55,10 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                            // actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Resolve', id: 'resolve-button' });
                         }
                         // @@NOTE: 'Upload Resolution Photos' needs EDIT permission (also enforced on post 'upload-tkt-photo')
-                        if ((tktStatus == twcTkt.Status.Resolved || tktStatus == twcTkt.Status.Assessed) && twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT)) {
+                        //         Issue 209: the ticket is managed on the support case (its status may never be Assessed), so the button is always there
+                        //         when the ticket is linked to a case (view mode too), the photos are attached to the case as well (oTWC_troubleTicketUtils.js: saveTktImage)
+                        var hasCase = !!pageData.trblTktInfo[twcTroubleTicket.Fields.CASE_REFERENCE];
+                        if ((hasCase || tktStatus == twcTkt.Status.Resolved || tktStatus == twcTkt.Status.Assessed) && twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT)) {
                             actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Upload Resolution Photos', id: 'upload-resolution-photo' });
                         }
                     } else {

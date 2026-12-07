@@ -2,8 +2,8 @@
  * @NApiVersion 2.1
  * @NModuleScope public
  */
-define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', '../../data/oTWC_utils.js', '../../data/oTWC_troubleTickets.js', '../../data/oTWC_troubleTicketsUI.js', '../../O/controls/oTWC_ui_ctrl.js', '../../data/oTWC_config.js', '../../data/oTWC_site.js', '../../data/oTWC_siteUI.js', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', '../../O/oTWC_nsFileUtils.js', '../../data/oTWC_file.js'],
-    (core, coreSQL, twcUtils, twcTrblTkts, twcTrblTktsUI, twcUI, twcConfig, twcSite, twcSiteUI, recu, nsFileUtils, twcFile) => {
+define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', '../../data/oTWC_utils.js', '../../data/oTWC_troubleTickets.js', '../../data/oTWC_troubleTicketsUI.js', '../../O/controls/oTWC_ui_ctrl.js', '../../data/oTWC_config.js', '../../data/oTWC_site.js', '../../data/oTWC_siteUI.js', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', '../../O/oTWC_nsFileUtils.js', '../../data/oTWC_file.js', 'N/record'],
+    (core, coreSQL, twcUtils, twcTrblTkts, twcTrblTktsUI, twcUI, twcConfig, twcSite, twcSiteUI, recu, nsFileUtils, twcFile, record) => {
 
 
 
@@ -383,7 +383,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             var isResolutionImage = (options._isRes);
             var fileType = coreSQL.first(`select id from customrecord_twc_file_type where custrecord_twc_file_type_image = 'T' and NVL(custrecord_twc_file_type_completion_img, 'F') = '${isResolutionImage ? 'T' : 'F'}'`)?.id;
             var tktInfo = coreSQL.first(`
-                select  tk.id, site.${twcSite.Fields.SITE_ID} as site_id
+                select  tk.id, site.${twcSite.Fields.SITE_ID} as site_id, tk.${twcTrblTkts.Fields.CASE_REFERENCE} as case_id
                 from    ${twcTrblTkts.Type} tk
                 join    ${twcSite.Type} site on site.id = tk.${twcTrblTkts.Fields.SITE}
                 where   tk.id = ${options.tkt || options.id}
@@ -410,6 +410,16 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 tktImage.fileSize = parseInt(file.size) || null;     // @@NOTE: bytes, taken in the browser when the file is picked (readFile: File.size), accurate for large files too (custrecord_twc_file_size)
                 tktImage.r_type = fileType
                 tktImage.save();
+
+                // @@NOTE: Issue 209: resolution photos are attached to the ticket support case too (the ticket is managed on the case)
+                //         a failed attach does not fail the upload (the photo is on the ticket)
+                if (isResolutionImage && tktInfo.case_id) {
+                    try {
+                        record.attach({ record: { type: 'file', id: nsFile.fileId }, to: { type: record.Type.SUPPORT_CASE, id: tktInfo.case_id } });
+                    } catch (error) {
+                        core.logError('TKT-RES-PHOTO-CASE', `ticket ${tktInfo.id}: file ${nsFile.fileId} not attached to case ${tktInfo.case_id}: ${error.message}`);
+                    }
+                }
             })
         }
 

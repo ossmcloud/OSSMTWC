@@ -236,6 +236,8 @@ define(['N/file', 'N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
             caseRec.set('company', customer?.entityId || twcConfig.TOWERCOM_ENTITY);
             caseRec.set('profile', twcConfig.TKT_CASE_PROFILE);
             caseRec.set('status', twcConfig.TKT_CASE_STATUS);
+            // @@NOTE: Issue 209: initial assignee (same as the trouble ticket cases, oTWC_trouble_tkt_ue.js)
+            if (twcConfig.TKT_CASE_ASSIGNEE) { caseRec.set('assigned', twcConfig.TKT_CASE_ASSIGNEE); }
             caseRec.set('startdate', reportedOn);
             if (int(values[CTRL.TYPE])) {
                 caseRec.set('category', int(values[CTRL.TYPE]));

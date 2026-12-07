@@ -35,9 +35,41 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'O/form', 'SuiteBun
             updateStatus(values, oldRec, newRec)
             updateIssue(values, oldRec, newRec)
             updateTktFields(values, oldRec, newRec)
+            updateAssessment(values, oldRec, newRec, tktId)
 
             if (!Object.keys(values).length) return
             recu.submit(twcTroubleTicket.Type, tktId, values)
+        }
+
+        // @@NOTE: Issue 209: the ticket assessment is managed on the case (the portal Assessment panel is read only, TL only: data/oTWC_troubleTicketsUI.js)
+        //         priority (native case priority, mapped as oTWC_fsaJob_ue.js: getTicketPriority), assigned to company / assigned to / works required (custom case fields)
+        //         category = case issue (updateIssue). Synced when changed on the case (cleared too), the ticket 'Assessed' date is set the first time
+        function updateAssessment(values, oldRec, newRec, tktId) {
+            var caseFields = twcConfig.Fields.CASE;
+            var map = [
+                { caseField: caseFields.TKT_ASSIGNED_TO_COMPANY, tktField: twcTroubleTicket.Fields.ASSIGNED_TO_COMPANY },
+                { caseField: caseFields.TKT_ASSIGNED_TO, tktField: twcTroubleTicket.Fields.ASSIGNED_TO },
+                { caseField: caseFields.TKT_WORKS_REQUIRED, tktField: twcTroubleTicket.Fields.WORKS_REQUIRED },
+            ];
+            var changed = false;
+            map.forEach(m => {
+                var newValue = newRec.getValue(m.caseField);
+                if (String(oldRec?.getValue(m.caseField) || '') === String(newValue || '')) { return; }
+                values[m.tktField] = newValue || null;
+                changed = true;
+            });
+
+            var newPriority = newRec.getValue('priority');
+            if (String(oldRec?.getValue('priority') || '') !== String(newPriority || '')) {
+                var tktPriority = newPriority ? coreSql.first(`select id from customrecord_twc_trbl_tkt_priority where custrecord_twc_trbl_tkt_case_priority = ${parseInt(newPriority) || 0} and isinactive = 'F' order by id`)?.id : null;
+                values[twcTroubleTicket.Fields.PRIORITY] = tktPriority || null;
+                changed = true;
+            }
+            if (values[twcTroubleTicket.Fields.CATEGORY]) { changed = true; }
+
+            if (!changed) { return; }
+            var assessed = coreSql.first(`select ${twcTroubleTicket.Fields.ASSESSED} as assessed from ${twcTroubleTicket.Type} where id = ${parseInt(tktId) || 0}`)?.assessed;
+            if (!assessed) { values[twcTroubleTicket.Fields.ASSESSED] = new Date(); }
         }
 
         function updateTktFields(values, oldRec, newRec) {

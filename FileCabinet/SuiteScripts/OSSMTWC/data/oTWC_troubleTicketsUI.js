@@ -110,8 +110,10 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             return fieldGroup;
         }
 
+        // @@NOTE: Issue 209: the assessment is managed on the support case and synced back to the ticket (oTWC_support_case_ue.js: updateAssessment)
+        //         so it is read only here, and only shown to TL (internal) users (getTKTUIPanels)
         function getTKPanelAssessment(dataSource, userInfo) {
-            var fieldGroup = { id: 'trbl-tkts-assessment', title: 'Assessment', collapsed: false, controls: [] };
+            var fieldGroup = { id: 'trbl-tkts-assessment', title: 'Assessment (managed on the Support Case)', collapsed: false, controls: [] };
 
             var assignedToComp = dataSource.custrecord_twc_trbl_tkt_assigned_to_comp
             var assignedTo = dataSource.custrecord_twc_trbl_tkt_assigned_to
@@ -124,12 +126,12 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             var newDetailsInfo = { id: 'trbl-tkts-assessment-info', fields: [] };
             fieldGroup.controls.push(newDetailsInfo);
 
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.ASSESSED, label: 'Assessed' })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.CATEGORY, label: 'Category' })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.PRIORITY, lineBreak: true, label: 'Priority' })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.ASSIGNED_TO_COMPANY, label: 'Assigned To Company' })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.ASSIGNED_TO, value: assignedTo, dataSource: compProfiles, lineBreak: true, label: 'Assigned To' })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.WORKS_REQUIRED, lineBreak: true, width: '100%', rows: 5, label: 'Work Required' })
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.ASSESSED, label: 'Assessed', readOnly: true })
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.CATEGORY, label: 'Category', readOnly: true })
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.PRIORITY, lineBreak: true, label: 'Priority', readOnly: true })
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.ASSIGNED_TO_COMPANY, label: 'Assigned To Company', readOnly: true })
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.ASSIGNED_TO, value: assignedTo, dataSource: compProfiles, lineBreak: true, label: 'Assigned To', readOnly: true })
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.WORKS_REQUIRED, lineBreak: true, width: '100%', rows: 5, label: 'Work Required', readOnly: true })
 
             configUIFields.formatPanelFields(dataSource, fieldGroup);
 
@@ -225,7 +227,8 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             fieldGroups.push(getTKOpenPictures(dataSource, userInfo))
 
             if (userInfo.isEmployee) {
-                fieldGroups.push(getTKPanelAssessment(dataSource, userInfo));
+                // @@NOTE: Issue 209: read only (synced from the case), so nothing to show on a new ticket
+                if (dataSource.id) { fieldGroups.push(getTKPanelAssessment(dataSource, userInfo)); }
                 fieldGroups.push(getTKPanelResolution(dataSource, userInfo));
                 if (dataSource?.id) {
                     fieldGroups.push(getTKPanelFiles(dataSource, userInfo));

@@ -14,7 +14,12 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 TWC_POWER_USER: 'custentity_twc_prj_power_user'
             },
             CASE: {
-                TKT_RECORD: 'custevent_twc_trbl_tkt'
+                TKT_RECORD: 'custevent_twc_trbl_tkt',
+                // @@NOTE: Issue 209: the TT assessment is managed on the case and synced back to the ticket (oTWC_support_case_ue.js: updateAssessment)
+                //         custom case fields, to be created in NetSuite (same types as the ticket fields)
+                TKT_ASSIGNED_TO_COMPANY: 'custevent_twc_tkt_assigned_comp',     // List/Record: OSSMTWC Company (customrecord_twc_company)
+                TKT_ASSIGNED_TO: 'custeventt_twc_tkt_assigned_to',              // List/Record: OSSMTWC Profile (customrecord_twc_prof)
+                TKT_WORKS_REQUIRED: 'custevent_twc_tkt_works_req',              // Long Text
             }
         }
 
@@ -22,6 +27,10 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
         const TOWERCOM_ENTITY = SB ? 822 : 249;
         const TKT_CASE_PROFILE = 1;
         const TKT_CASE_STATUS = 1;
+        // @@HARDCODED @@GO-LIVE :: Issue 209: initial assignee (employee) of the cases created for trouble tickets / FSA support case jobs (oTWC_trouble_tkt_ue.js, oTWC_fsaJob_ue.js)
+        //                          null = not assigned
+        // @@TODO: employee internal ids to be confirmed
+        const TKT_CASE_ASSIGNEE = SB ? 112 : 724;
         const NO_REPLY = SB ? 827 : 709;
         const SAF_AWAIT_PHOTOS_MAIL_TEMPLATE = SB ? 2 : 12;
         // @@GO-LIVE :: default 'Works Photos Req. Delay' (days after the last time block before a SAF goes to Awaiting Photos) when the SAF has none
@@ -605,6 +614,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             TOWERCOM_ENTITY: TOWERCOM_ENTITY,
             TKT_CASE_PROFILE: TKT_CASE_PROFILE,
             TKT_CASE_STATUS: TKT_CASE_STATUS,
+            TKT_CASE_ASSIGNEE: TKT_CASE_ASSIGNEE,
             NO_REPLY: NO_REPLY,
             SAF_AWAIT_PHOTOS_MAIL_TEMPLATE: SAF_AWAIT_PHOTOS_MAIL_TEMPLATE,
             SAF_PHOTO_REQ_DELAY_DEFAULT: SAF_PHOTO_REQ_DELAY_DEFAULT,
