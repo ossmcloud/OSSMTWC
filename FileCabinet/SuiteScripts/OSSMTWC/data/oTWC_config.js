@@ -18,7 +18,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 // @@NOTE: Issue 209: the TT assessment is managed on the case and synced back to the ticket (oTWC_support_case_ue.js: updateAssessment)
                 //         custom case fields, to be created in NetSuite (same types as the ticket fields)
                 TKT_ASSIGNED_TO_COMPANY: 'custevent_twc_tkt_assigned_comp',     // List/Record: OSSMTWC Company (customrecord_twc_company)
-                TKT_ASSIGNED_TO: 'custeventt_twc_tkt_assigned_to',              // List/Record: OSSMTWC Profile (customrecord_twc_prof)
+                TKT_ASSIGNED_TO: 'custevent_twc_tkt_assigned_to',              // List/Record: OSSMTWC Profile (customrecord_twc_prof)
                 TKT_WORKS_REQUIRED: 'custevent_twc_tkt_works_req',              // Long Text
             }
         }
