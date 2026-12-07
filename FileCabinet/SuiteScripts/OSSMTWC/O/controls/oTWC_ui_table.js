@@ -1304,7 +1304,8 @@ define(['SuiteBundles/Bundle 548734/O/core.j.js', 'SuiteBundles/Bundle 548734/O/
                 var html = `${toolBar}<div class="o-table twc_ctrl" data-type="table" id="${this.#tableId}">`;
                 this.#rowCount = 0;
 
-                if (this.#data.length == 0) {
+                // @@NOTE: options.showEmptyHeader: no data => the column headings (and footer) are still rendered, with no rows, instead of the 'no table data' message
+                if (this.#data.length == 0 && !this.#options.showEmptyHeader) {
                     html += '<div style="padding: 7px">no table data</div>';
                 } else {
                     core.array.each(this.#rows, r => {

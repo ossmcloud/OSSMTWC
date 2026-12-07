@@ -31,6 +31,12 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     return;
                 }
 
+                // @@NOTE: the dashboard panel scrolls (the outer container does not): set again here as the portlet changes the container height (oTWC_baseView.js: init)
+                var panel = this.page.find('#twc-dashboard-panel');
+                var setPanelHeight = () => { panel.height(jQuery('.twc-container-outer').height() - 14); };
+                setPanelHeight();
+                jQuery(window).on('resize', setPanelHeight);
+
                 // @@NOTE: all the KPIs in one request (oTWC_dashBoardsUtils.js: runDashboards), values are keyed by KPI id
                 this.post({ action: 'get-dashboards' }, {}).then(res => {
                     var values = res?.values || {};
