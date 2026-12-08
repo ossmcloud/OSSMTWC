@@ -10,7 +10,8 @@ try {
     // ns.UpdateSiteFiles(@"C:\e_drive\OSSM Developments\OSSMTWC\.docs\fileTransfer\Site_license_map.csv", "Licence Maps");
     // ns.UpdateEntityFiles(@"C:\e_drive\OSSM Developments\OSSMTWC\.docs\fileTransfer\Company_files.csv", TWCRecordType.COMPANY);
     // ns.UpdateEntityFiles(@"C:\e_drive\OSSM Developments\OSSMTWC\.docs\fileTransfer\Profile_files.csv", TWCRecordType.PROFILE);
-    ns.UpdateSdsFiles(@"C:\e_drive\OSSM Developments\OSSMTWC\.docs\fileTransfer\SDS_docs.csv");
+    // ns.UpdateSdsFiles(@"C:\e_drive\OSSM Developments\OSSMTWC\.docs\fileTransfer\SDS_docs.csv");
+    ns.UpdateSrfFiles(@"C:\e_drive\OSSM Developments\OSSMTWC\.docs\fileTransfer\SRF_Files.csv");
 
 
 

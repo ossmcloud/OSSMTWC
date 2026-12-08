@@ -104,6 +104,33 @@ public class NSEngineCsv {
     }
 
 
+    // SRF files: CSV columns [0] SRF ID (Radix SRF id), [1] id (Radix file id), ..., [last] path (e.g. /public/uploads/srf/6853/23269 or /public/uploads/towercom_response/23306)
+    // @@NOTE: the name column can contain commas (quoted), so the path is read from the LAST column; name / type / description come from RadixDB (file has no extension)
+    public void UpdateSrfFiles(string csvFileName) {
+        Console.WriteLine($"TRANSFER SRF FILE: {csvFileName}");
+
+        string[] fileLines = System.IO.File.ReadAllLines(csvFileName);
+        for (int lx = 1; lx < fileLines.Length; lx++) {
+            try {
+                if (string.IsNullOrWhiteSpace(fileLines[lx])) { continue; }
+
+                string[] fileValues = fileLines[lx].Split(',');
+                string srfId = fileValues[0].Trim();
+                string filePath = fileValues[fileValues.Length - 1].Trim().Replace("/public/uploads", @"C:\e_drive\.temp\twc-radix-data");
+
+                Console.Write($"Line: {lx}: {srfId} - {filePath.PadRight(100)} ");
+                (bool s, string r) = this.UploadFile(filePath, srfId, TWCRecordType.SRF, null);
+                LogFile.Log(Path.GetFileName(csvFileName), lx, filePath, r);
+
+            } catch (System.Exception ex) {
+                Console.Write($"ERROR: {ex.Message}");
+            }
+        }
+
+        Console.WriteLine();
+    }
+
+
     public (bool, string) UploadFile(string filePath, string radixId, string recordType, string targetFileName, string targetFolder = "", Dictionary<string, string>? extra = null) {
         bool success = false;
         string resp = string.Empty;

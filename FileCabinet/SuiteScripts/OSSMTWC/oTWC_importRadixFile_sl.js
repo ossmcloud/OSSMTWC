@@ -23,24 +23,35 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
                 // @@NOTE: get record type, based on it get record id using radix reference
                 var record = getRecordInfo(payload.recordType, payload.radixId, payload);
 
-                var check = coreSQL.first({
-                    query: `
-                        select  id
-                        from    ${twcFile.Type}
-                        where   ${twcFile.Fields.RECORD_TYPE} = '${payload.recordType}'
-                        and     ${twcFile.Fields.RECORD_ID} = '${record.id}'
-                        and     ${twcFile.Fields.NAME} = ?
-                    `,
-                    params: [payload.fileName]
-                });
-                if (check) { throw new Error(`A file with same name for same record already found`); }
-
                 // @@NOTE: get folder
                 var folder = getFolder(payload.recordType, record, payload);
 
+                var nsFileName = `${record.id}_${payload.fileName}`;
+                if (twcSrf.Type == payload.recordType) {
+                    // @@NOTE: an SRF can have different Radix files with the same name (e.g. same drawing uploaded by the customer and as Towercom response)
+                    //         so SRF files are unique by Radix file id: it goes in the File Cabinet file name and the duplicate check is done on it
+                    if (!payload.radixFileId) { throw new Error('No Radix file id provided (required for SRF files)'); }
+                    nsFileName = `${record.id}_${payload.radixFileId}_${payload.fileName}`;
+                    var checkNs = coreSQL.first({ query: `select id from file where folder = ? and name = ?`, params: [folder, nsFileName] });
+                    if (checkNs) { throw new Error(`Radix file ${payload.radixFileId} already imported for this SRF (file cabinet id ${checkNs.id})`); }
+
+                } else {
+                    var check = coreSQL.first({
+                        query: `
+                            select  id
+                            from    ${twcFile.Type}
+                            where   ${twcFile.Fields.RECORD_TYPE} = '${payload.recordType}'
+                            and     ${twcFile.Fields.RECORD_ID} = '${record.id}'
+                            and     ${twcFile.Fields.NAME} = ?
+                        `,
+                        params: [payload.fileName]
+                    });
+                    if (check) { throw new Error(`A file with same name for same record already found`); }
+                }
+
 
                 var fileId = file.create({
-                    name: `${record.id}_${payload.fileName}`,
+                    name: nsFileName,
                     fileType: nsFileUtils.getFileTypeFromExt(payload.fileName),
                     contents: payload.content,
                     encoding: file.Encoding.UTF8,
@@ -55,6 +66,9 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
                 if (twcSds.Type == payload.recordType) {
                     // @@NOTE: SDS pdf: file status follows the SDS status (same rule as modules/oTWC_sdsRender.js)
                     fileTypeInfo = { id: getSdsFileStatus(record.sds_status) };
+                } else if (twcSrf.Type == payload.recordType) {
+                    // @@NOTE: same type / status the portal uses for SRF attachments (ui/modules/oTWC_siteRequestUtils.js)
+                    fileTypeInfo = { id: twcUtils.SrfDeafultFileType.status };
                 } else {
                     fileTypeInfo = coreSQL.first(`
                         select  top 1 fs.id, fs.name
@@ -143,6 +157,10 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
                 var sdsType = twcUtils.getFileTypes({ filters: { [`t.${twcFileType.Fields.SDS}`]: 'T' } })[0];
                 if (!sdsType) { throw new Error('No SDS file type found (file type with SDS flag)'); }
                 return { name: sdsType.text, twcType: sdsType.value };
+            } else if (twcSrf.Type == payload.recordType) {
+                // @@NOTE: all SRF files are "SRF Attachment" (SB/LIVE id switched in twcUtils), the Radix type is kept in the meta data
+                var radixType = RADIX_FILE_TYPES.find(t => { return t.radixType == payload.fileType; });
+                return { radixType: radixType?.radixType || payload.fileType, radixName: radixType?.radixName, twcType: twcUtils.SrfDeafultFileType.id };
             } else {
                 return RADIX_FILE_TYPES.find(t => { return t.radixType == payload.fileType; })
             }
@@ -152,6 +170,21 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
             if (sdsStatus == twcUtils.SdsStatus.Current) { return twcUtils.FileStatus.Approved; }
             if (sdsStatus == twcUtils.SdsStatus.Superseded) { return twcUtils.FileStatus.Superseded; }
             return twcUtils.FileStatus.Pending;
+        }
+
+        function getSrfByRadixId(radixId) {
+            var srf = coreSQL.first({
+                query: `
+                    select  srf.id, srf.name, site.${twcSite.Fields.SITE_ID} as site_id
+                    from    ${twcSrf.Type} srf
+                    left join ${twcSite.Type} site on site.id = srf.${twcSrf.Fields.SITE}
+                    where   srf.${twcSrf.Fields.RADIX_ID} = ?
+                `,
+                params: [String(radixId).trim()]
+            });
+            if (!srf) { throw new Error(`No SRF found for Radix SRF id: ${radixId}`) }
+            if (!srf.site_id) { throw new Error(`SRF ${srf.name} [Radix: ${radixId}] found but no site assigned to it`) }
+            return srf;
         }
 
         function getRecordInfo(type, radixId, payload) {
@@ -176,17 +209,7 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
             } else if (twcSds.Type == type) {
                 // @@NOTE: the SDS radix id is not always set (SDS headers built by oTWC_srfWorkflowRadix.js do not set it)
                 //         so we find the SDS via its SRF (radixId = Radix SRF id), the Radix SDS id is only used as a cross-check
-                var srf = coreSQL.first({
-                    query: `
-                        select  srf.id, srf.name, site.${twcSite.Fields.SITE_ID} as site_id
-                        from    ${twcSrf.Type} srf
-                        left join ${twcSite.Type} site on site.id = srf.${twcSrf.Fields.SITE}
-                        where   srf.${twcSrf.Fields.RADIX_ID} = ?
-                    `,
-                    params: [String(radixId).trim()]
-                });
-                if (!srf) { throw new Error(`No SRF found for Radix SRF id: ${radixId}`) }
-                if (!srf.site_id) { throw new Error(`SRF ${srf.name} [Radix: ${radixId}] found but no site assigned to it`) }
+                var srf = getSrfByRadixId(radixId);
 
                 var rec = coreSQL.first(`
                     select  id, ${twcSds.Fields.STATUS} as sds_status, ${twcSds.Fields.PDF} as pdf, ${twcSds.Fields.RADIX_ID} as sds_radix_id
@@ -203,6 +226,9 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
                 rec.srf_name = srf.name;
                 rec.site_id = srf.site_id;
                 return rec;
+
+            } else if (twcSrf.Type == type) {
+                return getSrfByRadixId(radixId);
 
             } else {
                 throw new Error(`Invalid type: ${type}`);
@@ -222,6 +248,10 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
             } else if (twcSds.Type == type) {
                 // @@NOTE: same folder used by modules/oTWC_sdsRender.js
                 return nsFileUtils.createFolderIfNotExist(`${twcUtils.ROOT_FILE_FOLDER}/Sites/${record.site_id}/SDS/${record.srf_name}`);
+
+            } else if (twcSrf.Type == type) {
+                // @@NOTE: same folder the portal uses for SRF attachments (ui/modules/oTWC_siteRequestUtils.js, saveSiteSrfFile)
+                return nsFileUtils.createFolderIfNotExist(`${twcUtils.ROOT_FILE_FOLDER}/${record.site_id}/SRF/${record.name}`);
 
             } else {
                 throw new Error(`Invalid type: ${type}`);
