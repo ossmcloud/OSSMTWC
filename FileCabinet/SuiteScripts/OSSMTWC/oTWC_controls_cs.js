@@ -5,14 +5,14 @@
  */
 define(['N/xml', '/.bundle/548734/O/core.js', '/.bundle/548734/O/core.sql.js', './O/oTWC_dialogEx.js', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js',
     './data/oTWC_utils.js', './data/oTWC_site.js', './data/oTWC_config.js', './data/oTWC_configUIFields.js', './data/oTWC_rolePermission.js', './data/oTWC_configUIFields.js',
-    './ui/modules/oTWC_siteInfoUtils.js', './data/oTWC_saf.js', './data/oTWC_srfUI.js', './data/oTWC_equipment.js', './O/oTWC_nsFileUtils.js', './O/controls/oTWC_ui_ctrl.js',
+    './ui/modules/oTWC_siteInfoUtils.js', './data/oTWC_saf.js', './data/oTWC_srfUI.js', './data/oTWC_equipment.js', './O/controls/oTWC_ui_ctrl.js',
     './oTWC_otop_test.js', './data/oTWC_profileUI.js', './modules/oTWC_certStatusEngine.js', './data/oTWC_equipAction.js', './modules/oTWC_srfWorkflowEngine.js',
-    './modules/oTWC_srfWorkflowEngineUI.js', './ui/modules/oTWC_siteRequestUtils.js', './ui/modules/oTWC_siteAccessUtils.js', './modules/oTWC_sdsEngine.js', './modules/oTWC_sdsEngineUI.js', './ui/modules/oTWC_siteLocatorUtils.js', './data/oTWC_srfItem.js'],
+    './modules/oTWC_srfWorkflowEngineUI.js', './modules/oTWC_sdsEngine.js', './modules/oTWC_sdsEngineUI.js', './ui/modules/oTWC_siteLocatorUtils.js', './data/oTWC_srfItem.js', './modules/oTWC_poFix.js'],
     function (xml, core, coreSQL, dialog, recu,
         twcUtils, twcSite, twcConfig, configUIFields, rolePermission, twcConfigUIFields,
-        siteInfoUtils, twcSaf, twcSrfUI, twcEquipment, nsFileUtils, twcUI,
+        siteInfoUtils, twcSaf, twcSrfUI, twcEquipment, twcUI,
         otop, twcProfileUI, twcCertStatusEngine, twcEquipAction, twcSrfWorkflowEngine,
-        twcSrfWorkflowEngineUI, twcSiteRequestUtils, twcSiteAccessUtils, twcSdsEngine, twcSdsEngineUI, twcSiteLocatorUtils, twcSrfItem) {
+        twcSrfWorkflowEngineUI, twcSdsEngine, twcSdsEngineUI, twcSiteLocatorUtils, twcSrfItem, twcPoFix) {
         var _ui;
 
         function pageInit(context) {
@@ -56,6 +56,17 @@ define(['N/xml', '/.bundle/548734/O/core.js', '/.bundle/548734/O/core.sql.js', '
 
                 try {
 
+                    // @@NOTE: ONE-OFF FIX - purchase order item lines with a project but no line customer (logic in modules/oTWC_poFix.js)
+                    //         single PO test; the batch is the scheduled script svc/oTWC_poFix_svc.js
+                    var poId = prompt(`Purchase order internal id to fix? (POs to fix: see console)`);
+                    if (!poId) {
+                        console.log('POs to fix:', twcPoFix.getPoIds());
+                        return;
+                    }
+                    var dryRun = confirm(`PO ${poId}: DRY RUN? (OK = dry run, log only - Cancel = fix and save)`);
+                    var poRes = twcPoFix.fix(poId, { dryRun: dryRun, log: (level, message) => { console.log(`[${level}] ${message}`); } });
+                    console.table([poRes]);
+                    alert(`PO ${poRes.tranId || poId}${dryRun ? ' [DRY RUN]' : ''} - lines fixed: ${poRes.linesFixed} - skipped: ${poRes.linesSkipped} - saved: ${poRes.saved}${poRes.error ? ' - ERROR: ' + poRes.error : ''} (see console)`);
                     return;
 
                     // @@NOTE: ONE-OFF FIX - equipment 'Associated Equip Action' (custrecord_twc_equip_assoc_eq_action) lost (field deleted by mistake and re-created empty)
