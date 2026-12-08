@@ -543,7 +543,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         async function signSDS(page, srf, isTL) {
             try {
 
+                // @@NOTE: the server throws when the SDS PDF of a Radix migrated SRF is not there (oTWC_spaceRequest_sl.js: checkRadixSdsPdf): error shown, no dialog
                 var twcFile = await page.post({ action: 'get-sds-twc-file' }, { srf: srf.id })
+                if (twcFile?.error) { throw twcFile; }
                 var preview = await page.previewFile(twcFile, null, true);
 
                 var disclaimer = "By clicking the 'Approve & Sign SDS' button, you (as an authorised representative of the Operator identified in the SDS) indicate that the Operator accepts the terms set out in this SDS and that it agrees to be contractually bound by this SDS (issued pursuant to the Master Services and Licence Agreement in place with Towercom Limited). If the Operator does not agree to these terms of the SDS, please cancel this process by clicking the 'Cancel' button.";

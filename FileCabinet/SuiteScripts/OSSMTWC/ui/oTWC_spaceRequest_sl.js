@@ -234,6 +234,21 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
             var srfCustomer = coreSql.first(`select ${twcSrf.Fields.CUSTOMER} as customer from ${twcSrf.Type} where id = ${parseInt(srfId) || 0}`)?.customer;
             if (!twcConfig.canSeeSds(userInfo, srfCustomer)) { throw new Error('You do not have access to this SDS'); }
         }
+        // @@NOTE: Radix migrated SRF: the SDS is the PDF imported from Radix (same rule as ui/oTWC_print_srf_sds_sl.js), it must be there to sign / execute
+        //         (checked when the sign / execute dialog is opened, 'get-sds-twc-file', and again on 'sign-sds-tl'); returns true when the SRF was migrated from Radix
+        function checkRadixSdsPdf(srfId) {
+            var radixMigrated = coreSql.first(`select ${twcSrf.Fields.RADIX_MIGRATED} as radix from ${twcSrf.Type} where id = ${parseInt(srfId) || 0}`)?.radix == 'T';
+            if (!radixMigrated) { return false; }
+            var radixPdf = coreSql.first(`
+                select  f.${twcFile.Fields.FILE} as file_id
+                from    customrecord_twc_sds sds
+                join    ${twcFile.Type} f on f.id = sds.custrecord_twc_sds_pdf
+                where   sds.custrecord_twc_sds_srf = ${parseInt(srfId) || 0}
+                and     f.${twcFile.Fields.FILE} is not null
+            `)?.file_id;
+            if (!radixPdf) { throw new Error('The SDS PDF is not there: this SRF was migrated from Radix and its SDS PDF has not been imported'); }
+            return true;
+        }
 
         // @@NOTE: saving an SRF needs EDIT permission, a submitted SRF (not Draft / Feedback Issued) can only be edited by Towercom employees with FULL permission
         //         and never once cancelled / licence executed (same rules as the page: suiteLet.get forceViewOnly)
@@ -352,6 +367,7 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
             } else if (context.request.parameters.action == 'get-sds-twc-file') {
                 var payload = JSON.parse(context.request.body);
                 checkSdsAccess(userInfo, payload.srf);
+                checkRadixSdsPdf(payload.srf);
                 var f = coreSql.first(`select custrecord_twc_sds_pdf as twc_file from customrecord_twc_sds where custrecord_twc_sds_srf = ${parseInt(payload.srf) || 0}`)?.twc_file;
                 return { twcFile: f }
 
@@ -365,8 +381,10 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
             } else if (context.request.parameters.action == 'sign-sds-tl') {
                 var payload = JSON.parse(context.request.body);
                 payload.isTLSignature = true;
+                // @@NOTE: Radix migrated SRF: the imported PDF must be there and it is NOT re-rendered (the migrated SDS has no items, rendering would replace the imported PDF)
+                var radixMigrated = checkRadixSdsPdf(payload.srf);
                 var resp = twcSrfWorkflowEngine.postSignature(userInfo, payload)
-                twcSdsRender.renderSDS(context, resp.srf, true);    // @@NOTE: this will force the PDF to be recreated and saved
+                if (!radixMigrated) { twcSdsRender.renderSDS(context, resp.srf, true); }    // @@NOTE: this will force the PDF to be recreated and saved
                 return resp;
 
             } else if (context.request.parameters.action == 'get-customer-site-id') {
