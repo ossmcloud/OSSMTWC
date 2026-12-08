@@ -136,10 +136,13 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         ${twcSrf.Fields.RADIX_MIGRATED} as radix_migrated, ${twcSrf.Fields.FEEDBACK_LOOP_ITERATIONS} as iterations,
                         ${twcSrf.Fields.SITE} as site, ${twcSrf.Fields.CUSTOMER} as customer, ${twcSrf.Fields.POWER_NOTES} as power_notes,
                         ${twcSrf.Fields.SRF_SUBMITTED_BY} as submitted_by,
+                        ${twcSrf.Fields.LICENSE_REQUESTED_BY} as lic_req_by, ${twcSrf.Fields.LICENCE_PACK_SIGNED_BY} as pack_signed_by,
+                        ${twcSrf.Fields.LICENCE_PACK_REVIEWER} as pack_reviewer, ${twcSrf.Fields.TL_DRAWING_ASSIGNED_TO} as tl_drawing_by,
+                        (select min(p.id) from customrecord_twc_prof p where p.custrecord_twc_prof_username = s.${twcSrf.Fields.LICENCE_PACK_EXECUTED_BY}) as pack_exec_by,
                         TO_CHAR(${twcSrf.Fields.SRF_REQUESTED_DATE}, 'YYYY-MM-DD') as requested_date,
                         TO_CHAR(${twcSrf.Fields.WORKS_PERMITTED_DATE}, 'YYYY-MM-DD') as permit_date
-                from    ${twcSrf.Type}
-                where   id = ${parseInt(srfId) || 0}
+                from    ${twcSrf.Type} s
+                where   s.id = ${parseInt(srfId) || 0}
             `);
             if (!srf) { throw new Error(`No SRF found for id: ${srfId}`); }
             srf.status = parseInt(srf.status);
@@ -306,6 +309,22 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                             item.actual = srf.permit_date || null;
                         } else {
                             item.actual = srfActual(stage);
+                        }
+                    }
+                    // @@NOTE: 'by' (workflow item profile) of the completed licence stages, copied from the SRF as the engine writes them
+                    //         (acceptSrf: licence requested by, postSignature: pack signed by / pack executed by, an employee => its profile)
+                    //         SDS Pack Produced and SDS Pack Reviewed: the licence pack reviewer, TL Drawing: the TL drawing assigned to
+                    if (item.status == WS.COMPLETED) {
+                        if (role == ROLE.TL_DRAWING) {
+                            item.profile = srf.tl_drawing_by || null;
+                        } else if (role == ROLE.LIC_REQUESTED) {
+                            item.profile = srf.lic_req_by || null;
+                        } else if (role == ROLE.PRODUCED || role == ROLE.REVIEWED) {
+                            item.profile = srf.pack_reviewer || null;
+                        } else if (role == ROLE.SIGNED) {
+                            item.profile = srf.pack_signed_by || null;
+                        } else if (role == ROLE.EXECUTED) {
+                            item.profile = srf.pack_exec_by || null;
                         }
                     }
                     items.push(item);

@@ -1301,7 +1301,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 null, null,
             ]
 
-            recu.submit(twcSrf.Type, options.srf, fields, values);
+            // @@NOTE: Radix migrated SRF: the SRF record is left as migrated (the workflow is rebuilt from it, modules/oTWC_srfWorkflowRadix.js)
+            var radixMigrated = coreSql.first(`select ${twcSrf.Fields.RADIX_MIGRATED} as radix from ${twcSrf.Type} where id = ${options.srf}`)?.radix == 'T';
+            if (!radixMigrated) { recu.submit(twcSrf.Type, options.srf, fields, values); }
 
             var sds = coreSql.first(`select id, ${twcSds.Fields.PDF} as file_id from ${twcSds.Type} where ${twcSds.Fields.SRF} = ${options.srf}`);
             if (sds) {

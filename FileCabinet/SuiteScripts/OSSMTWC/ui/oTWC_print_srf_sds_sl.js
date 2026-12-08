@@ -3,23 +3,32 @@
  * @NScriptType Suitelet
  */
 
-define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', '../modules/oTWC_sdsRender.js', '../data/oTWC_sds.js', '../data/oTWC_file.js', '../data/oTWC_site.js', '../data/oTWC_config.js'],
-    (file, core, coreSql, sdsRender, twcSds, twcFile, twcSite, twcConfig) => {
+define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', '../modules/oTWC_sdsRender.js', '../data/oTWC_sds.js', '../data/oTWC_file.js', '../data/oTWC_site.js', '../data/oTWC_config.js', '../data/oTWC_srf.js', '../data/oTWC_utils.js'],
+    (file, core, coreSql, sdsRender, twcSds, twcFile, twcSite, twcConfig, twcSrf, twcUtils) => {
+
+        // @@NOTE: Radix migrated SRF from Licence Requested on: the SDS is the PDF imported from Radix, it is never rendered (the migrated SDS has no items)
+        const RADIX_PDF_STATUS = [twcUtils.SrfStatus.LicenceRequested, twcUtils.SrfStatus.LicenceIssued, twcUtils.SrfStatus.LicenceSigned, twcUtils.SrfStatus.LicenceExecuted, twcUtils.SrfStatus.Completed];
 
         const onRequest = (context) => {
             try {
                 // @@IMPORTANT: the SDS is customer information only: agent pass (contractor) users can never see / print it (oTWC_config.js: canSeeSds)
                 //              userInfo with the context: the SDS permission ('SDS Files' feature) is checked too (client request, NEXUS permissions)
                 var userInfo = twcConfig.userInfo(context);
+                var radixPdfOnly = false;
                 if (!context.request.parameters.sdsId) {
-                    var srfCustomer = coreSql.first(`select custrecord_twc_srf_cust as customer from customrecord_twc_srf where id = ${parseInt(context.request.parameters.recId) || 0}`)?.customer;
-                    if (!twcConfig.canSeeSds(userInfo, srfCustomer)) { throw new Error('You do not have access to this SDS'); }
+                    var srfInfo = coreSql.first(`
+                        select  ${twcSrf.Fields.CUSTOMER} as customer, ${twcSrf.Fields.RADIX_MIGRATED} as radix_migrated, ${twcSrf.Fields.SRF_STATUS} as status
+                        from    ${twcSrf.Type}
+                        where   id = ${parseInt(context.request.parameters.recId) || 0}
+                    `);
+                    if (!twcConfig.canSeeSds(userInfo, srfInfo?.customer)) { throw new Error('You do not have access to this SDS'); }
+                    radixPdfOnly = srfInfo?.radix_migrated == 'T' && RADIX_PDF_STATUS.indexOf(parseInt(srfInfo.status)) >= 0;
                 } else if (twcConfig.getFeatureLevel(userInfo, 'otwc_sdsfiles_sl') < twcConfig.PERMISSION_LEVEL.VIEW) {
                     throw new Error('You do not have access to this SDS');
                 }
 
                 var pdfFile = null;
-                if (context.request.parameters.fromFile == 'T') {
+                if (context.request.parameters.fromFile == 'T' || radixPdfOnly) {
                     // @@NOTE: the SDS is identified by its SRF (recId) or directly by its id (sdsId, TL SDS Files page: oTWC_sdsFiles.js)
                     var whereClause = `sds.${twcSds.Fields.SRF} = ${parseInt(context.request.parameters.recId) || 0}`;
                     if (context.request.parameters.sdsId) {
@@ -45,6 +54,7 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 }
                 // @@NOTE: an SDS requested by id must never fall back to rendering (no SRF id), not found = not allowed or no PDF
                 if (!pdfFile && context.request.parameters.sdsId) { throw new Error('SDS PDF not found'); }
+                if (!pdfFile && radixPdfOnly) { throw new Error('The SDS PDF is not there: this SRF was migrated from Radix and its SDS PDF has not been imported'); }
                 if (!pdfFile) {
                     // @@NOTE: this should only happen when the file is generated, reviewed, signed and executed
                     pdfFile = sdsRender.renderSDS(context, context.request.parameters.recId, context.request.parameters.forceSave == 'T');
