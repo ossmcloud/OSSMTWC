@@ -4,8 +4,8 @@
  *@NModuleScope public
  *@NAmdConfig  /SuiteBundles/Bundle 548734/O/config.json
  */
-define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', './O/oTWC_nsFileUtils.js', './data/oTWC_utils.js', './data/oTWC_file.js', './data/oTWC_fileType.js', './data/oTWC_company.js', './data/oTWC_profile.js', './data/oTWC_site.js', './data/oTWC_srf.js', './data/oTWC_sds.js'],
-    function (file, uis, core, coreSQL, recu, nsFileUtils, twcUtils, twcFile, twcFileType, twcCompany, twcProfile, twcSite, twcSrf, twcSds) {
+define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', './O/oTWC_nsFileUtils.js', './data/oTWC_utils.js', './data/oTWC_file.js', './data/oTWC_fileType.js', './data/oTWC_company.js', './data/oTWC_profile.js', './data/oTWC_site.js', './data/oTWC_srf.js', './data/oTWC_sds.js', './data/oTWC_saf.js'],
+    function (file, uis, core, coreSQL, recu, nsFileUtils, twcUtils, twcFile, twcFileType, twcCompany, twcProfile, twcSite, twcSrf, twcSds, twcSaf) {
         var suiteLet = uis.new({ title: 'Radix File Import Utility' });
         suiteLet.get = (context, s) => {
 
@@ -104,6 +104,57 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
                 }
 
                 return { status: 'success', message: `twc file id: ${f.id}` }
+
+            } else if (context.request.parameters.action == 'link-saf-file') {
+                // @@NOTE: Radix SAF files are the contractor company H&S Plans / Method Statements, already imported on the company (Company_files.csv)
+                //         so nothing is uploaded: the company twc file is found by its Radix file id and linked to the SAF H&S / Method Statement fields
+                //         (same fields the portal sets, ui/modules/oTWC_siteAccessUtils.js)
+                var payload = JSON.parse(context.request.body);
+                if (!payload.radixFileId) { throw new Error('No Radix file id provided'); }
+
+                var saf = coreSQL.first({ query: `select id, name from ${twcSaf.Type} where ${twcSaf.Fields.RADIX_ID} = ?`, params: [String(payload.radixId).trim()] });
+                if (!saf) { throw new Error(`No SAF found for Radix SAF id: ${payload.radixId}`) }
+
+                var company = getRecordInfo(twcCompany.Type, payload.radixCompanyId);
+
+                // @@NOTE: imported twc files keep the Radix file id in the meta data (JSON): {"radixType":...,"radixFileId":"5046",...}
+                var twcFileInfo = coreSQL.first({
+                    query: `
+                        select  f.id, f.name, ft.custrecord_twc_file_type_hs as health_safety, ft.custrecord_twc_file_type_method as method_stat
+                        from    ${twcFile.Type} f
+                        left join customrecord_twc_file_type ft on ft.id = f.${twcFile.Fields.R_TYPE}
+                        where   f.${twcFile.Fields.RECORD_TYPE} = '${twcCompany.Type}'
+                        and     f.${twcFile.Fields.RECORD_ID} = ${parseInt(company.id) || 0}
+                        and     f.${twcFile.Fields.META_DATA} like ?
+                    `,
+                    params: [`%"radixFileId":"${String(payload.radixFileId).trim()}"%`]
+                });
+                if (!twcFileInfo) { throw new Error(`Company file not found (Radix file id ${payload.radixFileId}, company Radix id ${payload.radixCompanyId}): import the company files first`) }
+
+                // @@NOTE: H&S or Method Statement: from the twc file type flags (as the portal does), the Radix file type is used if the type has neither flag
+                var isHs = twcFileInfo.health_safety == 'T';
+                var isMs = twcFileInfo.method_stat == 'T';
+                if (!isHs && !isMs) {
+                    isHs = payload.fileType == 'H&S Plan';
+                    isMs = payload.fileType == 'Method Statement';
+                }
+                if (!isHs && !isMs) { throw new Error(`Company file ${twcFileInfo.name} (twc file id ${twcFileInfo.id}) is neither an H&S Plan nor a Method Statement`) }
+
+                var safRec = twcSaf.get(saf.id);
+                var hs = toIdList(safRec.health_and_Safety);
+                var ms = toIdList(safRec.methodStatement);
+                var fileId = String(twcFileInfo.id);
+                if ((!isHs || hs.includes(fileId)) && (!isMs || ms.includes(fileId))) {
+                    throw new Error(`Company file ${twcFileInfo.name} (twc file id ${fileId}) already linked to SAF ${saf.name}`);
+                }
+                if (isHs && !hs.includes(fileId)) { hs.push(fileId); }
+                if (isMs && !ms.includes(fileId)) { ms.push(fileId); }
+                safRec.health_and_Safety = hs;
+                safRec.methodStatement = ms;
+                safRec.save();
+
+                return { status: 'success', message: `SAF ${saf.name}: linked twc file id ${fileId} as ${isHs ? 'H&S' : ''}${isHs && isMs ? ' / ' : ''}${isMs ? 'Method Statement' : ''}` }
+
             } else {
                 throw new Error('Invalid or unrecognised action :(');
             }
@@ -170,6 +221,12 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
             if (sdsStatus == twcUtils.SdsStatus.Current) { return twcUtils.FileStatus.Approved; }
             if (sdsStatus == twcUtils.SdsStatus.Superseded) { return twcUtils.FileStatus.Superseded; }
             return twcUtils.FileStatus.Pending;
+        }
+
+        function toIdList(value) {
+            if (!value) { return []; }
+            var list = Array.isArray(value) ? value : String(value).split(/[,\u0005]/);
+            return list.map(v => { return String(v).trim(); }).filter(v => { return v; });
         }
 
         function getSrfByRadixId(radixId) {

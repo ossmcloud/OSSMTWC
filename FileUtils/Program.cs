@@ -11,7 +11,8 @@ try {
     // ns.UpdateEntityFiles(@"C:\e_drive\OSSM Developments\OSSMTWC\.docs\fileTransfer\Company_files.csv", TWCRecordType.COMPANY);
     // ns.UpdateEntityFiles(@"C:\e_drive\OSSM Developments\OSSMTWC\.docs\fileTransfer\Profile_files.csv", TWCRecordType.PROFILE);
     // ns.UpdateSdsFiles(@"C:\e_drive\OSSM Developments\OSSMTWC\.docs\fileTransfer\SDS_docs.csv");
-    ns.UpdateSrfFiles(@"C:\e_drive\OSSM Developments\OSSMTWC\.docs\fileTransfer\SRF_Files.csv");
+    // ns.UpdateSrfFiles(@"C:\e_drive\OSSM Developments\OSSMTWC\.docs\fileTransfer\SRF_Files.csv");
+    ns.LinkSafFiles(@"C:\e_drive\OSSM Developments\OSSMTWC\.docs\fileTransfer\SAF_Files.csv");
 
 
 

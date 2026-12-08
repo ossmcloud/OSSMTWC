@@ -131,6 +131,62 @@ public class NSEngineCsv {
     }
 
 
+    // SAF files: CSV columns [0] SAF ID (Radix SAF id), [1] file_id (Radix file id), [2] File Type (H&S Plan / Method Statement), [3] Company RADIX ID
+    // @@NOTE: these are the contractor company H&S / Method Statement files, already imported on the company (Company_files.csv)
+    //         nothing is uploaded: the suitelet links the existing company file to the SAF
+    public void LinkSafFiles(string csvFileName) {
+        Console.WriteLine($"LINK SAF FILE: {csvFileName}");
+
+        string[] fileLines = System.IO.File.ReadAllLines(csvFileName);
+        for (int lx = 1; lx < fileLines.Length; lx++) {
+            if (string.IsNullOrWhiteSpace(fileLines[lx])) { continue; }
+            string resp = string.Empty;
+            string label = string.Empty;
+            try {
+                string[] fileValues = fileLines[lx].Split(',');
+                string safId = fileValues[0].Trim();
+                string fileId = fileValues[1].Trim();
+                label = $"SAF {safId} - Radix file {fileId}";
+
+                Console.Write($"Line: {lx}: SAF {safId} - file {fileId} ");
+                resp = PostToNs("link-saf-file", new Dictionary<string, string> {
+                    { "recordType", TWCRecordType.SAF },
+                    { "radixId", safId },
+                    { "radixFileId", fileId },
+                    { "fileType", fileValues[2].Trim() },
+                    { "radixCompanyId", fileValues[3].Trim() },
+                });
+
+            } catch (System.Exception ex) {
+                Console.Write($"ERROR: {ex.Message}");
+                resp = $"ERROR: {ex.Message}";
+
+            } finally {
+                Console.WriteLine();
+            }
+            LogFile.Log(Path.GetFileName(csvFileName), lx, label, resp);
+        }
+
+        Console.WriteLine();
+    }
+
+
+    // posts the payload to the import suitelet, throws if the suitelet returns an error, returns the response message
+    private string PostToNs(string action, Dictionary<string, string> payload) {
+        HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, $"{URL}&action={action}");
+        request.Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(payload));
+
+        JObject jResponse = null;
+        HttpResponseMessage response = _nsClient.Send(request);
+        using (StreamReader reader = new StreamReader(response.Content.ReadAsStream())) { jResponse = new JObject(reader.ReadToEnd()); }
+
+        if (jResponse.HasProperty("error")) { throw new Exception(jResponse.GetString("error")); }
+        Console.Write(jResponse.GetString("message"));
+
+        return jResponse.GetString("message");
+    }
+
+
     public (bool, string) UploadFile(string filePath, string radixId, string recordType, string targetFileName, string targetFolder = "", Dictionary<string, string>? extra = null) {
         bool success = false;
         string resp = string.Empty;
@@ -175,17 +231,7 @@ public class NSEngineCsv {
             }
             payload["content"] = base64String;
 
-            HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, $"{URL}&action=upload-file");
-            request.Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(payload));
-
-            JObject jResponse = null;
-            HttpResponseMessage response = _nsClient.Send(request);
-            using (StreamReader reader = new StreamReader(response.Content.ReadAsStream())) { jResponse = new JObject(reader.ReadToEnd()); }
-
-            if (jResponse.HasProperty("error")) { throw new Exception(jResponse.GetString("error")); }
-            Console.Write(jResponse.GetString("message"));
-
-            resp = jResponse.GetString("message");
+            resp = PostToNs("upload-file", payload);
             if (fileInfo != null && fileInfo.Deleted) { resp += " WARN: File is flagged as deleted in Radix"; }
 
             success = true;
