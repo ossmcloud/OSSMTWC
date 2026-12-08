@@ -68,7 +68,43 @@ public class NSEngineCsv {
 
 
 
-    public (bool, string) UploadFile(string filePath, string radixId, string recordType, string targetFileName, string targetFolder = "") {
+    // SDS files: CSV columns [0] RADIX SDS ID, [1] SRF (RADIX SRF ID), [5] Radix Location
+    // the pdf path is built from the SRF id (Radix Location / File Name columns are not reliable): srf\{srfId}\sds\full_sds_{srfId}.pdf
+    // the suitelet finds the SDS via the SRF radix id and uses the SDS radix id as a cross-check
+    public void UpdateSdsFiles(string csvFileName) {
+        Console.WriteLine($"TRANSFER SDS FILE: {csvFileName}");
+
+        string[] fileLines = System.IO.File.ReadAllLines(csvFileName);
+        for (int lx = 1; lx < fileLines.Length; lx++) {
+            try {
+                if (string.IsNullOrWhiteSpace(fileLines[lx])) { continue; }
+
+                string[] fileValues = fileLines[lx].Split(',');
+                string sdsId = fileValues[0].Trim();
+                string srfId = fileValues[1].Trim();
+                string filePath = Path.Join(@"C:\e_drive\.temp\twc-radix-data\srf", srfId, "sds", $"full_sds_{srfId}.pdf");
+
+                Console.Write($"Line: {lx}: {srfId} - {filePath.PadRight(100)} ");
+                if (!File.Exists(filePath)) {
+                    string skip = $"SKIPPED: no SDS file on disk ({(fileValues.Length > 5 ? fileValues[5].Trim() : "")})";
+                    Console.WriteLine(skip);
+                    LogFile.Log(Path.GetFileName(csvFileName), lx, filePath, skip);
+                    continue;
+                }
+
+                (bool s, string r) = this.UploadFile(filePath, srfId, TWCRecordType.SDS, null, "", new Dictionary<string, string> { { "radixSdsId", sdsId } });
+                LogFile.Log(Path.GetFileName(csvFileName), lx, filePath, r);
+
+            } catch (System.Exception ex) {
+                Console.Write($"ERROR: {ex.Message}");
+            }
+        }
+
+        Console.WriteLine();
+    }
+
+
+    public (bool, string) UploadFile(string filePath, string radixId, string recordType, string targetFileName, string targetFolder = "", Dictionary<string, string>? extra = null) {
         bool success = false;
         string resp = string.Empty;
         try {
@@ -97,17 +133,20 @@ public class NSEngineCsv {
             byte[] fileBytes = File.ReadAllBytes(filePath);
             string base64String = Convert.ToBase64String(fileBytes);
 
-            dynamic payload = new {
-                recordType = recordType,
-                radixId = radixId,
-                fileType = fileType,
-                fileName = string.IsNullOrEmpty(targetFileName) ? fileName : targetFileName,
-                folder = targetFolder,
-                submitted = submitted,
-                description = descr,
-                radixFileId = radixFileId,
-                content = base64String,
+            Dictionary<string, string> payload = new Dictionary<string, string> {
+                { "recordType", recordType },
+                { "radixId", radixId },
+                { "fileType", fileType },
+                { "fileName", string.IsNullOrEmpty(targetFileName) ? fileName : targetFileName },
+                { "folder", targetFolder },
+                { "submitted", submitted },
+                { "description", descr },
+                { "radixFileId", radixFileId },
             };
+            if (extra != null) {
+                foreach (var kv in extra) { payload[kv.Key] = kv.Value; }
+            }
+            payload["content"] = base64String;
 
             HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, $"{URL}&action=upload-file");
             request.Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(payload));

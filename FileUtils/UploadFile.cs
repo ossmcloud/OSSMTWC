@@ -49,6 +49,10 @@ public class TWCRecordType {
     public const string COMPANY = "customrecord_twc_company";
     public const string PROFILE = "customrecord_twc_prof";
     public const string SITE = "customrecord_twc_site";
+    public const string SRF = "customrecord_twc_srf";
+    public const string SDS = "customrecord_twc_sds";
+    public const string SAF = "customrecord_twc_saf";
+    public const string TROUBLE_TICKET = "customrecord_twc_trbl_tkt";
 }
 
 
