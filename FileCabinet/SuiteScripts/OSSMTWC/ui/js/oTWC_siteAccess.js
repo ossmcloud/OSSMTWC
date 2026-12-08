@@ -1530,7 +1530,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
             photosReviewed() {
                 try {
-                    var list = this.postSync({ action: 'saf-action-list' }, { id: this.data.siteAccessInfo.id, actionStatus: twcUtils.SafActionStatus.Pending, showSelect: true });
+                    var list = this.postSync({ action: 'saf-action-list' }, { id: this.data.siteAccessInfo.id, actionStatus: [twcUtils.SafActionStatus.Pending, twcUtils.SafActionStatus.AwaitingPhotos], showSelect: true });
                     var formHtml = jQuery(`
                         <div style="padding: 3px 0px 7px 0px; color: var(--label-color); font-style: italic;">The review will be sent for approval before it is issued to the SAF submitter.</div>
                         ${twcUI.render({ type: twcUI.CTRL_TYPE.TEXTAREA, id: 'comment', label: 'Review Comment', width: '100%', rows: 5, value: this.data.siteAccessInfo[twcSaf.Fields.PROPOSED_REVIEW_COMMENT] || this.data.siteAccessInfo[twcSaf.Fields.REVIEW_COMMENT], mandatory: true, lineBreak: true })}
@@ -1580,7 +1580,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     // @@NOTE: same equipment actions table as the reviewer dialog (photosReviewed): pending actions, the ones marked as completed by the reviewer are ticked
                     //         Issue 320 (client request): the approver can change the selection (e.g. confirm a cabin / GIE the reviewer had no photo of),
                     //         the approval applies the approver's selection (oTWC_siteAccessUtils.js: approveSafReview). It used to be read only
-                    var list = this.postSync({ action: 'saf-action-list' }, { id: this.data.siteAccessInfo.id, actionStatus: twcUtils.SafActionStatus.Pending, showSelect: true });
+                    var list = this.postSync({ action: 'saf-action-list' }, { id: this.data.siteAccessInfo.id, actionStatus: [twcUtils.SafActionStatus.Pending, twcUtils.SafActionStatus.AwaitingPhotos], showSelect: true });
                     var reviewedIds = (review.actions || []).map(a => { return parseInt(a.id); });
 
                     var formHtml = jQuery(`

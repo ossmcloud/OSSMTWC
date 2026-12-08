@@ -1401,11 +1401,14 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         function getSafActions(saf) {
             var safActions = [];
             var actionStatusFilter = '';
-            if (saf.actionStatus) {
-                actionStatusFilter = `and sa.custrecord_twc_saf_a_status = ${saf.actionStatus}`;
+            // @@NOTE: one status or a list (completion photos review / approval: Pending + Awaiting Photos, same as oTWC_siteAccessUtils.js: validateAndCompleteActions)
+            var actionStatuses = (Array.isArray(saf.actionStatus) ? saf.actionStatus : [saf.actionStatus]).map(s => { return parseInt(s); }).filter(s => { return !isNaN(s); });
+            if (actionStatuses.length > 0) {
+                actionStatusFilter = `and sa.custrecord_twc_saf_a_status in (${actionStatuses.join(', ')})`;
             }
             // @@NOTE: height on tower / azimuth / b-end / type opt (feeder type) as in getSrfActions: Unlicence => values from the equipment, otherwise from the SRF item
             //         (rows from getSrfActions are added to the SAF equipment actions table client side, so the two must return the same columns)
+            // @@NOTE: SRF item / equipment are left joins: a Radix migrated EA can have no SRF item (data_migration/oTWC_dm_srf.js leaves it empty when it cannot be matched)
             coreSQL.each(`
                 select  sa.id, 
                         sa.custrecord_twc_saf_a_status, BUILTIN.DF(sa.custrecord_twc_saf_a_status) as custrecord_twc_saf_a_status_name,
@@ -1425,8 +1428,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         e.custrecord_twc_equip_tme_group as eq_tme_group, e.custrecord_twc_equip_make as eq_make, e.custrecord_twc_equip_model as eq_model
                 from    customrecord_twc_saf_action sa
                 join    customrecord_twc_eq_action a on a.id = sa.custrecord_twc_saf_a_ea
-                join 	customrecord_twc_srf_itm srfi on srfi.id = a.custrecord_twc_eq_action_srf_item
-                join    customrecord_twc_equip e on e.id = a.custrecord_twc_eq_action_eq
+                left join customrecord_twc_srf_itm srfi on srfi.id = a.custrecord_twc_eq_action_srf_item
+                left join customrecord_twc_equip e on e.id = a.custrecord_twc_eq_action_eq
                 where   sa.custrecord_twc_saf_a_saf = ${saf.id}
                 ${actionStatusFilter}
                 order by srfi.id 
