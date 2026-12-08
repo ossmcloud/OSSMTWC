@@ -4,8 +4,8 @@
  */
 // @@NOTE: Radix data migration: Nexus (external) users import handler
 //         step 'users': per row (one profile)
-//           - validates: profile found by 'NEXUS Profile Internal ID' (= profile Radix entry number custrecord_twc_prof_radix_entry_num), profile name = 'RADIX PROFILE NAME',
-//             profile email (when not empty) = 'Profile mail address'
+//           - validates: profile found by 'RADIX ID' (= profile Radix entry number custrecord_twc_prof_radix_entry_num), profile name = 'RADIX PROFILE NAME',
+//             profile email (when not empty) = 'Profile mail address'; 'NEXUS Profile Internal ID' (when not empty) <> profile internal id is a warning
 //           - finds (by email) or creates the contact of the profile company customer (custrecordtwc_entity)
 //           - customer access (customer 'contactroles' sublist): role 'TWC Customer Center'; 'Access' (giveaccess) off for a new contact,
 //             left as is for an existing one
@@ -28,17 +28,19 @@ define(['N/record', '../data/oTWC_profile.js', '../data/oTWC_company.js', './oTW
             COMPANY: 'COMPANY',
             COMPANY_ENTITY: 'NEXUS Company Entity',
             PROFILE_ID: 'NEXUS Profile Internal ID',
+            RADIX_ID: 'RADIX ID',
             EMAIL: 'Profile mail address'
         }
 
-        const REQUIRED_COLUMNS = [COL.PROFILE_NAME, COL.USER_ROLE, COL.PROFILE_ID, COL.EMAIL];
+        const REQUIRED_COLUMNS = [COL.PROFILE_NAME, COL.USER_ROLE, COL.RADIX_ID, COL.EMAIL];
 
         // @@NOTE: NetSuite role given to the contact on the customer access (looked up by name)
         const CUSTOMER_CENTER_ROLE = 'TWC Customer Center';
 
         const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        function profileId(row) { return dmCsv.text(row[COL.PROFILE_ID]); }
+        // @@NOTE: the profile is located by its Radix entry number ('RADIX ID'), not by 'NEXUS Profile Internal ID'
+        function profileId(row) { return dmCsv.text(row[COL.RADIX_ID]); }
 
         function message(notes, warnings) {
             return notes.concat(warnings.map(w => { return `WARNING: ${w}`; })).join('; ');
@@ -61,7 +63,7 @@ define(['N/record', '../data/oTWC_profile.js', '../data/oTWC_company.js', './oTW
             var L = {
                 customerCenterRole: roles[0].id,
                 nexusRole: dmLookups.byName('Nexus role', 'customrecord_twc_role'),
-                // @@NOTE: profiles by Radix entry number: the 'NEXUS Profile Internal ID' column holds the Radix profile entry number, not the NetSuite internal id
+                // @@NOTE: profiles by Radix entry number (the 'RADIX ID' column)
                 profile: new dmLookups.LookupMap('profile', dmLookups.runAll(`
                     select  id, name, ${PF.RADIX_PROFILE_TABLE_ENTRY_NUMBER} as radixnum, ${PF.COMPANY} as company, ${PF.E_MAIL} as email, ${PF.USERNAME} as username
                     from    ${twcProfile.Type}
@@ -121,14 +123,14 @@ define(['N/record', '../data/oTWC_profile.js', '../data/oTWC_company.js', './oTW
         // ---------------------------------------------------------------------------------------------
         function processUser(row, ctx) {
             var L = lookups(ctx);
-            var pid = dmCsv.required(profileId(row), COL.PROFILE_ID);
+            var pid = dmCsv.required(profileId(row), COL.RADIX_ID);
             var t = (col) => { return dmCsv.text(row[col]); };
             var get = dmCsv.collector();
             var notes = [];
             var warnings = [];
 
             // @@NOTE: validations
-            var profile = get(() => { return L.profile.resolveRow(pid, COL.PROFILE_ID); });
+            var profile = get(() => { return L.profile.resolveRow(pid, COL.RADIX_ID); });
             var csvName = t(COL.PROFILE_NAME);
             var email = t(COL.EMAIL);
             get(() => {
@@ -144,6 +146,10 @@ define(['N/record', '../data/oTWC_profile.js', '../data/oTWC_company.js', './oTW
                 if (profile.email && email && dmCsv.key(profile.email) != dmCsv.key(email)) {
                     get(() => { throw new dmCsv.RowError(`${COL.EMAIL}: '${email}' does not match the profile email '${profile.email}'`); });
                 }
+                var csvProfileId = t(COL.PROFILE_ID);
+                if (csvProfileId && csvProfileId != String(profile.id)) {
+                    warnings.push(`${COL.PROFILE_ID} '${csvProfileId}' is not the internal id of the profile found by ${COL.RADIX_ID} (${profile.id})`);
+                }
             }
             var nexusRole = get(() => { return L.nexusRole.resolve(dmCsv.required(t(COL.USER_ROLE), COL.USER_ROLE), COL.USER_ROLE); });
 
@@ -151,8 +157,8 @@ define(['N/record', '../data/oTWC_profile.js', '../data/oTWC_company.js', './oTW
             var company = null;
             if (profile) {
                 company = get(() => {
-                    if (!profile.company) { throw new dmCsv.RowError(`${COL.PROFILE_ID}: profile ${profile.id} (Radix entry ${pid}) has no company`); }
-                    var c = L.company.resolveRow(profile.company, COL.PROFILE_ID);
+                    if (!profile.company) { throw new dmCsv.RowError(`${COL.RADIX_ID}: profile ${profile.id} (Radix entry ${pid}) has no company`); }
+                    var c = L.company.resolveRow(profile.company, COL.RADIX_ID);
                     if (!c.entity) { throw new dmCsv.RowError(`company '${c.name}' has no NetSuite entity`); }
                     if (!c.customer) { throw new dmCsv.RowError(`company '${c.name}': NetSuite entity ${c.entitycode || c.entity} is not a customer`); }
                     return c;
@@ -184,7 +190,7 @@ define(['N/record', '../data/oTWC_profile.js', '../data/oTWC_company.js', './oTW
                 if (contact && String(contact.id) == String(profile.username)) {
                     return { result: Result.SKIPPED_DUPLICATE, radixId: pid, nsRecordType: twcProfile.Type, nsId: profile.id, message: `profile already linked to contact ${contact.id}` };
                 }
-                throw new dmCsv.RowError(`${COL.PROFILE_ID}: profile ${profile.id} (Radix entry ${pid}) is already linked to user ${profile.username}${contact ? ` (contact found by email: ${contact.id})` : ''}`);
+                throw new dmCsv.RowError(`${COL.RADIX_ID}: profile ${profile.id} (Radix entry ${pid}) is already linked to user ${profile.username}${contact ? ` (contact found by email: ${contact.id})` : ''}`);
             }
 
             var values = { [PF.NEXUS_ROLE]: nexusRole };
