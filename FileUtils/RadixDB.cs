@@ -6,7 +6,7 @@ public class RadixDB {
 
 
     public RadixFileInfo GetFileInfo(string fileId) {
-        string connectionString = "Server=localhost;Port=3306;Database=towercom;Uid=peppo;Pwd=p3pp0;";
+        string connectionString = "Server=localhost;Port=3306;Database=towercom2;Uid=peppo;Pwd=p3pp0;";
 
         RadixFileInfo info = null;
         using (var connection = new MySqlConnection(connectionString)) {
