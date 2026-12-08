@@ -26,12 +26,14 @@ define(['N/currentRecord', '/.bundle/548734/O/core.js', '/.bundle/548734/O/core.
         }
 
 
-        // @@NOTE: Issue 209: support case 'Upload Resolution Photos' (button added by oTWC_attach_twcfiles_ue.js when the case is linked to a trouble ticket)
-        //         the case is in view mode: the ticket id is passed by the button (case field custevent_twc_trbl_tkt), the page is reloaded to show the new files (Twc Files sublist)
-        function uploadTktResolutionPhotos(tktId) {
+        // @@NOTE: Issue 209: support case 'Upload Resolution Photos' (button added by oTWC_attach_twcfiles_ue.js on any case)
+        //         the case is in view mode: the ticket id (case field custevent_twc_trbl_tkt, 0 = no ticket) and the case id are passed by the button
+        //         with a ticket the photos go on the ticket and are attached to the case, without one they go on the case only
+        //         the page is reloaded to show the new files (Twc Files sublist)
+        function uploadTktResolutionPhotos(tktId, caseId) {
             try {
-                if (!tktId) { throw new Error('This case is not linked to a trouble ticket'); }
-                twcTktPhotoUpload.open({ tktId: tktId, isRes: true, onDone: () => { location.reload(); } });
+                if (!tktId && !caseId) { throw new Error('No support case to upload the photos to'); }
+                twcTktPhotoUpload.open({ tktId: tktId || null, caseId: caseId, isRes: true, onDone: () => { location.reload(); } });
             } catch (error) {
                 dialog.error(error);
             }

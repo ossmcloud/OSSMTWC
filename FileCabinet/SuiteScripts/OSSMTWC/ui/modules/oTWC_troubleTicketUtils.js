@@ -380,8 +380,15 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             //  2. A resolution image is uploaded,      in this case we will have the following properties
             //                                                      options.tkt        <= the ID of the ticket
             //                                                      options.photo      <= the file being uploaded
+            //  3. Issue 209: a resolution image is uploaded from a support case NOT linked to a ticket (oTWC_attach_twcfiles_cs.js)
+            //                                                      options.case       <= the ID of the support case (no options.tkt)
+            //                                                      options.photo      <= the file being uploaded
             var isResolutionImage = (options._isRes);
             var fileType = coreSQL.first(`select id from customrecord_twc_file_type where custrecord_twc_file_type_image = 'T' and NVL(custrecord_twc_file_type_completion_img, 'F') = '${isResolutionImage ? 'T' : 'F'}'`)?.id;
+            if (!(parseInt(options.tkt) || parseInt(options.id)) && parseInt(options.case)) {
+                saveCaseImage(options, fileType);
+                return;
+            }
             var tktInfo = coreSQL.first(`
                 select  tk.id, site.${twcSite.Fields.SITE_ID} as site_id, tk.${twcTrblTkts.Fields.CASE_REFERENCE} as case_id
                 from    ${twcTrblTkts.Type} tk
@@ -394,7 +401,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             core.array.each(pictures, file => { nsFileUtils.checkUploadSize(file); });
             core.array.each(pictures, file => {
                 var nsFile = nsFileUtils.writeFile({
-                    name: `${options.id}_${file.name}`,
+                    name: `${tktInfo.id}_${file.name}`,     // @@NOTE: was options.id (undefined for resolution photos)
                     fileType: nsFileUtils.getFileType(file.type),
                     content: file.content,
                     folder: tktFolder,
@@ -421,6 +428,37 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     }
                 }
             })
+        }
+
+        // @@NOTE: Issue 209: resolution photo of a support case with no trouble ticket (FSA case with no customer, case created in NetSuite)
+        //         the file is saved in TL Files/CASE/<case id>, as a twc file of the case (shown on the case 'Twc Files' sublist: oTWC_attach_twcfiles_ue.js)
+        //         and attached to the case (native files): the case is the only place the photo is, so a failed attach fails the upload
+        function saveCaseImage(options, fileType) {
+            var caseId = parseInt(options.case) || 0;
+            if (!coreSQL.first(`select id from supportcase where id = ${caseId}`)) { throw new Error(`Support case ${caseId} not found`); }
+
+            var caseFolder = nsFileUtils.createFolderIfNotExist(`${twcUtils.ROOT_FILE_FOLDER}/CASE/${caseId}`);
+            var file = options.photo;
+            nsFileUtils.checkUploadSize(file);
+            var nsFile = nsFileUtils.writeFile({
+                name: `${caseId}_${file.name}`,
+                fileType: nsFileUtils.getFileType(file.type),
+                content: file.content,
+                folder: caseFolder,
+                size: parseInt(file.size) || null,
+            });
+
+            var caseImage = twcFile.get();
+            caseImage.name = file.name;
+            caseImage.recordType = record.Type.SUPPORT_CASE;
+            caseImage.recordID = caseId;
+            caseImage.description = file.notes || '';
+            caseImage.file = nsFile.fileId;
+            caseImage.fileSize = parseInt(file.size) || null;
+            caseImage.r_type = fileType;
+            caseImage.save();
+
+            record.attach({ record: { type: 'file', id: nsFile.fileId }, to: { type: record.Type.SUPPORT_CASE, id: caseId } });
         }
 
 

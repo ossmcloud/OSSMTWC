@@ -8,8 +8,9 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         // @@NOTE: trouble ticket photos upload dialog (client side), shared by:
         //              the portal ticket page (ui/js/oTWC_troubleTicket.js: uploadPhotos): ticket files and 'Upload Resolution Photos'
         //              the NetSuite support case form (oTWC_attach_twcfiles_cs.js: uploadTktResolutionPhotos, Issue 209): resolution photos of the linked ticket
+        //              or, when the case has no ticket, of the case itself
         //          each photo is posted to the ticket suitelet (oTWC_troubleTicket_sl.js: 'upload-tkt-photo' => ui/modules/oTWC_troubleTicketUtils.js: saveTktImage)
-        //          options: { tktId, isRes (resolution photos), onDone () => {} (all uploaded with no error) }
+        //          options: { tktId, caseId (support case, used when there is no tktId), isRes (resolution photos), onDone () => {} (all uploaded with no error) }
         //          on error the errors are shown and the page is reloaded (the photos uploaded are saved)
         function open(options) {
             var html = jQuery(`
@@ -95,7 +96,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             photoListItem.html(`<span class="twc-wait-cursor">${twcIcons.get('waitWheel', 16)}</span>`);
 
             var url = core.url.script('otwc_troubleticket_sl', { action: 'upload-tkt-photo' });
-            https.promise.post({ url: url, body: { tkt: options.tktId, _isRes: options.isRes ? 'T' : '', photo: photos[idx] } }).then(resp => {
+            https.promise.post({ url: url, body: { tkt: options.tktId, case: options.caseId, _isRes: options.isRes ? 'T' : '', photo: photos[idx] } }).then(resp => {
                 if (resp.error) {
                     photoListItem.html(twcIcons.get('exclamation', 16, 'red'));
                     photos[idx].error = resp;

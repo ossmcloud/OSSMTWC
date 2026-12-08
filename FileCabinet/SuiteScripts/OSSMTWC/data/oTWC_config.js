@@ -29,8 +29,9 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
         const TKT_CASE_STATUS = 1;
         // @@HARDCODED @@GO-LIVE :: Issue 209: initial assignee (employee) of the cases created for trouble tickets / FSA support case jobs (oTWC_trouble_tkt_ue.js, oTWC_fsaJob_ue.js)
         //                          null = not assigned
-        // @@TODO: employee internal ids to be confirmed
-        const TKT_CASE_ASSIGNEE = SB ? 112 : 724;
+        // @@NOTE: Issue 209: client request: the cases are NOT assigned, the new (not assessed) tickets are on the TL dashboard instead
+        //         (ui/modules/oTWC_dashBoardsUtils.js: KPI 28 'New TTs'). Was SB ? 112 : 724
+        const TKT_CASE_ASSIGNEE = null;
         const NO_REPLY = SB ? 827 : 709;
         const SAF_AWAIT_PHOTOS_MAIL_TEMPLATE = SB ? 2 : 12;
         // @@GO-LIVE :: default 'Works Photos Req. Delay' (days after the last time block before a SAF goes to Awaiting Photos) when the SAF has none

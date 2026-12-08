@@ -62,7 +62,7 @@
 <h2 id="after">What happens next</h2>
 <ul>
     <li>Each ticket opens a support case at Towercom, which the support team works from.</li>
-    <li>Towercom assesses the ticket: sets the category and priority and assigns it to a person (sometimes at a contractor company). The status becomes <b>Assessed</b>.</li>
+    <li>Towercom assesses the ticket: sets the category and priority and assigns it to a person (sometimes at a contractor company).</li>
     <li>When the issue is fixed, Towercom sets the ticket to <b>Resolved</b> and may add resolution photos.</li>
     <li>Open the ticket at any time to see its status. The <b>Resolution</b> panel (read only) shows the <b>Planned Resolution Date</b>, the <b>Resolution Completion Date</b> and the corrective action taken, as soon as Towercom fills them in.</li>
     <li>Tickets on the same site are listed in <b>Existing Trouble Tickets</b>.</li>
@@ -81,16 +81,21 @@
 
 <h2 id="staff">For Towercom staff</h2>
 <div class="staff">Staff see two extra panels and two extra buttons on every ticket.</div>
+<h3>New tickets</h3>
+<p>New tickets and their support cases are not assigned to anyone. The <b>New TTs</b> tile on the staff dashboard (<b>Pending SAFs / Trouble Tickets</b>) lists the open tickets that have not been assessed yet, so anyone in the team can pick them up. A ticket leaves the list once it has an <b>Assessed</b> date.</p>
+<p>Cases raised from the FSA mobile app without a customer have no ticket, so they are not on this tile: find them in the NetSuite case list.</p>
 <h3>Assessment</h3>
+<p>The assessment is done on the support case. The <b>Assessment</b> panel on the ticket is read only.</p>
 <ul>
-    <li><b>Category</b>, <b>Priority</b>, <b>Assigned To Company</b>, <b>Assigned To</b>, <b>Work Required</b>.</li>
-    <li><b>Assessed</b> is filled with today's date the first time you set any of these.</li>
-    <li>Saving a New ticket with an Assigned To person moves it to <b>Assessed</b>.</li>
+    <li>On the case, set <b>Priority</b>, <b>Issue</b>, <b>TT Assigned To Company</b>, <b>TT Assigned To</b> and <b>TT Works Required</b>. When the case is saved they are copied to the ticket (Priority, Category, Assigned To Company, Assigned To, Work Required).</li>
+    <li>The case priority becomes the ticket priority through the <b>Case Priority</b> field of each ticket priority record. A case priority not mapped there leaves the ticket priority blank.</li>
+    <li><b>Assessed</b> is filled with today's date the first time any of these is set on the case.</li>
 </ul>
 <h3>Resolution</h3>
 <ul>
     <li><b>Planned Resolution Date</b>, <b>Resolution Completion Date</b>, <b>CA Taken incl Root Cause</b>.</li>
-    <li><span class="ui">Upload Resolution Photos</span> (when Assessed or Resolved): add .jpg, .jpeg or .png photos with notes. They appear under <b>Resolution Files</b>.</li>
+    <li><span class="ui">Upload Resolution Photos</span> (ticket page, when the ticket has a support case or is Assessed or Resolved): add .jpg, .jpeg or .png photos with notes. They appear under <b>Resolution Files</b> and are attached to the support case too.</li>
+    <li>The same <span class="ui">Upload Resolution Photos</span> button is on every support case in NetSuite (when viewing the case, not editing it). On a case linked to a ticket the photos are saved on the ticket and attached to the case. On a case with no ticket they are attached to the case only and listed under <b>Twc Files</b>.</li>
 </ul>
 <h3>The support case</h3>
 <p><span class="ui">Open Support Case</span> opens the linked NetSuite case in a new tab. Ticket and case stay in step:</p>
@@ -98,11 +103,12 @@
     <li>Ticket status and category are copied to the case status and issue (and back) through the mapping set up in NetSuite.</li>
     <li>Changes to <i>Report Issue / Works Required</i> are added to the case as a new message.</li>
     <li>Planned and completion dates entered on the case are copied to the ticket.</li>
+    <li>The assessment entered on the case (see <b>Assessment</b> above) is copied to the ticket.</li>
     <li>The ticket's files are listed on the case's Interactions tab (<b>Twc Files</b>).</li>
 </ul>
 <p>Conversations with the customer take place on the support case, not on the ticket. Tickets can also be created automatically from "Support Case" jobs submitted in the FSA mobile app.</p>
 
-<footer>Nexus User Help &middot; Towercom portal &middot; November 2026</footer>
+<footer>Nexus User Help &middot; Towercom portal &middot; December 2026</footer>
 </main>
 </div>
 <script src="nav.js"></script>

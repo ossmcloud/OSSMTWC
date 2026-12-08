@@ -393,6 +393,13 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         fields: [SAF_WORKS_START]
                     },
                     { id: 17, title: 'Open TTs', detailsTitle: 'Trouble Tickets / Open TTs', entity: 'tkt', roles: [ROLE.TL], where: () => { return `NVL(s.custrecord_twc_trbl_tkt_status, 0) not in (${twcUtils.tktStatus.Resolved}, ${twcUtils.tktStatus.Cancelled})`; } },
+                    {
+                        // @@NOTE: Issue 209: the cases are not assigned (oTWC_config.js: TKT_CASE_ASSIGNEE), the new tickets show here so staff can pick them up
+                        //         not assessed = no 'Assessed' date (set the first time the assessment is done on the case: oTWC_support_case_ue.js: updateAssessment)
+                        //         FSA cases with no customer have no ticket, so they are not here
+                        id: 28, title: 'New TTs', detailsTitle: 'Trouble Tickets / New (not assessed)', entity: 'tkt', roles: [ROLE.TL],
+                        where: () => { return `s.custrecord_twc_trbl_tkt_assessed is null and NVL(s.custrecord_twc_trbl_tkt_status, 0) not in (${twcUtils.tktStatus.Resolved}, ${twcUtils.tktStatus.Cancelled})`; }
+                    },
                 ]
             },
             {
