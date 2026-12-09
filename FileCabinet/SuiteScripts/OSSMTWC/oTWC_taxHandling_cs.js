@@ -42,6 +42,11 @@
  *               to the PO rate by poCap).
  *  6. steType : on save, when the STE Transaction Type (custbody_ste_transaction_type) is empty the user is
  *               warned once and the save is stopped; saving again goes ahead (all types but journals).
+ *  7. qtyRate : purchase side (PO, bill, vendor credit, vendor return) item lines of a non-inventory type
+ *               (QTY_RATE_ITEM_TYPES) are entered by value: Rate is set to 1 and disabled, the amount is typed
+ *               in the Quantity field (Amount = Quantity) and a small toast reminds the user. Bill / credit
+ *               lines sourced from a PO are skipped (poCap keeps the PO rate). On save, such lines with a
+ *               Quantity below QTY_RATE_MIN_QTY (10) must be confirmed as the amount (Cancel stops the save).
  *
  * Deploy on: Vendor Bill, Vendor Credit, Purchase Order, Vendor Return, Invoice, Credit Memo, Sales Order,
  * Sales Return, Journal (keep FEATURES in step with the deployments).
@@ -64,13 +69,14 @@ define(['N/query', 'N/ui/dialog'], (query, dialog) => {
     //         poBilled : PO item lines already billed can't go below the billed quantity / value
     //         rateLock : item line Rate read only (the amount is typed, the rate comes from the PO)
     //         steType  : warn once on save when the STE Transaction Type is empty (not on journals)
-    const BILL_FEATURES = { project: true, taxRecalc: true, tax: true, taxCheck: true, poCap: true, rateLock: true, steType: true };
+    //         qtyRate  : non-inventory item lines: Rate = 1 (disabled), amount typed in Quantity (purchase side)
+    const BILL_FEATURES = { project: true, taxRecalc: true, tax: true, taxCheck: true, poCap: true, rateLock: true, steType: true, qtyRate: true };
     const ORDER_FEATURES = { project: true, taxRecalc: true, taxCheck: true, steType: true };
     const FEATURES = {
         vendorbill: BILL_FEATURES,
         vendorcredit: BILL_FEATURES,                    // same as vendor bill
-        purchaseorder: Object.assign({}, ORDER_FEATURES, { poBilled: true }),
-        vendorreturnauthorization: ORDER_FEATURES,      // vendor return: same as purchase order
+        purchaseorder: Object.assign({}, ORDER_FEATURES, { poBilled: true, qtyRate: true }),
+        vendorreturnauthorization: Object.assign({}, ORDER_FEATURES, { qtyRate: true }),   // vendor return: same as purchase order (no poBilled)
         invoice: ORDER_FEATURES,
         creditmemo: ORDER_FEATURES,                     // same as invoice
         salesorder: ORDER_FEATURES,
@@ -101,6 +107,21 @@ define(['N/query', 'N/ui/dialog'], (query, dialog) => {
     // PO cap: match to the items' quantity precision
     const QTY_DECIMALS = 5;
     const QTY_TOLERANCE = 0.0001;
+
+    // qtyRate: item types (item sublist 'itemtype' / item.itemtype codes) entered by value - Rate 1, amount in Quantity
+    // @@NOTE: allow-list on purpose (not "anything but InvtPart"): Discount / Markup / Subtotal / Description /
+    //         Group / Assembly / Kit / Payment lines must never be forced to rate 1.
+    const QTY_RATE_ITEM_TYPES = ['NonInvtPart', 'Service', 'OthCharge'];
+    // qtyRate save check: a non-inventory line with a Quantity below this asks the user to confirm it is the amount
+    const QTY_RATE_MIN_QTY = 10;
+    const QTY_RATE_TOAST_ID = 'otwc-qtyrate-toast';
+    const QTY_RATE_TOAST_MS = 5000;
+    // item field (drop down) of the item line being edited: the toast is placed just above it. First visible match wins.
+    // @@REVIEW: relies on NetSuite's DOM (not a supported API) - if none is found the toast goes to the bottom-right corner.
+    const QTY_RATE_ITEM_FIELD_SELECTORS = ['#item_item_fs'];
+    // quantity field of the item line being edited: focusing it (click / tab) shows the toast as well
+    // @@REVIEW: relies on NetSuite's DOM (not a supported API) - same '<field>_<sublist>_fs' wrapper as the item field
+    const QTY_RATE_QTY_FIELD_SELECTORS = ['#item_quantity_fs'];
     // SuiteTax rate record (customrecord_ste_taxrate) validity dates: the rate used is the one valid on the
     // transaction date. A blank Valid From / Valid Until is open-ended.
     // @@REVIEW @@GO-LIVE :: field ids of the SuiteTax Engine rate record - confirm on the record in the account.
@@ -122,6 +143,10 @@ define(['N/query', 'N/ui/dialog'], (query, dialog) => {
         savedOnBill: {},        // 'orderdoc:orderline' -> qty this bill had when saved (edit mode only)
         notified: {},           // 'orderdoc:orderline' -> last capped amount notified
         poRates: {},            // PO only: item line id -> rate the line had on page load (poBilled)
+        itemTypes: {},          // qtyRate: item id -> itemtype code (SuiteQL fallback cache)
+        toastTimer: null,       // qtyRate: fade-out timer of the toast
+        qtyHooked: false,       // qtyRate: focus listener on the quantity field attached
+        qtyConfirmed: null,     // qtyRate: low-quantity lines the user confirmed on save ('line:qty|...')
         fixingBasis: false,     // re-entrancy guard for tax.fixAllBasis
         rec: null,              // currentRecord, kept for the tax tab click handler
         tabHooked: false,
@@ -708,6 +733,246 @@ define(['N/query', 'N/ui/dialog'], (query, dialog) => {
     };
 
     // ------------------------------------------------------------------------------------------
+    // 7. NON-INVENTORY LINES BY VALUE (purchase side item lines: Rate 1, amount typed in Quantity)
+    // ------------------------------------------------------------------------------------------
+
+    const qtyRate = {
+        // itemtype code of the current item line ('InvtPart', 'NonInvtPart', 'Service', ...) or ''
+        // @@NOTE: read from the line's 'itemtype' column (filled when the item is sourced); when the form
+        //         doesn't expose it, one SuiteQL on the item record (same codes), cached per item.
+        itemType: (rec) => qtyRate.typeOf(
+            rec.getCurrentSublistValue({ sublistId: 'item', fieldId: 'item' }),
+            rec.getCurrentSublistValue({ sublistId: 'item', fieldId: 'itemtype' })),
+
+        // itemtype code of an item: the line's own itemtype when given, else the item record (cached)
+        typeOf: (item, lineType) => {
+            if (!item) { return ''; }
+            if (lineType) { return lineType; }
+            if (!Object.prototype.hasOwnProperty.call(state.itemTypes, item)) {
+                try {
+                    const rows = query.runSuiteQL({ query: 'SELECT itemtype FROM item WHERE id = ?', params: [item] }).asMappedResults();
+                    state.itemTypes[item] = rows.length ? (rows[0].itemtype || '') : '';
+                } catch (e) {
+                    logError('item type lookup', e);
+                    return '';      // don't cache failures
+                }
+            }
+            return state.itemTypes[item];
+        },
+
+        // the current item line is a non-inventory type and not sourced from a PO (PO lines: poCap / PO rate)
+        applies: (rec) => {
+            if (rec.getCurrentSublistValue({ sublistId: 'item', fieldId: 'orderdoc' })) { return false; }
+            return QTY_RATE_ITEM_TYPES.indexOf(qtyRate.itemType(rec)) >= 0;
+        },
+
+        // saveRecord: non-inventory lines (not from a PO) with Quantity < QTY_RATE_MIN_QTY are probably a quantity
+        // typed instead of the amount: the user confirms them (OK = save, Cancel = back to the form).
+        // @@NOTE: native confirm() because saveRecord must answer synchronously (N/ui/dialog is async).
+        //         Once confirmed, the same lines / quantities are not asked again (e.g. when the STE Transaction
+        //         Type warning stops the first save). A read problem never blocks the save.
+        saveCheck: (rec) => {
+            const lines = [];
+            try {
+                const count = rec.getLineCount({ sublistId: 'item' }) || 0;
+                for (let line = 0; line < count; line++) {
+                    if (rec.getSublistValue({ sublistId: 'item', fieldId: 'orderdoc', line })) { continue; }
+                    const type = qtyRate.typeOf(
+                        rec.getSublistValue({ sublistId: 'item', fieldId: 'item', line }),
+                        rec.getSublistValue({ sublistId: 'item', fieldId: 'itemtype', line }));
+                    if (QTY_RATE_ITEM_TYPES.indexOf(type) < 0) { continue; }
+                    const qty = toNum(rec.getSublistValue({ sublistId: 'item', fieldId: 'quantity', line }));
+                    if (Math.abs(qty) >= QTY_RATE_MIN_QTY) { continue; }
+                    lines.push({ line, qty, item: rec.getSublistText({ sublistId: 'item', fieldId: 'item', line }) || '' });
+                }
+            } catch (e) {
+                logError('qty rate save check', e);
+                return true;
+            }
+            if (!lines.length) { return true; }
+
+            const signature = lines.map(l => `${l.line}:${l.qty}`).join('|');
+            if (state.qtyConfirmed === signature) { return true; }
+
+            const ok = confirm(
+                'These non-inventory lines have a Quantity lower than ' + QTY_RATE_MIN_QTY + ':\n\n' +
+                lines.map(l => `  - Line ${l.line + 1}${l.item ? ` (${l.item})` : ''}: Quantity ${l.qty}`).join('\n') + '\n\n' +
+                'On these lines the Rate is 1, so the Quantity must be the AMOUNT.\n\n' +
+                'Click OK if these are the correct amounts, or Cancel to go back and correct them.'
+            );
+            if (ok) { state.qtyConfirmed = signature; }
+            return ok;
+        },
+
+        // Rate field of the current line enabled / disabled (never re-enabled where rateLock keeps it locked)
+        setDisabled: (rec, disabled) => {
+            if (!disabled && state.features.rateLock) { return; }
+            const line = rec.getCurrentSublistIndex({ sublistId: 'item' });
+            const field = rec.getSublistField({ sublistId: 'item', fieldId: 'rate', line: Math.max(0, line) });
+            if (field) { field.isDisabled = !!disabled; }
+        },
+
+        // Rate = 1, Amount = Quantity (only what is actually different is written)
+        force: (rec) => {
+            const qty = toNum(rec.getCurrentSublistValue({ sublistId: 'item', fieldId: 'quantity' }));
+            if (toNum(rec.getCurrentSublistValue({ sublistId: 'item', fieldId: 'rate' })) !== 1) {
+                rec.setCurrentSublistValue({ sublistId: 'item', fieldId: 'rate', value: 1, ignoreFieldChange: true });
+            }
+            if (cents(toNum(rec.getCurrentSublistValue({ sublistId: 'item', fieldId: 'amount' }))) !== cents(qty)) {
+                rec.setCurrentSublistValue({ sublistId: 'item', fieldId: 'amount', value: round2(qty), ignoreFieldChange: true });
+            }
+        },
+
+        // item sourced / line selected: non-inventory -> Rate 1 + disabled + toast; otherwise Rate enabled again
+        onLine: (rec) => {
+            try {
+                if (!rec.getCurrentSublistValue({ sublistId: 'item', fieldId: 'item' })) { return; }
+                if (qtyRate.applies(rec)) {
+                    qtyRate.force(rec);
+                    qtyRate.setDisabled(rec, true);
+                    qtyRate.notify();
+                } else {
+                    qtyRate.setDisabled(rec, false);
+                }
+            } catch (e) {
+                logError('qty rate line', e);
+            }
+        },
+
+        // fieldChanged on item.quantity / item.amount: Amount follows Quantity; a typed Amount is moved into Quantity
+        onEdit: (rec, fieldId) => {
+            try {
+                if (!qtyRate.applies(rec)) { return; }
+                if (fieldId === 'amount') {
+                    const typedAmount = rec.getCurrentSublistValue({ sublistId: 'item', fieldId: 'amount' });
+                    if (isBlank(typedAmount)) { return; }
+                    rec.setCurrentSublistValue({ sublistId: 'item', fieldId: 'quantity', value: round2(toNum(typedAmount)), ignoreFieldChange: true });
+                }
+                qtyRate.force(rec);
+            } catch (e) {
+                logError('qty rate edit', e);
+            }
+        },
+
+        // validateLine on item: safety net (never blocks)
+        onCommit: (rec) => {
+            try {
+                if (qtyRate.applies(rec)) { qtyRate.force(rec); }
+            } catch (e) {
+                logError('qty rate commit', e);
+            }
+        },
+
+        // quantity field selected (focus) on a non-inventory line -> toast
+        // @@NOTE: there is no SuiteScript entry point for "field focused": delegated focusin listener on document
+        //         (capture), so it survives NetSuite re-rendering the line. Attached once per page.
+        hookQty: () => {
+            if (state.qtyHooked || typeof document === 'undefined' || !document.addEventListener) { return; }
+            try {
+                document.addEventListener('focusin', qtyRate.onQtyFocus, true);
+                state.qtyHooked = true;
+            } catch (e) {
+                logError('qty rate focus hook', e);
+            }
+        },
+
+        onQtyFocus: (event) => {
+            try {
+                const target = event && event.target;
+                if (!target || !target.closest || !state.rec) { return; }
+                let qtyField = null;
+                QTY_RATE_QTY_FIELD_SELECTORS.some((sel) => { qtyField = target.closest(sel); return !!qtyField; });
+                if (!qtyField) { return; }
+                if (!state.rec.getCurrentSublistValue({ sublistId: 'item', fieldId: 'item' })) { return; }
+                // the toast points at the quantity field (not the item drop down)
+                if (qtyRate.applies(state.rec)) { qtyRate.notify(qtyField); }
+            } catch (e) {
+                logError('qty rate focus', e);
+            }
+        },
+
+        // the visible item field (drop down) of the line being edited, or null (see QTY_RATE_ITEM_FIELD_SELECTORS)
+        itemField: () => {
+            for (let i = 0; i < QTY_RATE_ITEM_FIELD_SELECTORS.length; i++) {
+                const els = document.querySelectorAll(QTY_RATE_ITEM_FIELD_SELECTORS[i]);
+                for (let j = 0; j < els.length; j++) {
+                    const r = els[j].getBoundingClientRect();
+                    if (r.width > 0 && r.height > 0) { return els[j]; }
+                }
+            }
+            return null;
+        },
+
+        // place the toast just above the anchor field (default: the item field), arrow pointing down at it (page
+        // coordinates, so it scrolls with the form); no field found -> bottom-right corner of the window, no arrow
+        position: (toast, anchor) => {
+            const arrow = toast.querySelector('.otwc-arrow');
+            const field = anchor || qtyRate.itemField();
+            if (!field) {
+                toast.style.position = 'fixed';
+                toast.style.left = 'auto';
+                toast.style.top = 'auto';
+                toast.style.right = '20px';
+                toast.style.bottom = '20px';
+                arrow.style.display = 'none';
+                return;
+            }
+            const r = field.getBoundingClientRect();
+            const scrollX = window.pageXOffset || document.documentElement.scrollLeft || 0;
+            const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
+            const maxLeft = scrollX + document.documentElement.clientWidth - toast.offsetWidth - 4;
+            toast.style.position = 'absolute';
+            toast.style.right = 'auto';
+            toast.style.bottom = 'auto';
+            toast.style.left = `${Math.max(scrollX + 4, Math.min(scrollX + r.left, maxLeft))}px`;
+            toast.style.top = `${Math.max(scrollY + 4, scrollY + r.top - toast.offsetHeight - 8)}px`;
+            arrow.style.display = 'block';
+        },
+
+        // non-invasive toast just above the anchor field (default: the item drop down; the quantity field when
+        // triggered from there): no focus steal, doesn't block the form, fades out, click closes it
+        // @@NOTE: plain DOM (not N/ui/message, which pushes the page content down). One element, reused.
+        notify: (anchor) => {
+            try {
+                if (typeof document === 'undefined' || !document.body) { return; }
+                let toast = document.getElementById(QTY_RATE_TOAST_ID);
+                if (!toast) {
+                    toast = document.createElement('div');
+                    toast.id = QTY_RATE_TOAST_ID;
+                    toast.setAttribute('role', 'status');
+                    toast.style.cssText = 'position:absolute;z-index:100000;max-width:320px;' +
+                        'padding:8px 12px;background:#fffbe6;color:#333;border:1px solid #e0c060;border-left:4px solid #e0a800;' +
+                        'border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.2);font:13px Arial,Helvetica,sans-serif;' +
+                        'white-space:nowrap;cursor:pointer;opacity:0;transition:opacity .3s;';
+                    toast.title = 'Click to close';
+                    const text = document.createElement('span');
+                    text.textContent = 'Please enter the amount in the Quantity field.';
+                    toast.appendChild(text);
+                    // small arrow under the toast, pointing at the item field
+                    const arrow = document.createElement('div');
+                    arrow.className = 'otwc-arrow';
+                    arrow.style.cssText = 'position:absolute;left:16px;bottom:-6px;width:10px;height:10px;background:#fffbe6;' +
+                        'border-right:1px solid #e0c060;border-bottom:1px solid #e0c060;transform:rotate(45deg);';
+                    toast.appendChild(arrow);
+                    toast.addEventListener('click', () => { toast.style.opacity = '0'; toast.style.display = 'none'; });
+                    document.body.appendChild(toast);
+                }
+                toast.style.display = 'block';
+                qtyRate.position(toast, anchor);
+                // next frame, so the fade-in transition runs on a freshly shown element
+                setTimeout(() => { toast.style.opacity = '1'; }, 0);
+                if (state.toastTimer) { clearTimeout(state.toastTimer); }
+                state.toastTimer = setTimeout(() => {
+                    toast.style.opacity = '0';
+                    state.toastTimer = setTimeout(() => { toast.style.display = 'none'; state.toastTimer = null; }, 300);
+                }, QTY_RATE_TOAST_MS);
+            } catch (e) {
+                logError('qty rate toast', e);
+            }
+        }
+    };
+
+    // ------------------------------------------------------------------------------------------
     // 4. PO BILLED FLOOR (purchase order item lines already billed)
     // ------------------------------------------------------------------------------------------
 
@@ -811,6 +1076,8 @@ define(['N/query', 'N/ui/dialog'], (query, dialog) => {
         state.savedOnBill = {};
         state.notified = {};
         state.poRates = {};
+        state.itemTypes = {};
+        state.qtyConfirmed = null;
         state.rec = rec;
 
         // new docs only: the tax details generated with the form can carry a wrong Tax Basis, but they are
@@ -819,6 +1086,10 @@ define(['N/query', 'N/ui/dialog'], (query, dialog) => {
 
         if (state.features.tax) {
             tabHook.attach();
+        }
+
+        if (state.features.qtyRate) {
+            qtyRate.hookQty();
         }
 
         if (state.features.poCap) {
@@ -846,6 +1117,10 @@ define(['N/query', 'N/ui/dialog'], (query, dialog) => {
         if (state.features.rateLock && context.sublistId === 'item') {
             rateLock.apply(context.currentRecord);
         }
+        // after rateLock: qtyRate never re-enables a Rate that rateLock keeps locked
+        if (state.features.qtyRate && context.sublistId === 'item') {
+            qtyRate.onLine(context.currentRecord);
+        }
     };
 
     // @@NOTE: the tax code is handled in both fieldChanged and postSourcing: postSourcing re-applies the
@@ -854,6 +1129,10 @@ define(['N/query', 'N/ui/dialog'], (query, dialog) => {
     const postSourcing = (context) => {
         if (state.features.taxRecalc && context.sublistId === 'taxdetails' && context.fieldId === 'taxcode') {
             tax.applyRateFromCode(context.currentRecord);
+        }
+        // item sourced (NetSuite has already set the item's own rate): non-inventory -> Rate 1, disabled
+        if (state.features.qtyRate && context.sublistId === 'item' && context.fieldId === 'item') {
+            qtyRate.onLine(context.currentRecord);
         }
         // @@NOTE: on a new doc NetSuite sources taxregoverride once it has generated the tax details: that's
         //         the first point where they can be fixed (in pageInit they are not ready yet). Once only.
@@ -884,12 +1163,20 @@ define(['N/query', 'N/ui/dialog'], (query, dialog) => {
             return;
         }
 
+        // @@NOTE: qtyRate only touches non-PO lines and poCap only PO lines, so both can run on the same edit
+        if (state.features.qtyRate && sublistId === 'item' && (fieldId === 'amount' || fieldId === 'quantity')) {
+            qtyRate.onEdit(rec, fieldId);
+        }
+
         if (state.features.poCap && sublistId === 'item' && (fieldId === 'amount' || fieldId === 'quantity')) {
             poCap.onEdit(rec, fieldId);
         }
     };
 
     const validateLine = (context) => {
+        if (state.features.qtyRate && context.sublistId === 'item') {
+            qtyRate.onCommit(context.currentRecord);
+        }
         if (state.features.poCap && context.sublistId === 'item') {
             poCap.onCommit(context.currentRecord);
         }
@@ -954,6 +1241,11 @@ define(['N/query', 'N/ui/dialog'], (query, dialog) => {
                 });
                 return false;
             }
+        }
+
+        // non-inventory lines with a small Quantity: confirm it is the amount (Cancel stops the save)
+        if (state.features.qtyRate && !qtyRate.saveCheck(context.currentRecord)) {
+            return false;
         }
 
         if (state.features.steType) {
