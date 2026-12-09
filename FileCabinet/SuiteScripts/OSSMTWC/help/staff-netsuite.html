@@ -26,6 +26,7 @@
     <li><a href="#infra">Infrastructure and inspections</a></li>
     <li><a href="#power">Power readings</a></li>
     <li><a href="#tax">Tax details on transactions</a></li>
+    <li><a href="#lookups">System lookup tables</a></li>
 </ul></div>
 
 <h2 id="readonly">Records you can't edit in NetSuite</h2>
@@ -114,6 +115,56 @@
     <li>On save, the tax details must match the lines (total basis, rate of the tax code, amount = basis &times; rate). Otherwise <i>"Tax Details validation failed"</i> lists the differences.</li>
     <li>Vendor bills from a PO can't bill more than is left on the PO; the line is corrected back. A PO line can't be reduced below what's already billed.</li>
     <li>If <b>STE Transaction Type</b> is empty, you get a one-time warning. Fill it in, or click Save again if it should stay empty.</li>
+</ul>
+
+<h2 id="lookups">System lookup tables</h2>
+<p>Nexus relies on the entries of some lookup tables (statuses, flags, types): the program refers to them by their internal id. Changing them can break the portal, the workflows and the reports. On these entries:</p>
+<ul>
+    <li>a <b>System Lookup Table</b> or <b>System Entry</b> warning banner is shown;</li>
+    <li>new entries can't be added, and entries can't be deleted or made inactive (the Delete button and the Save As / Save &amp; New / Save &amp; Copy / Save &amp; Next options are removed);</li>
+    <li>only power users can edit an entry; everyone else is returned to view mode.</li>
+</ul>
+<div class="warn"><b>Do not make entries inactive from the record list.</b> The list's <span class="ui">Show Inactives</span> option shows an Inactive check box on each line and a <span class="ui">Submit</span> button. NetSuite does not run the protection on that screen, so it can't stop the change. Never use it on the tables below. If an entry has been made inactive by mistake, tick it active again straight away.</div>
+<h3>Fully locked tables</h3>
+<p>No new entries, no delete, no inactive. Power users can change the name and the other fields (sort order, colour, ...).</p>
+<ul>
+        <li>OSSMTWC - Company Accreditation Status</li>
+        <li>OSSMTWC - Company Available Type</li>
+        <li>OSSMTWC - Contractor Flag</li>
+        <li>OSSMTWC - Customer Flag</li>
+        <li>OSSMTWC - Equip-Action Status</li>
+        <li>OSSMTWC - Equip-Action Type</li>
+        <li>OSSMTWC - Equipment Class</li>
+        <li>OSSMTWC - Equip-Lib Library Entry Status</li>
+        <li>OSSMTWC - Equipment Install Status</li>
+        <li>OSSMTWC - Equipment Licence Status</li>
+        <li>OSSMTWC - Equipment Use Library</li>
+        <li>OSSMTWC - File Status</li>
+        <li>OSSMTWC - Infra Public</li>
+        <li>OSSMTWC - Infra Status</li>
+        <li>OSSMTWC - Infra Type</li>
+        <li>OSSMTWC - Licence Mechanism</li>
+        <li>OSSMTWC - No/Active Options</li>
+        <li>OSSMTWC - Package</li>
+        <li>OSSMTWC - Profile Accreditation Status</li>
+        <li>OSSMTWC - SAF Action Status</li>
+        <li>OSSMTWC - SAF Status</li>
+        <li>OSSMTWC - SAF Time Block Options</li>
+        <li>OSSMTWC - SDS Status</li>
+        <li>OSSMTWC - Site Public</li>
+        <li>OSSMTWC - SRF Item Request Type</li>
+        <li>OSSMTWC - SRF Status</li>
+        <li>OSSMTWC - SRF Workflow Status</li>
+        <li>OSSMTWC - TL Review Result</li>
+        <li>OSSMTWC - Trouble Ticket Priority</li>
+        <li>OSSMTWC - Trouble Ticket Status</li>
+</ul>
+<h3>Tables with some locked entries</h3>
+<p>New entries can be added and the other entries are not restricted. The entries listed here can't be deleted or made inactive, and power users can change only their name.</p>
+<ul>
+    <li>OSSMTWC - Site Type: <b>No Structure</b> and <b>Structure on Rooftop</b></li>
+    <li>OSSMTWC - Site Status: <b>Active</b></li>
+    <li>OSSMTWC - File Type: <b>SRF Attachment</b></li>
 </ul>
 
 <footer>Nexus User Help &middot; Towercom portal &middot; November 2026</footer>
