@@ -4,7 +4,10 @@ using ZstdSharp.Unsafe;
 
 
 public class NSEngineCsv {
-    const string URL = "https://9061443-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?script=1597&deploy=1&compid=9061443_SB1&ns-at=AAEJ7tMQdQwtQsRFNIW8CUFQJmGAxNYtlxu70wSA0FxBrs7PYcY";
+    // const string URL = "https://9061443-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?script=1597&deploy=1&compid=9061443_SB1&ns-at=AAEJ7tMQdQwtQsRFNIW8CUFQJmGAxNYtlxu70wSA0FxBrs7PYcY";
+    const string URL = "https://9061443.extforms.netsuite.com/app/site/hosting/scriptlet.nl?script=2120&deploy=1&compid=9061443&ns-at=AAEJ7tMQ4c50iHTxXTylX72Bu270Rx_t304a-tx5gFnevuep2bk";
+
+
 
     private RadixDB _radix = new RadixDB();
     private HttpClient _nsClient;
@@ -64,6 +67,53 @@ public class NSEngineCsv {
                 // Console.WriteLine();
             }
         }
+    }
+
+
+    // Company H&S Plan / Method Statement files: CSV columns [0] id (Radix file id), [1] FILE TYPE (H&S Plan / Method Statement), [2] COMPANY (name),
+    //   [3] RADIX Root, [4] RADIX path and filename (e.g. /public/uploads/companies/4/27), [5] File Type (ext), [6] file name, [7] file description, [8] SUBMITTED
+    // @@NOTE: the company Radix id is the parent folder of the file in [4] (the COMPANY column is the name only)
+    // @@NOTE: the twc file type comes from the FILE TYPE column (mapped to the Radix file type id), not from the Radix DB
+    public void UpdateCompanyHsMsFiles(string csvFileName) {
+        Console.WriteLine($"TRANSFER COMPANY H&S / METHOD STATEMENT FILE: {csvFileName}");
+
+        // @@NOTE: same ids as RADIX_FILE_TYPES in oTWC_importRadixFile_sl.js
+        Dictionary<string, string> radixFileTypes = new Dictionary<string, string> {
+            { "H&S Plan", "1" },
+            { "Method Statement", "2" },
+        };
+
+        string[] fileLines = System.IO.File.ReadAllLines(csvFileName);
+        for (int lx = 1; lx < fileLines.Length; lx++) {
+            if (string.IsNullOrWhiteSpace(fileLines[lx])) { continue; }
+            string filePath = string.Empty;
+            try {
+                string[] fileValues = fileLines[lx].Split(',');
+                if (fileValues.Length < 7) { throw new Exception($"Invalid line, expected 9 columns, found {fileValues.Length}"); }
+
+                string radixFileId = fileValues[0].Trim();
+                string fileTypeName = fileValues[1].Trim();
+                string radixPath = fileValues[4].Trim();
+                string fileName = fileValues[6].Trim();
+
+                if (!radixFileTypes.ContainsKey(fileTypeName)) { throw new Exception($"Unknown file type: {fileTypeName}"); }
+
+                // /public/uploads/companies/4/27 => C:\e_drive\.temp\twc-radix-data\companies\4\27
+                filePath = radixPath.Replace("/public/uploads", @"C:\e_drive\.temp\twc-radix-data").Replace('/', '\\');
+                string companyId = Path.GetFileName(Path.GetDirectoryName(filePath));
+                if (Path.GetFileName(filePath) != radixFileId) { throw new Exception($"Radix file id {radixFileId} does not match path {radixPath}"); }
+
+                Console.Write($"Line: {lx}: {companyId} - {fileTypeName.PadRight(16)} - {filePath.PadRight(70)} ");
+                (bool s, string r) = this.UploadFile(filePath, companyId, TWCRecordType.COMPANY, fileName, "", new Dictionary<string, string> { { "fileType", radixFileTypes[fileTypeName] } });
+                LogFile.Log(Path.GetFileName(csvFileName), lx, filePath, r);
+
+            } catch (System.Exception ex) {
+                Console.WriteLine($"ERROR: {ex.Message}");
+                LogFile.Log(Path.GetFileName(csvFileName), lx, filePath, $"ERROR: {ex.Message}");
+            }
+        }
+
+        Console.WriteLine();
     }
 
 

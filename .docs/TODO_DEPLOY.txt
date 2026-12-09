@@ -11,7 +11,9 @@ IMPORTANT:
 Contacts:
     script to give access and email
 
-
+Disable:    
+    FileCabinet\SuiteScripts\OSSMTWC\oTWC_importRadixFile_sl.js
+    
 
 GO-LIVE:
 --------

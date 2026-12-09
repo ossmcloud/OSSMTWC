@@ -1,0 +1,33 @@
+
+Files for Live that stays:
+    Files Transfer ACCREDITATION FINAL Rev1.xlsx
+x        files HandS and Method
+        files Insurance
+        files Profile Certs
+        
+once off script to populate file size
+
+Data for Live that stays:
+    Nexus Users
+
+Data on live:
+    Companies
+    Profiles
+    Sites + all related
+
+Data to import live & clear:
+    x Equipment
+    SRF + Files 
+    SAF + Files 
+    TT + Files
+
+_____________________________________________________________________________________________________________
+
+2026.12.09
+----------
+Site Access
+    Run 1: 
+        "C:\e_drive\OSSM Developments\OSSMTWC\.docs\fileTransfer\live\Site_access_docs.csv"
+
+
+
