@@ -26,8 +26,31 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
                 // @@NOTE: get folder
                 var folder = getFolder(payload.recordType, record, payload);
 
+                // @@NOTE: profile certification file (Profile_files_v2.csv): certCode = twcUtils.Certs[x].code (climber, rescue, rf, rooftop)
+                var cert = getProfileCert(payload);
+
                 var nsFileName = `${record.id}_${payload.fileName}`;
-                if (twcSrf.Type == payload.recordType) {
+                if (cert) {
+                    // @@NOTE: the same file name can be used for more certs of the same profile (e.g. "Climbing & Rescue" pdf for climber and rescue)
+                    //         so cert files are unique by Radix file id (as SRF files): it goes in the File Cabinet file name and the duplicate check is done on it
+                    if (!payload.radixFileId) { throw new Error('No Radix file id provided (required for profile certification files)'); }
+                    nsFileName = `${record.id}_${payload.radixFileId}_${payload.fileName}`;
+                    var checkNs = coreSQL.first({ query: `select id from file where folder = ? and name = ?`, params: [folder, nsFileName] });
+                    if (checkNs) { throw new Error(`Radix file ${payload.radixFileId} already imported for this profile (file cabinet id ${checkNs.id})`); }
+                    // @@NOTE: files imported by the first profile import (Profile_files.csv) keep the Radix file id in the meta data (JSON)
+                    var checkOld = coreSQL.first({
+                        query: `
+                            select  id
+                            from    ${twcFile.Type}
+                            where   ${twcFile.Fields.RECORD_TYPE} = '${twcProfile.Type}'
+                            and     ${twcFile.Fields.RECORD_ID} = '${record.id}'
+                            and     ${twcFile.Fields.META_DATA} like ?
+                        `,
+                        params: [`%"radixFileId":"${String(payload.radixFileId).trim()}"%`]
+                    });
+                    if (checkOld) { throw new Error(`Radix file ${payload.radixFileId} already imported for this profile (twc file id ${checkOld.id})`); }
+
+                } else if (twcSrf.Type == payload.recordType) {
                     // @@NOTE: an SRF can have different Radix files with the same name (e.g. same drawing uploaded by the customer and as Towercom response)
                     //         so SRF files are unique by Radix file id: it goes in the File Cabinet file name and the duplicate check is done on it
                     if (!payload.radixFileId) { throw new Error('No Radix file id provided (required for SRF files)'); }
@@ -63,7 +86,10 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
                 var twcType = getFileType(payload)
 
                 var fileTypeInfo = null;
-                if (twcSds.Type == payload.recordType) {
+                if (cert) {
+                    // @@NOTE: Radix certification files: the latest of each profile / cert (linkToProfile) is approved, the older ones are superseded
+                    fileTypeInfo = { id: payload.linkToProfile == 'T' ? twcUtils.FileStatus.Approved : twcUtils.FileStatus.Superseded };
+                } else if (twcSds.Type == payload.recordType) {
                     // @@NOTE: SDS pdf: file status follows the SDS status (same rule as modules/oTWC_sdsRender.js)
                     fileTypeInfo = { id: getSdsFileStatus(record.sds_status) };
                 } else if (twcSrf.Type == payload.recordType) {
@@ -86,7 +112,9 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
                 f.recordID = record.id;
                 f.revision = '1';
                 f.file = fileId;
-                f.r_type = twcType?.twcType;
+                // @@NOTE: profile cert: type = the file type flagged as certification (as the portal, ui/modules/oTWC_companyProfileUtils.js)
+                // @@IMPORTANT: the type must be set BEFORE the status: changing the type clears the status
+                f.r_type = cert ? (twcUtils.getFileTypes({ filters: { 't.custrecord_twc_file_type_cert': 'T' } })[0]?.value || twcType?.twcType) : twcType?.twcType;
                 f.status = fileTypeInfo?.id;
                 f.imported = true;
                 f.metaData = JSON.stringify({
@@ -95,12 +123,36 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
                     submitted: payload.submitted,
                     radixSdsId: payload.radixSdsId,
                 });
+                if (cert) {
+                    // @@NOTE: same as the portal (archiveProfileCurrentFile / getCertFileHistory): meta data = cert code (the cert history filters on it)
+                    f.metaData = cert.code;
+                }
                 f.save();
+
+                if (cert && payload.linkToProfile != 'T') {
+                    // @@NOTE: older cert file: superseded (set again after save, the status was not kept when set on the record)
+                    recu.submit(twcFile.Type, f.id, twcFile.Fields.STATUS, twcUtils.FileStatus.Superseded);
+                    return { status: 'success', message: `twc file id: ${f.id} - superseded` }
+                }
 
                 if (twcSds.Type == payload.recordType) {
                     // @@IMPORTANT: Radix migrated SRFs never render the SDS, print / sign / execute read the pdf linked here
                     //              (see ui/oTWC_print_srf_sds_sl.js and checkRadixSdsPdf in ui/oTWC_spaceRequest_sl.js)
                     recu.submit(twcSds.Type, record.id, twcSds.Fields.PDF, f.id);
+                }
+
+                if (cert) {
+                    // @@NOTE: latest cert file: the profile cert field holds the File Cabinet file id (as the portal sets it)
+                    //         a file already on the profile (e.g. uploaded from the portal) is never overwritten: the imported one is then superseded
+                    var profileFile = coreSQL.first(`select ${cert.fieldFile} as file_id from ${twcProfile.Type} where id = ${parseInt(record.id) || 0}`);
+                    if (profileFile?.file_id) {
+                        recu.submit(twcFile.Type, f.id, twcFile.Fields.STATUS, twcUtils.FileStatus.Superseded);
+                        return { status: 'success', message: `twc file id: ${f.id} - superseded - NOT linked to profile: ${cert.fieldFile} already set (file cabinet id ${profileFile.file_id})` }
+                    }
+                    // @@NOTE: status set again after save (the status was not kept when set on the record)
+                    recu.submit(twcFile.Type, f.id, twcFile.Fields.STATUS, twcUtils.FileStatus.Approved);
+                    recu.submit(twcProfile.Type, record.id, cert.fieldFile, fileId);
+                    return { status: 'success', message: `twc file id: ${f.id} - approved - linked to profile ${cert.fieldFile}` }
                 }
 
                 return { status: 'success', message: `twc file id: ${f.id}` }
@@ -215,6 +267,15 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
             } else {
                 return RADIX_FILE_TYPES.find(t => { return t.radixType == payload.fileType; })
             }
+        }
+
+        function getProfileCert(payload) {
+            if (twcProfile.Type != payload.recordType || !payload.certCode) { return null; }
+            var certCode = String(payload.certCode).trim().toLowerCase();
+            for (var k in twcUtils.Certs) {
+                if (twcUtils.Certs[k].code == certCode) { return twcUtils.Certs[k]; }
+            }
+            throw new Error(`Invalid profile certification code: ${payload.certCode}`);
         }
 
         function getSdsFileStatus(sdsStatus) {

@@ -66,7 +66,9 @@ define(['N/runtime', 'N/task', '/.bundle/548734/O/core.js', '/.bundle/548734/O/c
                     // @@NOTE: Completion Photos Log (PHOTOS category), visible to the SAF submitter
                     twcSafLog.logInfo(saf.saf_id, twcSafLog.LogMessage.StatusChanged, `status changed to: ${twcSaf.getSafStatusName(twcSaf.Status.AwaitingPhotos)} - old status: ${twcSaf.getSafStatusName(twcSaf.Status.Approved)}`, null, twcSafLog.LogCategory.Photos);
 
-                    if (saf.vendor_id) {
+                    // @@GO-LIVE :: email sent only in the sandbox (twcConfig.SB), so no emails go to customers / contractors on LIVE before go-live - remove the SB check at go-live
+                    //              (the SAF status is still moved to Awaiting Photos on LIVE)
+                    if (saf.vendor_id && twcConfig.SB) {
                         var mergeResult = render.mergeEmail({
                             templateId: twcConfig.SAF_AWAIT_PHOTOS_MAIL_TEMPLATE,
                             customRecord: { type: twcSaf.Type, id: saf.saf_id },

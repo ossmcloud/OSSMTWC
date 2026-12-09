@@ -59,6 +59,11 @@ define(['N/email', 'N/render', 'N/log', '/.bundle/548734/O/core.sql.js', '/Suite
         let sendEmail = (recordType, recordId, recipient, templateId, errors, recipientName, expiryTable) => {
             log.debug("recipient email send", recipient)
             if (!recipient || !String(recipient).trim()) return
+            if (!twcConfig.SB) {
+                // @@GO-LIVE :: email sent only in the sandbox (twcConfig.SB), so no emails go to customers / contractors on LIVE before go-live - remove the SB check at go-live
+                log.audit('Email NOT sent (LIVE, before go-live)', `${recordType} ${recordId} - ${String(recipient).trim()}`)
+                return
+            }
             try {
                 let merged = render.mergeEmail({ templateId: templateId, customRecord: { type: recordType, id: Number(recordId) } })
                 let body = merged.body

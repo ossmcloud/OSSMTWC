@@ -117,6 +117,115 @@ public class NSEngineCsv {
     }
 
 
+    // Profile certification files: CSV columns [0] id (Radix file id), [1] FILE TYPE (Climber / Rescue / RF / Rooftop Certification), [2] COMPANY (name),
+    //   [3] RADIX profile_id, [4] RADIX Root, [5] RADIX path and filename (e.g. /public/uploads/profiles/3336/12444), [6] File Type (ext), [7] file name,
+    //   [8] file description, [9] SUBMITTED (dd/MM/yyyy)
+    // @@NOTE: the description can contain commas (quoted) so lines are split with SplitCsvLine
+    // @@NOTE: files are imported as Approved, the latest file of each profile / cert (by SUBMITTED, then Radix file id) is also linked to the profile cert field
+    //         (only if the file is on disk, the suitelet never overwrites a file already on the profile)
+    public void UpdateProfileCertFiles(string csvFileName) {
+        Console.WriteLine($"TRANSFER PROFILE CERTIFICATION FILE: {csvFileName}");
+
+        // @@NOTE: FILE TYPE => [Radix file type id (RADIX_FILE_TYPES in oTWC_importRadixFile_sl.js), twcUtils.Certs[x].code]
+        Dictionary<string, (string radixType, string certCode)> certTypes = new Dictionary<string, (string, string)> {
+            { "Climber Certification", ("5", "climber") },
+            { "Rescue Certification", ("6", "rescue") },
+            { "RF Certification", ("7", "rf") },
+            { "Rooftop Certification", ("8", "rooftop") },
+        };
+
+        string[] fileLines = System.IO.File.ReadAllLines(csvFileName);
+
+        // @@NOTE: first pass: latest file (on disk) of each profile / cert => Radix file id
+        Dictionary<string, (DateTime submitted, long fileId)> latest = new Dictionary<string, (DateTime, long)>();
+        for (int lx = 1; lx < fileLines.Length; lx++) {
+            if (string.IsNullOrWhiteSpace(fileLines[lx])) { continue; }
+            string[] v = SplitCsvLine(fileLines[lx]);
+            if (v.Length < 10 || !certTypes.ContainsKey(v[1].Trim())) { continue; }
+            long fileId = 0;
+            if (!long.TryParse(v[0].Trim(), out fileId)) { continue; }
+            if (!File.Exists(ProfileCertFilePath(v[5]))) { continue; }
+            DateTime submitted = DateTime.MinValue;
+            DateTime.TryParseExact(v[9].Trim(), "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out submitted);
+
+            string key = $"{v[3].Trim()}|{v[1].Trim()}";
+            if (!latest.ContainsKey(key) || submitted > latest[key].submitted || (submitted == latest[key].submitted && fileId > latest[key].fileId)) {
+                latest[key] = (submitted, fileId);
+            }
+        }
+
+        // @@NOTE: second pass: upload
+        for (int lx = 1; lx < fileLines.Length; lx++) {
+            if (string.IsNullOrWhiteSpace(fileLines[lx])) { continue; }
+            string filePath = string.Empty;
+            try {
+                string[] fileValues = SplitCsvLine(fileLines[lx]);
+                if (fileValues.Length < 10) { throw new Exception($"Invalid line, expected 10 columns, found {fileValues.Length}"); }
+
+                string radixFileId = fileValues[0].Trim();
+                string fileTypeName = fileValues[1].Trim();
+                string profileId = fileValues[3].Trim();
+                string radixPath = fileValues[5].Trim();
+                string fileName = fileValues[7].Trim();
+
+                if (!certTypes.ContainsKey(fileTypeName)) { throw new Exception($"Unknown file type: {fileTypeName}"); }
+
+                // /public/uploads/profiles/3336/12444 => C:\e_drive\.temp\twc-radix-data\profiles\3336\12444
+                filePath = ProfileCertFilePath(radixPath);
+                if (Path.GetFileName(filePath) != radixFileId) { throw new Exception($"Radix file id {radixFileId} does not match path {radixPath}"); }
+                if (Path.GetFileName(Path.GetDirectoryName(filePath)) != profileId) { throw new Exception($"Radix profile id {profileId} does not match path {radixPath}"); }
+
+                string key = $"{profileId}|{fileTypeName}";
+                bool linkToProfile = latest.ContainsKey(key) && latest[key].fileId.ToString() == radixFileId;
+
+                Console.Write($"Line: {lx}: {profileId} - {fileTypeName.PadRight(21)} - {(linkToProfile ? "LINK" : "    ")} - {filePath.PadRight(60)} ");
+                (bool s, string r) = this.UploadFile(filePath, profileId, TWCRecordType.PROFILE, fileName, "", new Dictionary<string, string> {
+                    { "fileType", certTypes[fileTypeName].radixType },
+                    { "certCode", certTypes[fileTypeName].certCode },
+                    { "linkToProfile", linkToProfile ? "T" : "F" },
+                });
+                LogFile.Log(Path.GetFileName(csvFileName), lx, filePath, r);
+
+            } catch (System.Exception ex) {
+                Console.WriteLine($"ERROR: {ex.Message}");
+                LogFile.Log(Path.GetFileName(csvFileName), lx, filePath, $"ERROR: {ex.Message}");
+            }
+        }
+
+        Console.WriteLine();
+    }
+
+    private static string ProfileCertFilePath(string radixPath) {
+        return radixPath.Trim().Replace("/public/uploads", @"C:\e_drive\.temp\twc-radix-data").Replace('/', '\\');
+    }
+
+    // splits a CSV line, handles quoted values (with commas and "" escaped quotes)
+    private static string[] SplitCsvLine(string line) {
+        List<string> values = new List<string>();
+        System.Text.StringBuilder current = new System.Text.StringBuilder();
+        bool inQuotes = false;
+        for (int i = 0; i < line.Length; i++) {
+            char c = line[i];
+            if (inQuotes) {
+                if (c == '"') {
+                    if (i + 1 < line.Length && line[i + 1] == '"') { current.Append('"'); i++; } else { inQuotes = false; }
+                } else {
+                    current.Append(c);
+                }
+            } else if (c == '"') {
+                inQuotes = true;
+            } else if (c == ',') {
+                values.Add(current.ToString());
+                current.Clear();
+            } else {
+                current.Append(c);
+            }
+        }
+        values.Add(current.ToString());
+        return values.ToArray();
+    }
+
+
 
     // SDS files: CSV columns [0] RADIX SDS ID, [1] SRF (RADIX SRF ID), [5] Radix Location
     // the pdf path is built from the SRF id (Radix Location / File Name columns are not reliable): srf\{srfId}\sds\full_sds_{srfId}.pdf

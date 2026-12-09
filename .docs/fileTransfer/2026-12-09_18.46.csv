@@ -1,0 +1,31 @@
+Source File,Line,File Name,Response
+SAF_Files.csv,1,SAF 44550 - Radix file 5046,SAF A044550: linked twc file id 383 as H&S
+SAF_Files.csv,2,SAF 44550 - Radix file 5048,SAF A044550: linked twc file id 385 as Method Statement
+SAF_Files.csv,3,SAF 50525 - Radix file 2592,ERROR: No SAF found for Radix SAF id: 50525
+SAF_Files.csv,4,SAF 50525 - Radix file 2583,ERROR: No SAF found for Radix SAF id: 50525
+SAF_Files.csv,5,SAF 50533 - Radix file 2592,ERROR: No SAF found for Radix SAF id: 50533
+SAF_Files.csv,6,SAF 50533 - Radix file 2583,ERROR: No SAF found for Radix SAF id: 50533
+SAF_Files.csv,7,SAF 51029 - Radix file 5046,SAF A051029: linked twc file id 383 as H&S
+SAF_Files.csv,8,SAF 51029 - Radix file 5048,SAF A051029: linked twc file id 385 as Method Statement
+SAF_Files.csv,9,SAF 51063 - Radix file 9021,ERROR: No SAF found for Radix SAF id: 51063
+SAF_Files.csv,10,SAF 51063 - Radix file 9018,ERROR: No SAF found for Radix SAF id: 51063
+SAF_Files.csv,11,SAF 51182 - Radix file 64,ERROR: No SAF found for Radix SAF id: 51182
+SAF_Files.csv,12,SAF 51182 - Radix file 73,ERROR: No SAF found for Radix SAF id: 51182
+SAF_Files.csv,13,SAF 51192 - Radix file 65,SAF A051192: linked twc file id 318 as Method Statement
+SAF_Files.csv,14,SAF 51192 - Radix file 64,SAF A051192: linked twc file id 317 as H&S
+SAF_Files.csv,15,SAF 51232 - Radix file 2754,SAF A051232: linked twc file id 371 as Method Statement
+SAF_Files.csv,16,SAF 51232 - Radix file 2755,SAF A051232: linked twc file id 339 as H&S
+SAF_Files.csv,17,SAF 51235 - Radix file 66,ERROR: No SAF found for Radix SAF id: 51235
+SAF_Files.csv,18,SAF 51235 - Radix file 64,ERROR: No SAF found for Radix SAF id: 51235
+SAF_Files.csv,19,SAF 51237 - Radix file 77,ERROR: Company file not found (Radix file id 77, company Radix id 67): import the company files first
+SAF_Files.csv,20,SAF 51237 - Radix file 16917,ERROR: Company file not found (Radix file id 16917, company Radix id 67): import the company files first
+SAF_Files.csv,21,SAF 51237 - Radix file 28639,SAF A051237: linked twc file id 429 as Method Statement
+SAF_Files.csv,22,SAF 51237 - Radix file 76,SAF A051237: linked twc file id 329 as H&S
+SAF_Files.csv,23,SAF 51238 - Radix file 77,ERROR: Company file not found (Radix file id 77, company Radix id 67): import the company files first
+SAF_Files.csv,24,SAF 51238 - Radix file 16917,ERROR: Company file not found (Radix file id 16917, company Radix id 67): import the company files first
+SAF_Files.csv,25,SAF 51238 - Radix file 28639,SAF A051238: linked twc file id 429 as Method Statement
+SAF_Files.csv,26,SAF 51238 - Radix file 76,SAF A051238: linked twc file id 329 as H&S
+SAF_Files.csv,27,SAF 51239 - Radix file 2750,SAF A051239: linked twc file id 346 as Method Statement
+SAF_Files.csv,28,SAF 51239 - Radix file 2755,SAF A051239: linked twc file id 339 as H&S
+SAF_Files.csv,29,SAF 51240 - Radix file 2754,SAF A051240: linked twc file id 371 as Method Statement
+SAF_Files.csv,30,SAF 51240 - Radix file 2755,SAF A051240: linked twc file id 339 as H&S
