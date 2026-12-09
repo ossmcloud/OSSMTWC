@@ -144,9 +144,13 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             var newDetailsInfo = { id: 'trbl-tkts-resolution-info', fields: [] };
             fieldGroup.controls.push(newDetailsInfo);
 
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.RESOLUTION_COMPLETION_DATE, label: 'Resolution Completion Date', readOnly: !userInfo.isEmployee })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.PLANNED_RESOLUTION_DATE, lineBreak: true, label: 'Planned Resolution Date', width: '175px', readOnly: !userInfo.isEmployee })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.RESOLUTION_DESCRIPTION, lineBreak: true, width: '100%', rows: 5, label: 'CA Taken incl Root Cause', readOnly: !userInfo.isEmployee })
+            // @@NOTE: TL users: undefined (NOT false) so the page view / edit mode applies (O/controls/oTWC_ui_fieldPanel.js only sets readOnly when it is undefined)
+            //         readOnly: false made the fields editable in view mode; non TL users: always read only
+            var nonTwcReadOnly = userInfo.isEmployee ? undefined : true;
+
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.RESOLUTION_COMPLETION_DATE, label: 'Resolution Completion Date', readOnly: nonTwcReadOnly })
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.PLANNED_RESOLUTION_DATE, lineBreak: true, label: 'Planned Resolution Date', width: '175px', readOnly: nonTwcReadOnly })
+            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.RESOLUTION_DESCRIPTION, lineBreak: true, width: '100%', rows: 5, label: 'CA Taken incl Root Cause', readOnly: nonTwcReadOnly })
 
             configUIFields.formatPanelFields(dataSource, fieldGroup);
 

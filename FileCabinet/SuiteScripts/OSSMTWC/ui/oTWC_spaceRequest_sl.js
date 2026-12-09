@@ -297,6 +297,16 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                 twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'cancel this SRF');
                 return twcSrfWorkflowEngine.cancelSrf(userInfo, payload);
 
+            } else if (context.request.parameters.action == 'delete-srf') {
+                // @@NOTE: 'Delete SRF' button of the native SRF form (oTWC_srf_ue.js / oTWC_srf_cs.js), power users only
+                //         done here because oTWC_siteRequestUtils.js cannot be loaded by a client script (N/file, via O/oTWC_nsFileUtils.js)
+                var payload = JSON.parse(context.request.body);
+                if (!userInfo.isEmployee || !twcConfig.isPowerUser()) { throw new Error('You do not have permission to delete an SRF'); }
+                var srfId = parseInt(payload.srf) || 0;
+                if (!srfId) { throw new Error('No SRF id provided'); }
+                twcSiteRequestUtils.deleteSrf(srfId);
+                return { status: 'success' };
+
             } else if (context.request.parameters.action == 'build-radix-workflow') {
                 // @@NOTE: Radix data migration: builds the workflow of a migrated SRF that has none (power users only, see the 'Build Workflow' button)
                 var payload = JSON.parse(context.request.body);
