@@ -29,7 +29,6 @@ Open `index.html` in a browser. All pages share `help.css` and `nav.js` (side me
 - SAF: "SP Expired" set whenever Safe Pass status *changes*, not only on expiry (`certStatusEngine`).
 - SAF: insurance error to other users always says "Customer" even when the contractor fails.
 - SAF: "All crew" certificate checks exclude the PICW.
-- SAF: "Upload Completion Photos" doesn't check permission level (view-only user gets an error after upload).
 - SAF: Awaiting Photos job only processes SAF type id 4 (hard-coded), not the "requires SRF" flag.
 - SAF: locator "SAF ID" filter noted in code as not working.
 - SAF: Complete marks equipment Installed/Removed with the Works End Date = approval date, not the actual works date.

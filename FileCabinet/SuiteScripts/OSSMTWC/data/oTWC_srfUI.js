@@ -382,7 +382,10 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
                 if (!dataSource[twcSrf.Fields.SRF_STATUS] || dataSource[twcSrf.Fields.SRF_STATUS] == twcUtils.SrfStatus.Draft) {
                     buttons.push({ type: twcUI.CTRL_TYPE.BUTTON, id: 'save-srf-button', value: 'Save As Draft' });
                     buttons.push({ type: twcUI.CTRL_TYPE.BUTTON, id: 'submit-srf-button', value: 'Submit SRF' })
-                    buttons.push({ type: twcUI.CTRL_TYPE.BUTTON, id: 'cancel-srf-button', value: 'Cancel SRF' })
+                    // @@NOTE: Cancel SRF needs FULL permission (also enforced on post 'cancel-srf', oTWC_spaceRequest_sl.js)
+                    if (twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL)) {
+                        buttons.push({ type: twcUI.CTRL_TYPE.BUTTON, id: 'cancel-srf-button', value: 'Cancel SRF' })
+                    }
                 } else if (dataSource[twcSrf.Fields.SRF_STATUS] == twcUtils.SrfStatus.FeedbackIssued) {
                     buttons.push({ type: twcUI.CTRL_TYPE.BUTTON, id: 'save-srf-button', value: 'Save' });
                     buttons.push({ type: twcUI.CTRL_TYPE.BUTTON, id: 'submit-srf-button', value: 'Re-Submit SRF' })

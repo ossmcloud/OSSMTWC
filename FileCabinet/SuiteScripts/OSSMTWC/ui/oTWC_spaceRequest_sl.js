@@ -87,7 +87,7 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                     pageData.eqLib = twcEqLib.select({ where: { [twcEqLib.Fields.LIBRARY_ENTRY_STATUS]: twcEqLib.EqLibStatus.Active, 'isinactive': 'F' }, noAlias: true });
 
                     // @@NOTE: permission levels for the action buttons (also enforced on the post actions, see suiteLet.post)
-                    //         EDIT: Open Workflow, Accept and Request License, Submit, Cancel SRF, Attach File - Sign / Execute SDS: canSign / canExecutePack flags only
+                    //         EDIT: Open Workflow, Accept and Request License, Submit, Attach File - FULL: Cancel SRF (it was EDIT, client request) - Sign / Execute SDS: canSign / canExecutePack flags only
                     var hasEditLevel = twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT);
 
                     // @@NOTES: if the SRF is submitted we still let users with full access to edit it but only if we are a Towercom employee (also enforced on post 'save': checkSrfSaveAccess)
@@ -153,7 +153,8 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
 
                     var submitSrfButton = ''; var cancelSrfButton = '';
                     // @@NOTE: who can cancel at which status: oTWC_srfWorkflowEngine.js: canCancelSrf (also enforced on post 'cancel-srf')
-                    if (hasEditLevel && context.request.parameters.recId && twcSrfWorkflowEngine.canCancelSrf(pageData.userInfo, pageData.siteRequestInfo[twcSrf.Fields.SRF_STATUS])) {
+                    //         FULL permission needed (also enforced on post 'cancel-srf' and on the Draft edit form button, oTWC_srfUI.js)
+                    if (twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL) && context.request.parameters.recId && twcSrfWorkflowEngine.canCancelSrf(pageData.userInfo, pageData.siteRequestInfo[twcSrf.Fields.SRF_STATUS])) {
                         cancelSrfButton = twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Cancel SRF', id: 'cancel-srf-button' });
                     }
                     if (canSubmit && hasEditLevel) {
@@ -294,7 +295,7 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
                 // @@NOTE: SRF cancellation + clean-up, may return { keepGoing: true } (low units): the client posts again (ui/js/oTWC_spaceRequest.js: cancelSrf)
                 var payload = JSON.parse(context.request.body);
                 if (!twcConfig.isUserAllowedSrf(userInfo, payload.srf)) { throw new Error('You do not have access to this SRF record'); }
-                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.EDIT, 'cancel this SRF');
+                twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.FULL, 'cancel this SRF');
                 return twcSrfWorkflowEngine.cancelSrf(userInfo, payload);
 
             } else if (context.request.parameters.action == 'delete-srf') {

@@ -112,7 +112,7 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 if (pageData.editMode) { pageData.forceViewOnly = true; }
 
                 // @@NOTE: permission levels for the action buttons (also enforced on the post actions, see suiteLet.post)
-                //          EDIT: Change Status / Comment, Review Photos, Re Use - FULL: Assign Reviewer, Approve Photos Review, Upload Completion Photos
+                //          EDIT: Change Status / Comment, Review Photos, Re Use, Upload Completion Photos - FULL: Assign Reviewer, Approve Photos Review
                 var hasEditLevel = twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT);
                 var hasFullLevel = twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL);
 
@@ -191,8 +191,8 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                                 }
                             }
 
-                            // @@NOTE: FULL permission for everybody (employees and customers / contractors), see twcSiteAccessUtils.canExternalSetPhotosReceived
-                            if (hasFullLevel && (safStatus == twcSaf.Status.AwaitingPhotos || safStatus == twcSaf.Status.PhotosReceived || safStatus == twcSaf.Status.PartiallyComplete)) {
+                            // @@NOTE: EDIT permission for everybody (employees and customers / contractors), see twcSiteAccessUtils.canExternalSetPhotosReceived (it was FULL, client request)
+                            if (hasEditLevel && (safStatus == twcSaf.Status.AwaitingPhotos || safStatus == twcSaf.Status.PhotosReceived || safStatus == twcSaf.Status.PartiallyComplete)) {
                                 actions += twcUI.render({ type: twcUI.CTRL_TYPE.BUTTON, value: 'Upload Completion Photos', id: 'upload-photos-button' });
                             }
 
@@ -282,8 +282,8 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 return twcSiteAccessUtils.editSafStatus(payload, twcConfig.userInfo(context));
 
             } else if (context.request.parameters.action == 'upload-saf-photo') {
-                // @@NOTE: 'Upload Completion Photos' needs FULL permission (employees and customers / contractors)
-                twcConfig.requirePermissionLevel(twcConfig.userInfo(context), twcConfig.PERMISSION_LEVEL.FULL, 'upload completion photos');
+                // @@NOTE: 'Upload Completion Photos' needs EDIT permission (employees and customers / contractors, it was FULL, client request)
+                twcConfig.requirePermissionLevel(twcConfig.userInfo(context), twcConfig.PERMISSION_LEVEL.EDIT, 'upload completion photos');
                 twcSiteAccessUtils.saveSafImage(JSON.parse(context.request.body));
                 return { status: 'success' };
 

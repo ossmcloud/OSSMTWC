@@ -1093,6 +1093,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         //                  Licence Requested, Licence Issued, Licence Signed : TL power users only (employee flag custentity_twc_prj_power_user)
         //                  any other status (Licence Executed, Completed, Cancelled): nobody
         //              the customer access check (twcConfig.isUserAllowedCustomers) is done by the caller (the SRF page already enforces it on load)
+        //              on top of this, FULL permission on Space Request is needed (checked by the caller, ui/oTWC_spaceRequest_sl.js and data/oTWC_srfUI.js)
         const SRF_CANCEL_STAGE = { DRAFT: 'draft', REVIEW: 'review', APPROVED: 'approved', LICENCE: 'licence' };
         function getSrfCancelStage(srfStatus) {
             var s = parseInt(srfStatus);

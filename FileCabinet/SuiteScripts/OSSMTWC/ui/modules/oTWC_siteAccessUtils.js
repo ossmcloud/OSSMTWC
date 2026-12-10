@@ -693,11 +693,11 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
         // @@NOTE: customers / contractors (non employees) uploading completion photos move their own SAF to 'Photos Received'
         //         (from Awaiting Photos / Partially Complete, 'Upload Completion Photos' button, ui/js/oTWC_siteAccess.js: uploadPhotos)
         //         same ownership rules as canExternalCancelSaf, no comment allowed
-        //         Upload Completion Photos needs FULL permission (employees too, see ui/oTWC_siteAccess_sl.js), cancel only EDIT
+        //         Upload Completion Photos needs EDIT permission like cancel (employees too, see ui/oTWC_siteAccess_sl.js, it was FULL, client request)
         function canExternalSetPhotosReceived(userInfo, options, saf) {
             if (!userInfo || userInfo.isEmployee) { return false; }
             if (options.status != twcSaf.Status.PhotosReceived || options.comment) { return false; }
-            if (!twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL)) { return false; }
+            if (!twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT)) { return false; }
             if (saf.status != twcSaf.Status.AwaitingPhotos && saf.status != twcSaf.Status.PartiallyComplete) { return false; }
             var companyId = userInfo.companyProfile?.id;
             if (!companyId) { return false; }
