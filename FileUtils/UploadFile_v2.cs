@@ -4,7 +4,7 @@ using ZstdSharp.Unsafe;
 
 
 public class NSEngineCsv {
-    // const string URL = "https://9061443-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?script=1597&deploy=1&compid=9061443_SB1&ns-at=AAEJ7tMQdQwtQsRFNIW8CUFQJmGAxNYtlxu70wSA0FxBrs7PYcY";
+    //const string URL = "https://9061443-sb1.extforms.netsuite.com/app/site/hosting/scriptlet.nl?script=1597&deploy=1&compid=9061443_SB1&ns-at=AAEJ7tMQdQwtQsRFNIW8CUFQJmGAxNYtlxu70wSA0FxBrs7PYcY";
     const string URL = "https://9061443.extforms.netsuite.com/app/site/hosting/scriptlet.nl?script=2120&deploy=1&compid=9061443&ns-at=AAEJ7tMQ4c50iHTxXTylX72Bu270Rx_t304a-tx5gFnevuep2bk";
 
 
@@ -199,6 +199,41 @@ public class NSEngineCsv {
         return radixPath.Trim().Replace("/public/uploads", @"C:\e_drive\.temp\twc-radix-data").Replace('/', '\\');
     }
 
+    // reads a CSV file as records: handles quoted values with commas, "" escaped quotes and line breaks (a record can span more lines)
+    private static List<string[]> ReadCsvRecords(string csvFileName) {
+        string text = System.IO.File.ReadAllText(csvFileName);
+        List<string[]> records = new List<string[]>();
+        List<string> values = new List<string>();
+        System.Text.StringBuilder current = new System.Text.StringBuilder();
+        bool inQuotes = false;
+        for (int i = 0; i < text.Length; i++) {
+            char c = text[i];
+            if (inQuotes) {
+                if (c == '"') {
+                    if (i + 1 < text.Length && text[i + 1] == '"') { current.Append('"'); i++; } else { inQuotes = false; }
+                } else {
+                    current.Append(c);
+                }
+            } else if (c == '"') {
+                inQuotes = true;
+            } else if (c == ',') {
+                values.Add(current.ToString());
+                current.Clear();
+            } else if (c == '\r' || c == '\n') {
+                if (c == '\r' && i + 1 < text.Length && text[i + 1] == '\n') { i++; }
+                values.Add(current.ToString());
+                current.Clear();
+                if (values.Count > 1 || values[0].Length > 0) { records.Add(values.ToArray()); }
+                values.Clear();
+            } else {
+                current.Append(c);
+            }
+        }
+        values.Add(current.ToString());
+        if (values.Count > 1 || values[0].Length > 0) { records.Add(values.ToArray()); }
+        return records;
+    }
+
     // splits a CSV line, handles quoted values (with commas and "" escaped quotes)
     private static string[] SplitCsvLine(string line) {
         List<string> values = new List<string>();
@@ -283,6 +318,49 @@ public class NSEngineCsv {
 
             } catch (System.Exception ex) {
                 Console.Write($"ERROR: {ex.Message}");
+            }
+        }
+
+        Console.WriteLine();
+    }
+
+
+    // Trouble Ticket files: CSV (Sample Trouble Ticket Data ..._REV2.csv) column [0] ID = Radix Trouble Ticket id (other columns ignored)
+    // @@NOTE: header and descriptions contain quoted line breaks, so the file is read as CSV records (ReadCsvRecords), not lines: lx = record number
+    // @@NOTE: the files are on disk in trouble_tickets\{ticket id}\{radix file id} (no extension): name / type / description come from RadixDB
+    // @@NOTE: the same ticket id can be on more records, each ticket folder is processed once
+    public void UpdateTroubleTicketFiles(string csvFileName) {
+        Console.WriteLine($"TRANSFER TROUBLE TICKET FILE: {csvFileName}");
+
+        HashSet<string> done = new HashSet<string>();
+        List<string[]> records = ReadCsvRecords(csvFileName);
+        for (int lx = 1; lx < records.Count; lx++) {
+            string folderPath = string.Empty;
+            try {
+                string ticketId = records[lx][0].Trim();
+                if (string.IsNullOrEmpty(ticketId)) { continue; }
+                if (!long.TryParse(ticketId, out _)) { throw new Exception($"Invalid Radix trouble ticket id: {ticketId}"); }
+                if (!done.Add(ticketId)) { continue; }
+
+                folderPath = Path.Join(@"C:\e_drive\.temp\twc-radix-data\trouble_tickets", ticketId);
+                string[] files = Directory.Exists(folderPath) ? Directory.GetFiles(folderPath) : new string[0];
+                if (files.Length == 0) {
+                    string skip = "SKIPPED: no folder / no files on disk";
+                    Console.WriteLine($"Line: {lx}: {ticketId} - {folderPath.PadRight(70)} {skip}");
+                    LogFile.Log(Path.GetFileName(csvFileName), lx, folderPath, skip);
+                    continue;
+                }
+
+                Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+                foreach (string filePath in files) {
+                    Console.Write($"Line: {lx}: {ticketId} - {filePath.PadRight(70)} ");
+                    (bool s, string r) = this.UploadFile(filePath, ticketId, TWCRecordType.TROUBLE_TICKET, null);
+                    LogFile.Log(Path.GetFileName(csvFileName), lx, filePath, r);
+                }
+
+            } catch (System.Exception ex) {
+                Console.WriteLine($"ERROR: {ex.Message}");
+                LogFile.Log(Path.GetFileName(csvFileName), lx, folderPath, $"ERROR: {ex.Message}");
             }
         }
 

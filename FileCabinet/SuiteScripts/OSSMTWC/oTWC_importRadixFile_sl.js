@@ -4,8 +4,8 @@
  *@NModuleScope public
  *@NAmdConfig  /SuiteBundles/Bundle 548734/O/config.json
  */
-define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', './O/oTWC_nsFileUtils.js', './data/oTWC_utils.js', './data/oTWC_file.js', './data/oTWC_fileType.js', './data/oTWC_company.js', './data/oTWC_profile.js', './data/oTWC_site.js', './data/oTWC_srf.js', './data/oTWC_sds.js', './data/oTWC_saf.js'],
-    function (file, uis, core, coreSQL, recu, nsFileUtils, twcUtils, twcFile, twcFileType, twcCompany, twcProfile, twcSite, twcSrf, twcSds, twcSaf) {
+define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', './O/oTWC_nsFileUtils.js', './data/oTWC_utils.js', './data/oTWC_file.js', './data/oTWC_fileType.js', './data/oTWC_company.js', './data/oTWC_profile.js', './data/oTWC_site.js', './data/oTWC_srf.js', './data/oTWC_sds.js', './data/oTWC_saf.js', './data/oTWC_troubleTickets.js'],
+    function (file, uis, core, coreSQL, recu, nsFileUtils, twcUtils, twcFile, twcFileType, twcCompany, twcProfile, twcSite, twcSrf, twcSds, twcSaf, twcTrblTkts) {
         var suiteLet = uis.new({ title: 'Radix File Import Utility' });
         suiteLet.get = (context, s) => {
 
@@ -50,13 +50,15 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
                     });
                     if (checkOld) { throw new Error(`Radix file ${payload.radixFileId} already imported for this profile (twc file id ${checkOld.id})`); }
 
-                } else if (twcSrf.Type == payload.recordType) {
+                } else if (twcSrf.Type == payload.recordType || twcTrblTkts.Type == payload.recordType) {
                     // @@NOTE: an SRF can have different Radix files with the same name (e.g. same drawing uploaded by the customer and as Towercom response)
                     //         so SRF files are unique by Radix file id: it goes in the File Cabinet file name and the duplicate check is done on it
-                    if (!payload.radixFileId) { throw new Error('No Radix file id provided (required for SRF files)'); }
+                    //         same for trouble tickets (photos often have the same name, e.g. image.jpg)
+                    var recLabel = twcSrf.Type == payload.recordType ? 'SRF' : 'trouble ticket';
+                    if (!payload.radixFileId) { throw new Error(`No Radix file id provided (required for ${recLabel} files)`); }
                     nsFileName = `${record.id}_${payload.radixFileId}_${payload.fileName}`;
                     var checkNs = coreSQL.first({ query: `select id from file where folder = ? and name = ?`, params: [folder, nsFileName] });
-                    if (checkNs) { throw new Error(`Radix file ${payload.radixFileId} already imported for this SRF (file cabinet id ${checkNs.id})`); }
+                    if (checkNs) { throw new Error(`Radix file ${payload.radixFileId} already imported for this ${recLabel} (file cabinet id ${checkNs.id})`); }
 
                 } else {
                     var check = coreSQL.first({
@@ -348,6 +350,20 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
             } else if (twcSrf.Type == type) {
                 return getSrfByRadixId(radixId);
 
+            } else if (twcTrblTkts.Type == type) {
+                var rec = coreSQL.first({
+                    query: `
+                        select  tk.id, tk.name, site.${twcSite.Fields.SITE_ID} as site_id
+                        from    ${twcTrblTkts.Type} tk
+                        left join ${twcSite.Type} site on site.id = tk.${twcTrblTkts.Fields.SITE}
+                        where   tk.${twcTrblTkts.Fields.RADIX_ID} = ?
+                    `,
+                    params: [String(radixId).trim()]
+                });
+                if (!rec) { throw new Error(`No trouble ticket found for Radix id: ${radixId}`) }
+                if (!rec.site_id) { throw new Error(`Trouble ticket ${rec.name} [Radix: ${radixId}] found but no site assigned to it`) }
+                return rec;
+
             } else {
                 throw new Error(`Invalid type: ${type}`);
             }
@@ -370,6 +386,10 @@ define(['N/file', 'O/suitlet', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
             } else if (twcSrf.Type == type) {
                 // @@NOTE: same folder the portal uses for SRF attachments (ui/modules/oTWC_siteRequestUtils.js, saveSiteSrfFile)
                 return nsFileUtils.createFolderIfNotExist(`${twcUtils.ROOT_FILE_FOLDER}/${record.site_id}/SRF/${record.name}`);
+
+            } else if (twcTrblTkts.Type == type) {
+                // @@NOTE: same folder the portal uses for ticket files (ui/modules/oTWC_troubleTicketUtils.js, saveResolutionFile / saveTktImage)
+                return nsFileUtils.createFolderIfNotExist(`${twcUtils.ROOT_FILE_FOLDER}/${record.site_id}/TTK/${record.id}`);
 
             } else {
                 throw new Error(`Invalid type: ${type}`);
