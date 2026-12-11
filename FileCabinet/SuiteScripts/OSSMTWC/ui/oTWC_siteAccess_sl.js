@@ -112,12 +112,14 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 if (pageData.editMode) { pageData.forceViewOnly = true; }
 
                 // @@NOTE: permission levels for the action buttons (also enforced on the post actions, see suiteLet.post)
-                //          EDIT: Change Status / Comment, Review Photos, Re Use, Upload Completion Photos - FULL: Assign Reviewer, Approve Photos Review
+                //          EDIT: Review Photos (assigned reviewer), Re Use, Upload Completion Photos, Cancel SAF (customers / contractors, own SAF)
+                //          FULL: Change Status / Comment (staff, incl. cancelling any SAF), Detach equipment action (staff), Assign Reviewer, Approve Photos Review
+                //          (Change Status / Detach were EDIT, client request: NEXUS role permissions)
                 var hasEditLevel = twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT);
                 var hasFullLevel = twcConfig.hasPermissionLevel(pageData.userInfo.permission, twcConfig.PERMISSION_LEVEL.FULL);
 
                 //
-                var canChangeStatus = (pageData.userInfo.isEmployee && hasEditLevel) ? (safStatus != twcSaf.Status.Complete && !safClosed) : false;
+                var canChangeStatus = (pageData.userInfo.isEmployee && hasFullLevel) ? (safStatus != twcSaf.Status.Complete && !safClosed) : false;
                 if (core.me()) { canChangeStatus = true; }
                 // @@NOTE: re-use draft (reUse=T): the page shows the ORIGINAL SAF (recId) with the status forced to Pending (twcSiteAccessUtils.getSiteAccessInfo)
                 //         no status change / re-use from here or it would act on the original SAF (Issue 123: 'cancel' of a re-used SAF did not cancel it)

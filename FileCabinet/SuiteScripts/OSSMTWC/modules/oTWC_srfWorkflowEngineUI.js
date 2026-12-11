@@ -3,8 +3,8 @@
  * @NApiVersion 2.1
  * @NModuleScope public
  */
-define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.date.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', 'SuiteBundles/Bundle 548734/O/core.https.j.js', '../data/oTWC_profile.js', '../data/oTWC_company.js', '../data/oTWC_utils.js', '../data/oTWC_srfWorkflow.js', '../data/oTWC_srfWorkflowItem.js', '../data/oTWC_srfWorkflowStage.js', '../data/oTWC_srf.js', '../data/oTWC_site.js', '../O/oTWC_dialogEx.js', '../O/controls/oTWC_ui_ctrl.js', './oTWC_srfWorkflowEngine.js', '../data/oTWC_icons.js', './oTWC_sdsEngineUI.js', '../data/oTWC_file.js', '../data/oTWC_srfReview.js'],
-    function (core, cored, coreSql, recu, https, twcProfile, twcCompany, twcUtils, twcSrfWorkflow, twcSrfWorkflowItem, twcSrfWorkflowStage, twcSrf, twcSite, dialog, twcUi, twcSrfWorkflowEngine, twcIcons, twcSdsEngineUI, twcFile, twcSrfReview) {
+define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/core.date.js', 'SuiteBundles/Bundle 548734/O/core.sql.js', 'SuiteBundles/Bundle 548734/O/data/rec.utils.js', 'SuiteBundles/Bundle 548734/O/core.https.j.js', '../data/oTWC_profile.js', '../data/oTWC_company.js', '../data/oTWC_utils.js', '../data/oTWC_srfWorkflow.js', '../data/oTWC_srfWorkflowItem.js', '../data/oTWC_srfWorkflowStage.js', '../data/oTWC_srf.js', '../data/oTWC_site.js', '../O/oTWC_dialogEx.js', '../O/controls/oTWC_ui_ctrl.js', './oTWC_srfWorkflowEngine.js', '../data/oTWC_icons.js', './oTWC_sdsEngineUI.js', '../data/oTWC_file.js', '../data/oTWC_srfReview.js', '../data/oTWC_config.js'],
+    function (core, cored, coreSql, recu, https, twcProfile, twcCompany, twcUtils, twcSrfWorkflow, twcSrfWorkflowItem, twcSrfWorkflowStage, twcSrf, twcSite, dialog, twcUi, twcSrfWorkflowEngine, twcIcons, twcSdsEngineUI, twcFile, twcSrfReview, twcConfig) {
 
         const TODAY = (new Date()).format();
         // @@NOTE: planned dates turn amber when due within this many days (red when due today or overdue)
@@ -323,14 +323,15 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                         var nextCompleted = next.status == twcSrfWorkflowEngine.WorkflowStatus.COMPLETED;
                         var nextReadOnly = this.#readOnly || nextCompleted;
 
+                        // @@NOTE: assigning the next steps / skipping them needs FULL permission (WorkflowForm.canManage), the assigned user only completes their step
                         var assignToDropDOwn = '';
                         if (next.is_review == 'T' || next.can_assign == 'T') {
-                            assignToDropDOwn = `<div>${twcUi.render({ type: twcUi.CTRL_TYPE.DROPDOWN, id: `assigned_to_${next.id}`, value: next.assigned_to, dataSource: this.#workflowForm.data.assignToList, hint: 'Assign to', readOnly: nextReadOnly })}</div>`;
+                            assignToDropDOwn = `<div>${twcUi.render({ type: twcUi.CTRL_TYPE.DROPDOWN, id: `assigned_to_${next.id}`, value: next.assigned_to, dataSource: this.#workflowForm.data.assignToList, hint: 'Assign to', readOnly: nextReadOnly || !this.#workflowForm.canManage })}</div>`;
                         }
 
                         var requiredToggle = '<div></div>';
                         if (next.can_skip == 'T') {
-                            requiredToggle = `<div style="width: 50px;">${twcUi.render({ type: twcUi.CTRL_TYPE.TOGGLE, id: `required_${next.id}`, value: next.status != twcSrfWorkflowEngine.WorkflowStatus.NOT_REQUIRED, readOnly: nextReadOnly })}</div>`;
+                            requiredToggle = `<div style="width: 50px;">${twcUi.render({ type: twcUi.CTRL_TYPE.TOGGLE, id: `required_${next.id}`, value: next.status != twcSrfWorkflowEngine.WorkflowStatus.NOT_REQUIRED, readOnly: nextReadOnly || !this.#workflowForm.canManage })}</div>`;
                         }
 
                         var nextStepPlannedDate = '';
@@ -488,8 +489,11 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                                 if (values[`planned_date_${next.id}`]) {
                                     next.planned = values[`planned_date_${next.id}`];
                                 }
-                                next.assigned_to = values[`assigned_to_${next.id}`]?.value;
-                                next.assigned_to_name = values[`assigned_to_${next.id}`]?.text;
+                                // @@NOTE: without FULL permission the assignee is not changed (it is also ignored on the server, oTWC_srfWorkflowEngine.js: checkAssignedStepUpdate)
+                                if (this.#workflowForm.canManage) {
+                                    next.assigned_to = values[`assigned_to_${next.id}`]?.value;
+                                    next.assigned_to_name = values[`assigned_to_${next.id}`]?.text;
+                                }
                                 next.status = (next.is_last_stage == 'T') ? twcSrfWorkflowEngine.WorkflowStatus.COMPLETED : twcSrfWorkflowEngine.WorkflowStatus.IN_PROGRESS;
                             } else {
                                 next.planned = '';
@@ -526,9 +530,11 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 });
 
 
+                // @@NOTE: generate / edit the SDS, issue and reject the SDS need FULL permission (WorkflowForm.canManage, also enforced on the server)
+                var canManage = this.#workflowForm.canManage;
                 var generateSdsButton = this.#form.getControl('generate_sds');
                 if (generateSdsButton) {
-                    if (this.#item.status == twcSrfWorkflowEngine.WorkflowStatus.IN_PROGRESS) {
+                    if (this.#item.status == twcSrfWorkflowEngine.WorkflowStatus.IN_PROGRESS && canManage) {
                         // @@NOTE: this is a bit dirty but will do for now
                         generateSdsButton.input.on('click', async e => {
                             try {
@@ -550,7 +556,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 var issueSdsButton = this.#form.getControl('issue_sds');
                 if (issueSdsButton) {
                     this.#dlg.dialog.find('#o-dialog_ok').css('display', 'none');
-                    if (this.#item.status == twcSrfWorkflowEngine.WorkflowStatus.IN_PROGRESS) {
+                    if (!canManage) { issueSdsButton.hide = true; }
+                    if (this.#item.status == twcSrfWorkflowEngine.WorkflowStatus.IN_PROGRESS && canManage) {
                         // @@NOTE: this is a bit dirty but will do for now
                         issueSdsButton.on('click', e => {
                             dialog.confirm('are you sure you wish to Issue the SDS', (dlg) => {
@@ -563,7 +570,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
 
                 var rejectSdsButton = this.#form.getControl('reject_sds');
                 if (rejectSdsButton) {
-                    if (this.#item.status == twcSrfWorkflowEngine.WorkflowStatus.IN_PROGRESS) {
+                    if (this.#item.status == twcSrfWorkflowEngine.WorkflowStatus.IN_PROGRESS && canManage) {
                         // @@NOTE: this is a bit dirty but will do for now
                         rejectSdsButton.on('click', e => {
                             var html = `
@@ -635,6 +642,10 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             get workflow() { return this.#workflow; }
             get data() { return this.#page.data; }
             get page() { return this.#page; }
+            // @@IMPORTANT: FULL permission on Space Request = manage the whole workflow (any stage, assign steps, planned dates, Works Permitted Date, generate / issue / reject the SDS)
+            //              VIEW / EDIT = complete the stages assigned to the user only (canEditWorkflowItem), client request (NEXUS role permissions)
+            //              enforced on the server: ui/oTWC_spaceRequest_sl.js (update-workflow, reject-sds, update-sds-equipment) + oTWC_srfWorkflowEngine.js: checkAssignedStepUpdate
+            get canManage() { return twcConfig.hasPermissionLevel(this.#page.data?.permission, twcConfig.PERMISSION_LEVEL.FULL); }
 
             async post(action, payload) {
                 if (action == 'update-workflow') {
@@ -703,7 +714,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     twcUtils.SrfStatus.LicenceRequested, twcUtils.SrfStatus.LicenceIssued, twcUtils.SrfStatus.LicenceSigned,
                     twcUtils.SrfStatus.LicenceExecuted, twcUtils.SrfStatus.Completed
                 ];
-                if (worksPermittedStatuses.includes(parseInt(this.#workflow.srf_status))) {
+                if (worksPermittedStatuses.includes(parseInt(this.#workflow.srf_status)) && this.canManage) {
                     worksPermittedDate = `<input id="works-permitted-date" type="date" style="text-align: center; border: none; background-color: transparent; color: inherit;" value="${this.#workflow.works_permitted_date}" />`;
                 }
 
@@ -803,7 +814,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     }
 
                     var plannedDateInput = `<input type="date" style="text-align: center; border: none; background-color: transparent; color: inherit;" id="date-planned-${item.id}" value="${item.planned || ''}" />`;
-                    if (item.status == twcSrfWorkflowEngine.WorkflowStatus.COMPLETED || this.#workflow.status == twcSrfWorkflowEngine.WorkflowStatus.COMPLETED || this.#workflow.status == twcSrfWorkflowEngine.WorkflowStatus.CANCELLED) {
+                    // @@NOTE: planned dates can be changed from the table with FULL permission only (canManage)
+                    if (!this.canManage || item.status == twcSrfWorkflowEngine.WorkflowStatus.COMPLETED || this.#workflow.status == twcSrfWorkflowEngine.WorkflowStatus.COMPLETED || this.#workflow.status == twcSrfWorkflowEngine.WorkflowStatus.CANCELLED) {
                         plannedDateInput = item.planned ? twcUtils.fromJsToNs(item.planned) : '-';
                     }
 
@@ -880,8 +892,13 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             }
 
             canEditWorkflowItem(item, userInfo) {
+                // @@NOTE: without FULL permission: only the stages assigned to the user (employee id), while new / in progress (see canManage)
+                if (!this.canManage) {
+                    if (item.status != twcSrfWorkflowEngine.WorkflowStatus.NEW && item.status != twcSrfWorkflowEngine.WorkflowStatus.IN_PROGRESS) { return false; }
+                    return !!item.assigned_to && item.assigned_to == userInfo?.id;
+                }
                 if (item.status == twcSrfWorkflowEngine.WorkflowStatus.COMPLETED || item.status == twcSrfWorkflowEngine.WorkflowStatus.CANCELLED) {
-                    if (item.can_edit == 'T' && item.profile == userInfo.profile) {
+                    if (item.can_edit == 'T' && item.profile == userInfo?.profile) {
 
                         return this.#workflow.items.filter(i => { return i.id > item.id && i.next_stage_pick == 'T'; })[0].status != twcSrfWorkflowEngine.WorkflowStatus.COMPLETED;
 

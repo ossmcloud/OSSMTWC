@@ -571,6 +571,36 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             return changed;
         }
 
+        // @@IMPORTANT: SRF workflow permissions (client request, NEXUS role permissions), employees only (ui/oTWC_spaceRequest_sl.js: update-workflow)
+        //                  FULL (Space Request): any stage, assign steps, planned dates, Works Permitted Date, generate / issue / reject the SDS
+        //                  VIEW / EDIT         : only complete the stage assigned to them (ASSIGNED_TO = the employee) while it is new / in progress
+        //              same rules on the client: oTWC_srfWorkflowEngineUI.js (WorkflowForm.canManage / canEditWorkflowItem)
+        //              this checks a NON FULL update: the 1st item must be a step assigned to the user, the following items (the next steps set in progress /
+        //              not required by the step completion) must be in the same workflow and their assignee is NOT changed, no direct SRF / workflow field update
+        function checkAssignedStepUpdate(userInfo, options) {
+            var items = options.item ? [options.item] : options.items;
+            if (!items || items.length == 0) { throw new Error('You need Full permission on Space Request to change this'); }
+
+            var step = coreSql.first(`
+                select  ${twcSrfWorkflowItem.Fields.WORKFLOW} as wkf, ${twcSrfWorkflowItem.Fields.STATUS} as status, ${twcSrfWorkflowItem.Fields.ASSIGNED_TO} as assigned_to
+                from    ${twcSrfWorkflowItem.Type}
+                where   id = ${parseInt(items[0].id) || 0}
+            `);
+            if (!step) { throw new Error('Workflow step not found'); }
+            if (!step.assigned_to || step.assigned_to != userInfo.id) { throw new Error('You can only complete the workflow steps assigned to you (Full permission on Space Request is needed for the other steps)'); }
+            if (parseInt(step.status) != WORKFLOW_STATUS.NEW && parseInt(step.status) != WORKFLOW_STATUS.IN_PROGRESS) { throw new Error('This workflow step cannot be changed'); }
+            if (options.wkf && parseInt(options.wkf) != parseInt(step.wkf)) { throw new Error('This workflow step does not belong to this workflow'); }
+
+            var nextIds = items.slice(1).map(i => { return parseInt(i.id) || 0; });
+            if (nextIds.length > 0) {
+                var otherWorkflow = coreSql.first(`select id from ${twcSrfWorkflowItem.Type} where id in (${nextIds.join(',')}) and ${twcSrfWorkflowItem.Fields.WORKFLOW} != ${parseInt(step.wkf) || 0}`);
+                if (otherWorkflow) { throw new Error('This workflow step does not belong to this workflow'); }
+            }
+            core.array.each(items, (item, idx) => {
+                if (idx > 0) { delete item[twcSrfWorkflowItem.Fields.ASSIGNED_TO]; }
+            });
+        }
+
         function updateWorkflow(userInfo, options) {
             var response = { status: 'success' };
 
@@ -1089,11 +1119,12 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         //                  Draft                                           : user and TL
         //                  Submitted, Under Review, Resubmitted            : TL only
         //                  Feedback Issued                                 : user and TL
-        //                  SRF Approved                                    : TL only
+        //                  SRF Approved                                    : user and TL (see canCancelSrf)
         //                  Licence Requested, Licence Issued, Licence Signed : TL power users only (employee flag custentity_twc_prj_power_user)
         //                  any other status (Licence Executed, Completed, Cancelled): nobody
         //              the customer access check (twcConfig.isUserAllowedCustomers) is done by the caller (the SRF page already enforces it on load)
-        //              on top of this, FULL permission on Space Request is needed (checked by the caller, ui/oTWC_spaceRequest_sl.js and data/oTWC_srfUI.js)
+        //              on top of this, the Space Request permission level (checked by the caller, ui/oTWC_spaceRequest_sl.js: getSrfEditLevel and data/oTWC_srfUI.js):
+        //                  customers / contractors EDIT (own company or agent pass), Towercom employees FULL (any company) - client request, NEXUS role permissions
         const SRF_CANCEL_STAGE = { DRAFT: 'draft', REVIEW: 'review', APPROVED: 'approved', LICENCE: 'licence' };
         function getSrfCancelStage(srfStatus) {
             var s = parseInt(srfStatus);
@@ -1394,6 +1425,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             initWorkFlow: initWorkFlow,
             initEquipment: initEquipment,
             getWorkFlow: getWorkFlow,
+            checkAssignedStepUpdate: checkAssignedStepUpdate,
             updateWorkflow: updateWorkflow,
             deleteWorkflow: deleteWorkflow,
             cancelWorkflow: cancelWorkflow,

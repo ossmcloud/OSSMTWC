@@ -64,10 +64,11 @@ define(['N/file', 'N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
             // @@NOTE: we generally do not want user info in the client side, only allow on SB
             //         on LIVE only a safe subset is sent, the fields the client code needs (the server still enforces all permissions):
             //              isEmployee        : ui/js/oTWC_siteAccess.js, ui/js/oTWC_inventory.js, ui/views/oTWC_baseView.js
-            //              profile, profileInfo.name, powerUser : modules/oTWC_srfWorkflowEngineUI.js (canEditWorkflowItem, stage completion)
+            //              id, profile, profileInfo.name, powerUser : modules/oTWC_srfWorkflowEngineUI.js (canEditWorkflowItem: id = employee the stage is assigned to, stage completion)
             //         it used to be deleted entirely, which broke the SRF workflow on LIVE (Cannot read properties of undefined (reading 'profile'))
             if (!core.env.sb()) {
                 pageData.userInfo = {
+                    id: userInfo.id,
                     isEmployee: userInfo.isEmployee,
                     profile: userInfo.profile,
                     profileInfo: { name: userInfo.profileInfo?.name },
