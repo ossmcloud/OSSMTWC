@@ -62,7 +62,18 @@ define(['N/file', 'N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBun
 
             var userInfo = pageData.userInfo;
             // @@NOTE: we generally do not want user info in the client side, only allow on SB
-            if (!core.env.sb()) { delete pageData.userInfo; }
+            //         on LIVE only a safe subset is sent, the fields the client code needs (the server still enforces all permissions):
+            //              isEmployee        : ui/js/oTWC_siteAccess.js, ui/js/oTWC_inventory.js, ui/views/oTWC_baseView.js
+            //              profile, profileInfo.name, powerUser : modules/oTWC_srfWorkflowEngineUI.js (canEditWorkflowItem, stage completion)
+            //         it used to be deleted entirely, which broke the SRF workflow on LIVE (Cannot read properties of undefined (reading 'profile'))
+            if (!core.env.sb()) {
+                pageData.userInfo = {
+                    isEmployee: userInfo.isEmployee,
+                    profile: userInfo.profile,
+                    profileInfo: { name: userInfo.profileInfo?.name },
+                    powerUser: userInfo.powerUser
+                };
+            }
 
             html = html.replaceAll('{PAGE_DATA}', b64.encode(JSON.stringify(pageData)));
             html = html.replaceAll('{PAGE_VERSION}', pageVersion);
