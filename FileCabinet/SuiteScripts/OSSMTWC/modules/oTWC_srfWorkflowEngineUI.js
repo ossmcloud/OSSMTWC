@@ -898,9 +898,11 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                     return !!item.assigned_to && item.assigned_to == userInfo?.id;
                 }
                 if (item.status == twcSrfWorkflowEngine.WorkflowStatus.COMPLETED || item.status == twcSrfWorkflowEngine.WorkflowStatus.CANCELLED) {
-                    if (item.can_edit == 'T' && item.profile == userInfo?.profile) {
+                    // @@NOTE: FULL permission: a completed step can be re-opened if its stage allows it (can_edit) and the next TL Response is not completed yet,
+                    //         whoever completed it (it used to be the person who completed it only: item.profile == userInfo.profile, client request)
+                    if (item.can_edit == 'T') {
 
-                        return this.#workflow.items.filter(i => { return i.id > item.id && i.next_stage_pick == 'T'; })[0].status != twcSrfWorkflowEngine.WorkflowStatus.COMPLETED;
+                        return this.#workflow.items.filter(i => { return i.id > item.id && i.next_stage_pick == 'T'; })[0]?.status != twcSrfWorkflowEngine.WorkflowStatus.COMPLETED;
 
                     }
                 } else {
