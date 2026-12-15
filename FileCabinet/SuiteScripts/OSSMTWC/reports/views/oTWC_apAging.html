@@ -1,0 +1,219 @@
+<style>
+    /** STYLES **/
+</style>
+
+<style>
+    /* @@NOTE: A/P Aging report (reports/modules/oTWC_apAgingEngine.js: renderTable), expand / collapse in reports/oTWC_apAging_cs.js */
+    .twc-ap-filters {
+        display: flex;
+        align-items: flex-end;
+        gap: 15px;
+        padding: 7px 7px 11px 7px;
+    }
+
+    /* @@NOTE: hide the NetSuite page header (title / buttons bar) from the start, no flicker as with hiding it from the client script */
+    .uir-form-header {
+        display: none !important;
+    }
+
+    .twc-ap-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .twc-ap-actions .twc_action,
+    .twc-ap-actions .twc-ap-action {
+        cursor: pointer;
+    }
+
+    .twc-ap-version {
+        color: var(--label-color);
+        font-size: 11px;
+    }
+
+    #twc-ap-aging-result {
+        overflow: auto;
+        margin: 0px 7px;
+        border: 1px solid var(--grid-color);
+    }
+
+    .twc-ap-empty {
+        padding: 15px;
+        font-style: italic;
+        color: var(--label-color);
+    }
+
+    table.twc-ap-aging {
+        border-collapse: separate;
+        border-spacing: 0px;
+        width: 100%;
+        font-size: var(--font-size);
+    }
+
+    table.twc-ap-aging th,
+    table.twc-ap-aging td {
+        padding: 3px 7px;
+        border-bottom: var(--grid-border) solid var(--grid-color);
+        white-space: nowrap;
+    }
+
+    table.twc-ap-aging thead th {
+        position: sticky;
+        background-color: var(--main-bkgd-color);
+        font-weight: bold;
+        text-align: center;
+        z-index: 2;
+    }
+
+    table.twc-ap-aging thead tr:nth-child(1) th {
+        top: 0px;
+    }
+
+    table.twc-ap-aging thead tr:nth-child(2) th {
+        top: 25px;
+        font-size: var(--font-header-size);
+    }
+
+    /* @@NOTE: line below the headers always shown, whatever the grid borders preference (the Vendor header spans both header rows) */
+    table.twc-ap-aging thead tr:nth-child(2) th,
+    table.twc-ap-aging thead th[rowspan] {
+        border-bottom: 1px solid var(--grid-color);
+    }
+
+    table.twc-ap-aging tfoot td {
+        position: sticky;
+        bottom: 0px;
+        background-color: var(--main-bkgd-color);
+        font-weight: bold;
+        border-top: calc(var(--grid-border) + 1px) solid var(--grid-color);
+        z-index: 2;
+    }
+
+    table.twc-ap-aging .twc-ap-vendor-col {
+        text-align: left;
+        position: sticky;
+        left: 0px;
+        background-color: var(--main-bkgd-color);
+        min-width: 250px;
+        z-index: 1;
+    }
+
+    table.twc-ap-aging thead .twc-ap-vendor-col,
+    table.twc-ap-aging tfoot .twc-ap-vendor-col {
+        z-index: 3;
+    }
+
+    table.twc-ap-aging .twc-ap-num {
+        text-align: right;
+    }
+
+    table.twc-ap-aging .twc-ap-group-start {
+        border-left: var(--grid-border) solid var(--grid-color);
+    }
+
+    table.twc-ap-aging .twc-ap-total-col {
+        font-weight: bold;
+    }
+
+    /* @@NOTE: WHT columns (header and values) in the theme accent fore color (--accent-color is white in all themes), negative values stay red (.twc-ap-neg) */
+    table.twc-ap-aging .twc-ap-wht {
+        color: var(--accent-fore-color);
+    }
+
+    table.twc-ap-aging tr.twc-ap-vendor {
+        cursor: pointer;
+    }
+
+    /* @@NOTE: full row highlight (vendor rows and the visible transaction rows), the sticky vendor cell included (it has its own background) */
+    table.twc-ap-aging tbody tr:hover td {
+        background-color: var(--hover-bkgd-color);
+    }
+
+    table.twc-ap-aging tr.twc-ap-expanded td {
+        font-weight: bold;
+    }
+
+    table.twc-ap-aging tr.twc-ap-child {
+        display: none;
+    }
+
+    table.twc-ap-aging tr.twc-ap-child.twc-ap-child-visible {
+        display: table-row;
+    }
+
+    /* @@NOTE: quick search (reports/oTWC_apAging_cs.js: applySearch): rows not matching hidden, matching transactions in bold */
+    table.twc-ap-aging tr.twc-ap-search-hidden {
+        display: none !important;
+    }
+
+    table.twc-ap-aging tr.twc-ap-search-match td.twc-ap-vendor-col {
+        font-weight: bold;
+    }
+
+    .twc-ap-no-match {
+        padding: 15px;
+        font-style: italic;
+        color: var(--label-color);
+    }
+
+    table.twc-ap-aging tr.twc-ap-child td {
+        font-size: var(--font-header-size);
+    }
+
+    table.twc-ap-aging tr.twc-ap-child td.twc-ap-vendor-col {
+        padding-left: 30px;
+    }
+
+    .twc-ap-expand,
+    .twc-ap-expand-all {
+        display: inline-block;
+        width: 15px;
+        text-align: center;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .twc-ap-count,
+    .twc-ap-meta {
+        color: var(--label-color);
+        font-weight: normal;
+        font-size: var(--font-header-size);
+    }
+
+    .twc-ap-neg {
+        color: red;
+    }
+
+    /* @@NOTE: zero amounts dimmed (reports/modules/oTWC_apAgingEngine.js: fmt), the transaction rows leave them blank */
+    .twc-ap-zero {
+        color: var(--main-light-color);
+    }
+</style>
+
+<div class="twc_page">
+
+    <div class="twc-ap-filters">
+        {FILTERS}
+        <div class="twc-ap-actions">
+            <div id="twc-ap-export-csv" class="twc-ap-action" title="export to csv">
+                {ICON_EXPORT}
+            </div>
+            <div id="twc-action-configs" class="twc_action" data-action="user-pref" title="edit user preferences">
+                {ICON_GEAR}
+            </div>
+            <div class="twc-ap-version" title="page version">{PAGE_VERSION}</div>
+        </div>
+    </div>
+
+    <div id="twc-ap-aging-result"></div>
+
+    <data id="twc-page-data">
+        {PAGE_DATA}
+    </data>
+</div>
+
+<script>
+    /** THEME **/
+</script>

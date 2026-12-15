@@ -1,5 +1,5 @@
 select  t.id, t.entity, BUILTIN.DF(t.entity) as vendor, t.type, t.tranid, t.trandate,
-        ROUND(TO_DATE('{AS_OF_DATE}','YYYY-MM-DD') - t.trandate) as tran_age_days,
+        ROUND(TO_DATE('{AS_OF_DATE}','YYYY-MM-DD') - {AGE_BY_DATE}) as tran_age_days,
         -tl.foreignamount - SIGN(-tl.foreignamount) * (NVL(p.applied,0) + NVL(n.applied,0)) as amount_due,
         -tl.foreignamount - SIGN(-tl.foreignamount) * (NVL(p.applied,0) + NVL(n.applied,0))
           + CASE WHEN t.type = 'VendBill' THEN -(NVL(t.basetotalaftertaxes,0) - t.foreigntotal)
@@ -44,7 +44,7 @@ select  t.id, tl.entity, BUILTIN.DF(tl.entity) as vendor, t.type, t.tranid, t.tr
         -tl.foreignamount - SIGN(-tl.foreignamount) * (NVL(p.applied,0) + NVL(n.applied,0)) as amount_due,
         -tl.foreignamount - SIGN(-tl.foreignamount) * (NVL(p.applied,0) + NVL(n.applied,0)) as amount_due_wht,
         0 as wht_tax,
-        null as duedate
+        t.trandate as duedate
 from    transactionline tl
 join    transaction t on t.id = tl.transaction
 join    vendor v on v.id = tl.entity
