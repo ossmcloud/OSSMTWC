@@ -1547,8 +1547,10 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                             try {
                                 var values = form.getValues();
 
-                                var actions = safActionsTable.checked();
-                                if (actions.length == 0) { throw new Error('No action selected'); }
+                                // @@NOTE: no actions to select (Construction SAF raised by Towercom with no equipment): reviewed with no actions (also checked on the server)
+                                var actions = safActionsTable ? safActionsTable.checked() : [];
+                                var hasActions = (safActionsTable?.ui || form.ui).find('input[data-id]').length > 0;
+                                if (actions.length == 0 && hasActions) { throw new Error('No action selected'); }
 
                                 var res = this.postSync({ action: 'saf-set-reviewed' }, { saf: this.data.siteAccessInfo.id, comment: values.comment, actions: actions });
                                 if (res?.error) { throw res; }
@@ -1609,7 +1611,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                                 var comment = (form.getValues().comment || '').trim();
                                 if (!comment) { throw new Error('Please, specify a review comment'); }
                                 var actions = safActionsTable ? safActionsTable.checked() : [];
-                                if (actions.length == 0) { throw new Error('No action selected'); }
+                                // @@NOTE: no actions to select (Construction SAF raised by Towercom with no equipment): approved with no actions => Complete (also checked on the server)
+                                if (actions.length == 0 && tableUi.find('input[data-id]').length > 0) { throw new Error('No action selected'); }
                                 var res = this.postSync({ action: 'saf-approve-review' }, { saf: this.data.siteAccessInfo.id, comment: comment, actions: actions });
                                 if (res?.error) { throw res; }
                                 location.reload();

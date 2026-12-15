@@ -417,7 +417,9 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
             })
 
             var requiresSrf = recu.lookUp('customrecord_twc_saf_type', payload['saf-type'], 'custrecord_twc_saf_type_require_srf');
-            if (requiresSrf) {
+            // @@NOTE: Towercom employees can raise a Construction SAF (type 'requires SRF') with no SRF / equipment actions (client request:
+            //         access to install foundations, a new tower, ... no equipment work), the completion photos review then needs no actions (hasPendingSafActions)
+            if (requiresSrf && !userInfo?.isEmployee) {
                 if (!payload.actions || payload.actions.length == 0) { validationErrors.push(`Specify at least one action`); }
             }
 
@@ -978,13 +980,25 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
             twcSafLog.logInfo(options.saf, twcSafLog.LogMessage.ReviewerAssigned, options.reviewer.text, null, twcSafLog.LogCategory.Photos);
         }
 
+        // @@NOTE: true if the SAF has actions still to complete (Pending / Awaiting Photos), same filter as validateAndCompleteActions
+        function hasPendingSafActions(safId) {
+            return !!coreSQL.first(`
+                select  sa.id
+                from    customrecord_twc_saf_action sa
+                where   sa.custrecord_twc_saf_a_saf = ${parseInt(safId) || 0}
+                and     sa.custrecord_twc_saf_a_status in (${twcUtils.SafActionStatus.Pending}, ${twcUtils.SafActionStatus.AwaitingPhotos})
+            `);
+        }
+
         function setSafReviewed(options, userInfo) {
             var saf = twcSaf.get(options.saf);
             if (!userInfo.isEmployee || saf.completionReviewer != userInfo.profile) { throw new Error('Only the assigned reviewer can review the completion photos'); }
             if (saf.reviewPendingApproval) { throw new Error('The review is already pending approval'); }
             var comment = (options.comment || '').trim();
             if (!comment) { throw new Error('Please, specify a review comment'); }
-            if (!options.actions || options.actions.length == 0) { throw new Error('Please, select at least one completed action'); }
+            // @@NOTE: a SAF with no pending actions (Construction SAF raised by Towercom with no equipment, see saveNewSaf) is reviewed with no actions
+            if ((!options.actions || options.actions.length == 0) && hasPendingSafActions(options.saf)) { throw new Error('Please, select at least one completed action'); }
+            if (!options.actions) { options.actions = []; }
 
             recu.submit(twcSaf.Type, options.saf,
                 [twcSaf.Fields.PROPOSED_REVIEW_COMMENT, twcSaf.Fields.PROPOSED_COMPLETED_ACTIONS, twcSaf.Fields.REVIEW_PENDING_APPROVAL],
@@ -1037,7 +1051,8 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
                 `).map(r => { return parseInt(r.id); });
                 actions = actions.filter(a => { return pendingIds.indexOf(a) >= 0; });
             }
-            if (actions.length == 0) { throw new Error('Please, select at least one completed action'); }
+            // @@NOTE: no pending actions on the SAF (Construction SAF raised by Towercom with no equipment, see saveNewSaf): approved with no actions => Complete
+            if (actions.length == 0 && hasPendingSafActions(options.saf)) { throw new Error('Please, select at least one completed action'); }
             var actionsAmended = actions.length != proposedActions.length || actions.some(a => { return proposedActions.indexOf(a) < 0; });
 
             var oldStatusName = saf.statusName;
