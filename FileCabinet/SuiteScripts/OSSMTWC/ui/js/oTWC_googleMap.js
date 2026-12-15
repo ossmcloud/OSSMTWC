@@ -13,10 +13,12 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             #infoWindow = null;
             #singleSiteMap = false;
             #permissions = null;
-            constructor(mapContainer, data, singleSiteMap, permissions) {
+            #isEmployee = false;
+            constructor(mapContainer, data, singleSiteMap, permissions, isEmployee) {
                 this.#mapContainer = mapContainer;
                 this.#singleSiteMap = singleSiteMap;
                 this.#permissions = permissions || null;
+                this.#isEmployee = !!isEmployee;
                 if (data !== undefined) {
                     this.initMap(data, singleSiteMap);
                 }
@@ -115,7 +117,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                 // @@NOTE: [Info] / [Eq.] open the page in view mode (VIEW), [S.A.F.] / [S.R.F.] / [T.T.] open a new record (edit=T) and need EDIT (same as the New buttons on the site page)
                 var showSiteLink = this.canOpenLink(siteLink, twcConfig.PERMISSION_LEVEL.VIEW);
                 var showSafLink = this.canOpenLink(safLink, twcConfig.PERMISSION_LEVEL.EDIT);
-                var showSrfLink = this.canOpenLink(srfLink, twcConfig.PERMISSION_LEVEL.EDIT);
+                // @@NOTE: Towercom employees need FULL to create an SRF (ui/oTWC_spaceRequest_sl.js: getSrfEditLevel), customers / contractors EDIT
+                var showSrfLink = this.canOpenLink(srfLink, this.#isEmployee ? twcConfig.PERMISSION_LEVEL.FULL : twcConfig.PERMISSION_LEVEL.EDIT);
                 var showTktLink = this.canOpenLink(tktLink, twcConfig.PERMISSION_LEVEL.EDIT);
                 var showEqLink = this.canOpenLink(eqLink, twcConfig.PERMISSION_LEVEL.VIEW);
 
@@ -195,10 +198,10 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         return {
             RadToKmUnit: _radToKmUnit,
             // @@NOTE: permissions = pageData.permission.permissions (filters the site pop-up links, see GoogleMap.canOpenLink)
-            get: (mapContainer, data, singleSiteMap, permissions) => {
+            get: (mapContainer, data, singleSiteMap, permissions, isEmployee) => {
                 return new Promise(function (resolve, reject) {
                     try {
-                        resolve(new GoogleMap(mapContainer, data, singleSiteMap, permissions));
+                        resolve(new GoogleMap(mapContainer, data, singleSiteMap, permissions, isEmployee));
                     } catch (error) {
                         reject(error);
                     }

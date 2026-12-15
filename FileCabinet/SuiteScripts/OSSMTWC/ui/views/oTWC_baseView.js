@@ -105,7 +105,8 @@ define(['N/email', 'N/url', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundle
                         jQuery('#main_form').find('.uir-form-header').css('background-color', 'var(--main-bkgd-color)');
                         jQuery('#main_form').find('table').css('background-color', 'var(--main-bkgd-color)');
                         jQuery('#main_form').find('.page-title-menu').css('display', 'none');
-                        if (!this.#data.portlet) { jQuery('.twc_page').css('margin-top', '-39px'); }
+                        // @@NOTE: no page data when the Suitelet threw an error (error message page), e.g. SRF page 'You need Full permission on Space Request to create an SRF'
+                        if (!this.#data?.portlet) { jQuery('.twc_page').css('margin-top', '-39px'); }
                     }
 
 
