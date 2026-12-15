@@ -60,6 +60,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         }
 
         // @@NOTE: TL check column: date the check was completed, 'Pending' while to do, 'N/A' if not required / cancelled, blank if the SRF has no such check
+        //         followed by the reviewer (the employee the check step is assigned to, ' - [name]') when assigned (client request: show who the reviewer is)
         function getSrfCheckSql(passField) {
             return `(
                 select  CASE
@@ -67,18 +68,32 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
                             WHEN wkfi.custrecord_twc_srf_wkfi_status in (${WKF_ITEM.CANCELLED}, ${WKF_ITEM.NOT_REQUIRED}) THEN 'N/A'
                             ELSE 'Pending'
                         END
+                        || CASE WHEN wkfi.custrecord_twc_srf_wkfi_assigned_to is null THEN '' ELSE ' - ' || BUILTIN.DF(wkfi.custrecord_twc_srf_wkfi_assigned_to) END
                 from    customrecord_twc_srf_wkfi wkfi
                 where   wkfi.id = (${getSrfCheckItemSql(passField)})
             )`;
         }
 
         // @@NOTE: number of TL checks done (a completed date) / still pending, from the TL check columns of the row (getSrfCheckSql), N/A and blank are not counted
+        //         the value may be followed by the reviewer name (' - [name]'), so it is matched on how it starts
         function countSrfChecks(row, pending) {
             return SRF_TL_CHECKS.filter(c => {
-                var v = row[c.id];
-                if (!v || v == 'N/A') { return false; }
-                return (v == 'Pending') == pending;
+                var v = String(row[c.id] || '');
+                if (!v || v.indexOf('N/A') == 0) { return false; }
+                return (v.indexOf('Pending') == 0) == pending;
             }).length;
+        }
+
+        // @@NOTE: SRF workflow steps in progress assigned to the user (employee id), select = the select expression ('1' for exists, a list of the stage names)
+        function getMySrfStepsSql(userInfo, select) {
+            return `
+                select  ${select}
+                from    customrecord_twc_srf_wkf wkf
+                join    customrecord_twc_srf_wkfi wi on wi.custrecord_twc_srf_wkfi_parent = wkf.id
+                where   wkf.custrecord_twc_srf_wkf_parent = s.id
+                and     wi.custrecord_twc_srf_wkfi_assigned_to = ${parseInt(userInfo.id) || 0}
+                and     wi.custrecord_twc_srf_wkfi_status = ${WKF_ITEM.IN_PROGRESS}
+            `;
         }
 
         function getSrfCheckFields() {
@@ -105,7 +120,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         //         access filters (oTWC_config.js) return '' for employees, so the same sql serves every user
         //         KPI details list (renderKpiDetails):
         //              recordScript:   the record page the 'View' link opens (view mode, recId)
-        //              fields:         the list columns, sql = select expression on the entity table (alias 's'), type = ui table column type (optional)
+        //              fields:         the list columns, sql = select expression on the entity table (alias 's') or (userInfo) => sql, type = ui table column type (optional)
         //                              @@NOTE: dates are formatted in sql (DD/MM/YYYY text): the table is rendered on the server and a 'date' column would be converted in the server time zone
         //                              customerColumn: hidden to customer only users (always their own company)
         const ENTITY = {
@@ -154,7 +169,8 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         }
 
         // @@IMPORTANT: KPI ids must be unique and stable (the client and the KPI details page, url parameter 'kpi', key on them)
-        //              where:      sql condition on the entity table (alias 's'), a function so the ids are resolved at run time
+        //              where:      sql condition on the entity table (alias 's'), a function so the ids are resolved at run time, (userInfo) => sql (personal KPIs: 'My Tasks')
+        //              visible:    (userInfo) => bool, extra visibility rule on top of roles (optional)
         //              custOnly:   the SDS (licence agreement) is customer information only (oTWC_config.js: canSeeSds),
         //                          non employees only count the SRFs of their own company
         //              fields:     extra KPI specific columns on the details list (added after the entity fields, same format)
@@ -165,6 +181,41 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         //              showCustomer: the customer column is shown to customer only users too (e.g. SAFs raised on behalf of another company)
         //              detailsTitle: KPI details page title (default: [section title] / [KPI title])
         const _sections = [
+            {
+                // @@NOTE: personal KPIs (client request: what is assigned to the logged in Towercom user), employees only
+                //         SRF steps: workflow steps in progress assigned to the user (customrecord_twc_srf_wkfi assigned to = employee id = userInfo.id,
+                //                    same rule as oTWC_srfWorkflowEngine.js: checkAssignedStepUpdate), the 'My Steps' column lists them
+                //         SAF photos: completion reviewer = the user's profile (oTWC_siteAccessUtils.js: setSafReviewed), approvals for photo review approvers only
+                title: 'My Tasks',
+                kpis: [
+                    {
+                        id: 29, title: 'My SRF Steps', detailsTitle: 'My Tasks / SRF Workflow Steps assigned to me', entity: 'srf', roles: [ROLE.TL],
+                        where: (userInfo) => {
+                            return `NVL(s.custrecord_twc_srf_status, 0) not in (${twcUtils.SrfStatus.SRFCancelled}, ${twcUtils.SrfStatus.Completed})
+                                    and exists (${getMySrfStepsSql(userInfo, '1')})`;
+                        },
+                        fields: [
+                            { id: 'my_steps', title: 'My Steps', sql: (userInfo) => { return `(${getMySrfStepsSql(userInfo, `LISTAGG(BUILTIN.DF(wi.custrecord_twc_srf_wkfi_stage), ', ') WITHIN GROUP (ORDER BY wi.id)`)})`; } },
+                        ]
+                    },
+                    {
+                        id: 30, title: 'My Photo Reviews', detailsTitle: 'My Tasks / SAF Completion Photos to Review', entity: 'saf', roles: [ROLE.TL],
+                        where: (userInfo) => {
+                            return `s.custrecord_twc_saf_status = ${twcUtils.SafStatus.PhotosReceived} and s.custrecord_twc_saf_comp_reviewer = ${parseInt(userInfo.profile) || 0}
+                                    and NVL(s.custrecord_twc_saf_rev_pending, 'F') = 'F'`;
+                        },
+                        hideFields: ['saf_type'],
+                        fields: [SAF_PHOTOS_REQUESTED, SAF_PHOTOS_RECEIVED]
+                    },
+                    {
+                        id: 31, title: 'Photo Reviews to Approve', detailsTitle: 'My Tasks / SAF Photo Reviews to Approve', entity: 'saf', roles: [ROLE.TL],
+                        visible: (userInfo) => { return !!userInfo.canApproveSafReview; },
+                        where: () => { return `s.custrecord_twc_saf_rev_pending = 'T'`; },
+                        hideFields: ['saf_type'],
+                        fields: [SAF_PHOTOS_REQUESTED, SAF_PHOTOS_RECEIVED, SAF_REVIEWER]
+                    },
+                ]
+            },
             {
                 title: 'SRF Processing',
                 kpis: [
@@ -430,6 +481,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
         // @@NOTE: custOnly KPIs (SDS / licence agreement) are never visible to contractor companies, even with an agent pass (oTWC_config.js: canSeeSds)
         function isKpiVisible(kpi, userRoles, userInfo) {
             if (kpi.custOnly && !userInfo.isEmployee && !userInfo.companyProfile?.isCustomer) { return false; }
+            if (kpi.visible && !kpi.visible(userInfo)) { return false; }
             return !!kpi.roles.find(r => { return userRoles.indexOf(r) >= 0; });
         }
 
@@ -513,7 +565,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             return `
                 from    ${entity.table} s
                 join    customrecord_twc_site site on site.id = s.${entity.siteField}
-                where   (${kpi.where()})
+                where   (${kpi.where(userInfo)})
                 ${custOnlyFilter}
                 ${accessFilters[kpi.entity]}
             `;
@@ -566,7 +618,7 @@ define(['SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 548734/O/co
             var info = getUserKpi(userInfo, id);
             var fields = getKpiFields(userInfo, info.kpi);
             // @@NOTE: compute fields are not selected, their value is calculated from the row once selected (field.compute(row))
-            var selectFields = fields.filter(f => { return !f.compute; }).map(f => { return `${f.sql} as ${f.id}`; }).join(', ');
+            var selectFields = fields.filter(f => { return !f.compute; }).map(f => { return `${typeof f.sql == 'function' ? f.sql(userInfo) : f.sql} as ${f.id}`; }).join(', ');
             var computeFields = fields.filter(f => { return !!f.compute; });
 
             info.fields = fields;
