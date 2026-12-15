@@ -276,6 +276,9 @@ define(['N/render', 'N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBund
             }
             var srfId = payload.id;
             if (!srfId) { return; }
+            // @@NOTE: stage 7 of saveSiteSrf submits the SRF (Draft / Feedback Issued => Submitted / Resubmitted): the final post (stage 8) only returns the result
+            //         and writes nothing, so it must not be refused because the SRF is now submitted (external users got a false 'no permission' error after a successful submit)
+            if (payload.keepSaving?.stage >= 8) { return; }
             var srfStatus = coreSql.first(`select ${twcSrf.Fields.SRF_STATUS} as status from ${twcSrf.Type} where id = ${parseInt(srfId) || 0}`)?.status;
             if (srfStatus == twcSrf.Status.Draft || srfStatus == twcSrf.Status.FeedbackIssued) { return; }
             if (srfStatus == twcSrf.Status.SRFCancelled || srfStatus == twcSrf.Status.LicenceExecuted) { throw new Error('This SRF cannot be edited'); }
