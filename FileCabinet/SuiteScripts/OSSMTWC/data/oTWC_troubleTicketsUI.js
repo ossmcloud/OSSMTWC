@@ -129,8 +129,8 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.ASSESSED, label: 'Assessed', readOnly: true })
             newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.CATEGORY, label: 'Category', readOnly: true })
             newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.PRIORITY, lineBreak: true, label: 'Priority', readOnly: true })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.ASSIGNED_TO_COMPANY, label: 'Assigned To Company', readOnly: true })
-            newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.ASSIGNED_TO, value: assignedTo, dataSource: compProfiles, lineBreak: true, label: 'Assigned To', readOnly: true })
+            // newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.ASSIGNED_TO_COMPANY, label: 'Assigned To Company', readOnly: true })
+            // newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.ASSIGNED_TO, value: assignedTo, dataSource: compProfiles, lineBreak: true, label: 'Assigned To', readOnly: true })
             newDetailsInfo.fields.push({ id: twcTrblTkts.Fields.WORKS_REQUIRED, lineBreak: true, width: '100%', rows: 5, label: 'Work Required', readOnly: true })
 
             configUIFields.formatPanelFields(dataSource, fieldGroup);
