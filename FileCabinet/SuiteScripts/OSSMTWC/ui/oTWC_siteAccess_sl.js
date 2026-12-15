@@ -125,7 +125,7 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 //         no status change / re-use from here or it would act on the original SAF (Issue 123: 'cancel' of a re-used SAF did not cancel it)
                 var isReUseDraft = !!context.request.parameters.recId && context.request.parameters.reUse == 'T';
                 if (isReUseDraft) { canChangeStatus = false; }
-                // @@NOTE: customers / contractors can only cancel their own SAF when Pending or Approved (twcSiteAccessUtils.canExternalCancelSaf, also enforced on the server)
+                // @@NOTE: customers / contractors can only cancel their own SAF when Pending, Approved, Awaiting Photos or Feedback Issued (twcSiteAccessUtils.canExternalCancelSaf, also enforced on the server)
                 var externalCanCancel = isExistingSaf && safRaisedByUser && twcSiteAccessUtils.canExternalCancelSaf(pageData.userInfo, safStatus, context.request.parameters.recId);
                 if (externalCanCancel) {
                     // @@NOTE: externalCancel => the client shows only the comment (reason) box, no status drop down (ui/js/oTWC_siteAccess.js: cancelSafExternal)

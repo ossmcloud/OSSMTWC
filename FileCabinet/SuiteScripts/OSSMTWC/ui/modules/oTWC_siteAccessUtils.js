@@ -680,13 +680,14 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
         }
 
         // @@NOTE: customers / contractors (non employees) can cancel their own SAF only when it is Pending, Approved or Awaiting Photos (Issue 316: SAFs in the past)
+        //         or Feedback Issued (they can edit it, so they can cancel it instead of re-submitting it first)
         //         own SAF = raised by the user's company (twcConfig.isSafRaisedByUserCompany, Issue 316: it was 'the user's company is the SAF customer or primary contractor'),
         //         the user also needs at least EDIT permission (VIEW is read-only)
         //         used by the page (ui/oTWC_siteAccess_sl.js: 'Cancel SAF' button) and enforced again on the server (editSafStatus)
         function canExternalCancelSaf(userInfo, safStatus, safId) {
             if (!userInfo || userInfo.isEmployee) { return false; }
             if (!twcConfig.hasPermissionLevel(userInfo.permission, twcConfig.PERMISSION_LEVEL.EDIT)) { return false; }
-            if (safStatus != twcSaf.Status.Pending && safStatus != twcSaf.Status.Approved && safStatus != twcSaf.Status.AwaitingPhotos) { return false; }
+            if (safStatus != twcSaf.Status.Pending && safStatus != twcSaf.Status.Approved && safStatus != twcSaf.Status.AwaitingPhotos && safStatus != twcSaf.Status.FeedbackIssued) { return false; }
             return twcConfig.isSafRaisedByUserCompany(userInfo, safId);
         }
 
@@ -711,7 +712,7 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
                 var commentCHanged = options.comment ? saf.reviewComment != options.comment : false;
                 if (!statusChanged && !commentCHanged) { return; }
 
-                // @@NOTE: non employees can only cancel their own SAF (Pending / Approved) or set it to Photos Received after uploading completion photos,
+                // @@NOTE: non employees can only cancel their own SAF (Pending / Approved / Awaiting Photos / Feedback Issued) or set it to Photos Received after uploading completion photos,
                 //         no other status change and no comment only change (see canExternalCancelSaf / canExternalSetPhotosReceived)
                 // @@NOTE: employees need FULL permission ('Change Status / Comment' button, ui/oTWC_siteAccess_sl.js, it was EDIT, client request: NEXUS role permissions)
                 if (userInfo?.isEmployee) { twcConfig.requirePermissionLevel(userInfo, twcConfig.PERMISSION_LEVEL.FULL, 'change the status of this SAF'); }
