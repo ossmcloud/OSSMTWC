@@ -86,6 +86,9 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 var isExistingSaf = !!context.request.parameters.recId && context.request.parameters.reUse != 'T';
                 var safRaisedByUser = isExistingSaf ? twcConfig.isSafRaisedByUserCompany(pageData.userInfo, context.request.parameters.recId) : true;
                 if (!pageData.userInfo.isEmployee && !safRaisedByUser) { canEdit = false; }
+                // @@NOTE: employees with EDIT (level 2) permission can only edit the SAFs they authored, FULL can edit any (twcConfig.canUserEditSaf, also enforced on save)
+                var employeeCanEditSaf = (pageData.userInfo.isEmployee && isExistingSaf) ? twcConfig.canUserEditSaf(pageData.userInfo, context.request.parameters.recId) : true;
+                if (!employeeCanEditSaf) { canEdit = false; }
                 // @@NOTE: a SAF in the past cannot be edited (unless power user), also when feedback was issued: the submitter must use 'Re Use' to create a new SAF
                 if (canEdit && safIsInThePast) {
                     if (!pageData.userInfo.powerUser) {
@@ -102,6 +105,7 @@ define(['N/file', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle 5
                 if (safClosed) { pageData.editMode = false; }
                 // @@NOTE: same for customers / contractors on an existing SAF they cannot edit (status, in the past, raised by another company), edit=T used to open the builder anyway
                 if (!pageData.userInfo.isEmployee && isExistingSaf && !canEdit) { pageData.editMode = false; }
+                if (!employeeCanEditSaf) { pageData.editMode = false; }
 
                 // @@NOTE: external users editing / re-submitting an existing SAF (not 'Re Use') must enter a comment (ui/js/oTWC_siteAccess.js: saf-submit)
                 //         computed here because pageData.userInfo is removed from the client page in production (oTWC_baseView_ue.js)

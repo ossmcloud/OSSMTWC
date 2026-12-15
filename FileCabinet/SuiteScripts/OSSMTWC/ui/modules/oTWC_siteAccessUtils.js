@@ -286,6 +286,10 @@ define(['N/record', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundle
             if (payload.id && !payload.reUse && !twcConfig.isSafRaisedByUserCompany(userInfo, payload.id)) {
                 throw new Error('This SAF was raised by another company and cannot be changed, please contact the person who raised it');
             }
+            // @@NOTE: employees with EDIT (level 2) permission can only change the SAFs they authored, FULL can change any (twcConfig.canUserEditSaf, same rule as the page)
+            if (payload.id && !payload.reUse && userInfo.isEmployee && !twcConfig.canUserEditSaf(userInfo, payload.id)) {
+                throw new Error('You do not have permission to edit a SAF raised by someone else, please contact the person who raised it');
+            }
             // @@NOTE: Issue 123: re-use is restricted the same way (only the SAFs raised by the user's company), see getSiteAccessInfo
             if (payload.id && payload.reUse && !twcConfig.isSafRaisedByUserCompany(userInfo, payload.id)) {
                 throw new Error('This SAF was raised by another company and cannot be re-used');

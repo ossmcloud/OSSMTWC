@@ -6,7 +6,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
     (runtime, core, coreSQL, recu, permissions, twcProfileCompany) => {
 
         // @@GO-LIVE: @@IMPORTANT: set to false when deploying live
-        const SB = true;
+        const SB = true;    //@@SB-ONLY
 
 
         const CUSTOM_FIELDS = {
@@ -515,6 +515,17 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             return !!coreSQL.first(`select s.id from customrecord_twc_saf s where s.id = ${parseInt(safId) || 0} ${getSafRaisedByUserCompanyFilter(userInfo, 's')}`);
         }
 
+        // @@IMPORTANT: SAF edit (SAF page edit mode, saveNewSaf): customers / contractors => isSafRaisedByUserCompany (Issue 316)
+        //              employees with FULL permission => any SAF, employees with EDIT permission => only the SAFs they authored (SAF Author = their profile)
+        //              (client issue: a level 2 employee could edit someone else's SAF). Re-use / cancel / MS & H&S documents still follow isSafRaisedByUserCompany
+        function canUserEditSaf(userInfo, safId) {
+            if (!userInfo.isEmployee) { return isSafRaisedByUserCompany(userInfo, safId); }
+            if (permissions.hasLevel(userInfo.permission, permissions.LEVEL.FULL)) { return true; }
+            var profileId = parseInt(userInfo.profile) || 0;
+            if (!profileId) { return false; }
+            return !!coreSQL.first(`select s.id from customrecord_twc_saf s where s.id = ${parseInt(safId) || 0} and s.custrecord_twc_saf_author = ${profileId}`);
+        }
+
         // @@NOTE: same rule as isSafRaisedByUserCompany as a sql fragment (SAF author profile of the user's company, home company or customrecord_twc_profilec)
         //         returns '' for employees, ' and ...' otherwise (nothing allowed without a company), alias = the SAF table alias (optional)
         //         used to restrict SAF Re-Use to the SAFs raised by the user's company (Issue 123: a customer cannot re-use a SAF raised by their primary contractor)
@@ -636,6 +647,7 @@ define(['N/runtime', 'SuiteBundles/Bundle 548734/O/core.js', 'SuiteBundles/Bundl
             getSafAccessFilter: getSafAccessFilter,
             isUserAllowedSaf: isUserAllowedSaf,
             isSafRaisedByUserCompany: isSafRaisedByUserCompany,
+            canUserEditSaf: canUserEditSaf,
             getSafRaisedByUserCompanyFilter: getSafRaisedByUserCompanyFilter,
             getTktAccessFilter: getTktAccessFilter,
             canSeeSds: canSeeSds,
